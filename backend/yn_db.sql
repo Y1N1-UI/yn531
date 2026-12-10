@@ -65,14 +65,14 @@ CREATE TABLE yn_gallery (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='生活服务图文表';
 
 INSERT INTO yn_gallery (yn_title, yn_desc, yn_image) VALUES
-('地铁出行：一码通行全城', '打开支付宝出行码即可扫码进站，支持地铁、公交、轮渡，行程结束后自动扣款并生成月度出行账单。', 'https://picsum.photos/seed/yn-alipay-metro/800/500'),
-('医院挂号：线上预约免排队', '在「医疗健康」中选择医院与科室，线上挂号后按时间段就诊，支持医保移动支付与电子发票。', 'https://picsum.photos/seed/yn-alipay-hospital/800/500'),
-('水电燃气：账单自动提醒', '绑定户号后可查看用量趋势，设置自动缴费与限额，扣款前推送提醒，避免逾期。', 'https://picsum.photos/seed/yn-alipay-bill/800/500'),
-('便利店：刷脸即付', '便利店结账时选择刷脸支付，0.3 秒完成识别，支付前需确认金额，支持发票一键开具。', 'https://picsum.photos/seed/yn-alipay-store/800/500'),
-('校园食堂：一个校园码搞定', '校园码打通食堂、超市、图书馆与门禁，家长授权后可查看月度消费明细。', 'https://picsum.photos/seed/yn-alipay-campus/800/500'),
-('电影演出：选座购票更优惠', '在「电影演出」中选座购票，会员日与银行立减可叠加，取票码直接入场。', 'https://picsum.photos/seed/yn-alipay-movie/800/500'),
-('公交乘车：先乘后付', '公交通道支持先乘后付，按自然月结算，可在账单中查看每次乘车时间与线路。', 'https://picsum.photos/seed/yn-alipay-bus/800/500'),
-('公益捐赠：每一笔都可追溯', '通过支付宝公益捐赠可查看项目进展与执行报告，捐赠票据在「我的-账单」中可下载。', 'https://picsum.photos/seed/yn-alipay-charity/800/500');
+('地铁出行：一码通行全城', '打开支付宝出行码即可扫码进站，支持地铁、公交、轮渡，行程结束后自动扣款并生成月度出行账单。', 'images/yn_icon_travel.png'),
+('医院挂号：线上预约免排队', '在「医疗健康」中选择医院与科室，线上挂号后按时间段就诊，支持医保移动支付与电子发票。', 'images/yn_icon_medical.png'),
+('水电燃气：账单自动提醒', '绑定户号后可查看用量趋势，设置自动缴费与限额，扣款前推送提醒，避免逾期。', 'images/yn_icon_bill.png'),
+('便利店：刷脸即付', '便利店结账时选择刷脸支付，0.3 秒完成识别，支付前需确认金额，支持发票一键开具。', 'images/yn_icon_shop.png'),
+('校园食堂：一个校园码搞定', '校园码打通食堂、超市、图书馆与门禁，家长授权后可查看月度消费明细。', 'images/yn_icon_student_mode.jpg'),
+('电影演出：选座购票更优惠', '在「电影演出」中选座购票，会员日与银行立减可叠加，取票码直接入场。', 'images/yn_icon_video.png'),
+('公交乘车：先乘后付', '公交通道支持先乘后付，按自然月结算，可在账单中查看每次乘车时间与线路。', 'images/yn_icon_travel.png'),
+('公益捐赠：每一笔都可追溯', '通过支付宝公益捐赠可查看项目进展与执行报告，捐赠票据在「我的-账单」中可下载。', 'images/yn_icon_love.png');
 
 -- ---------------------------------------------------------------------
 -- 3. 知识库表 + 内置支付宝帮助文档（RAG 语料）

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>24001010531 杨楠 - 支付宝余额页</title>
-    <link rel="icon" href="data:images/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231677ff'/><text x='50' y='65' font-size='40' text-anchor='middle' fill='white' font-weight='bold'>支</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="images/yn_favicon.svg">
     <link rel="stylesheet" href="css/yn_common.css">
     <link rel="stylesheet" href="css/balance.css">
 </head>
@@ -22,9 +22,9 @@
                 </div>
             </div>
             <div class="yn_bal_nav">
-                <img class="yn_header_back" src="images/返回箭头1.png" alt="返回" id="yn_back_btn">
+                <img class="yn_header_back" src="images/yn_icon_arrow_back2.png" alt="返回" id="yn_back_btn">
                 <span class="yn_bal_title">余额</span>
-                <img class="yn_bal_more" src="images/三个点.png" alt="更多" id="yn_more_btn">
+                <img class="yn_bal_more" src="images/yn_icon_dots.png" alt="更多" id="yn_more_btn">
             </div>
         </div>
 
@@ -43,7 +43,7 @@
                 <span class="yn_btn_recharge" id="yn_recharge_btn">充值</span>
             </div>
             <div class="yn_notice_row">
-                <img class="yn_notice_icon" src="images/声音.png" alt="通知">
+                <img class="yn_notice_icon" src="images/yn_icon_voice.png" alt="通知">
                 <span class="yn_notice_text">请完善账户信息以使用支付相...</span>
                 <span class="yn_notice_btn" id="yn_upload_btn">去上传</span>
             </div>
@@ -63,7 +63,7 @@
 
         <!-- 页脚 -->
         <div class="yn_bal_footer" id="yn_service_footer">
-            <img src="images/客服.png" alt="客服">我的客服
+            <img src="images/yn_icon_service.png" alt="客服">我的客服
         </div>
 
         <!-- 近 7 日收支趋势文字入口（点击跳转 Canvas 图表详情页） -->
@@ -83,11 +83,11 @@
             return new Promise((resolve) => {
                 setTimeout(() => {
                     resolve([
-                        { name: '转账', icon: 'images/转账3.png' },
-                        { name: '银行卡', icon: 'images/银行卡1.png' },
-                        { name: '亲情卡', icon: 'images/亲情卡.png' },
-                        { name: '小荷包', icon: 'images/小荷包.png' },
-                        { name: '生活费', icon: 'images/生活费.png' }
+                        { name: '转账', icon: 'images/yn_icon_transfer4.png' },
+                        { name: '银行卡', icon: 'images/yn_icon_bankcard2.png' },
+                        { name: '亲情卡', icon: 'images/yn_icon_familycard.png' },
+                        { name: '小荷包', icon: 'images/yn_icon_pocket.png' },
+                        { name: '生活费', icon: 'images/yn_icon_allowance.png' }
                     ]);
                 }, 200);
             });
@@ -98,9 +98,9 @@
             return new Promise((resolve) => {
                 setTimeout(() => {
                     resolve([
-                        { name: '金玉廉零食驿站', icon: 'images/店.png', time: '2026-11-22 11:56:54', money: '-7.38', left: '余额 19.02元' },
-                        { name: 'UjingDevice', icon: 'images/U净.png', time: '2026-11-21 17:00:51', money: '-4.00', left: '余额 26.40元' },
-                        { name: '天猫校园东软店', icon: 'images/店.png', time: '2026-11-21 14:44:55', money: '-10.70', left: '余额 30.40元' }
+                        { name: '金玉廉零食驿站', icon: 'images/yn_icon_shop.png', time: '2026-11-22 11:56:54', money: '-7.38', left: '余额 19.02元' },
+                        { name: 'UjingDevice', icon: 'images/yn_icon_ujing.png', time: '2026-11-21 17:00:51', money: '-4.00', left: '余额 26.40元' },
+                        { name: '天猫校园东软店', icon: 'images/yn_icon_shop.png', time: '2026-11-21 14:44:55', money: '-10.70', left: '余额 30.40元' }
                     ]);
                 }, 200);
             });

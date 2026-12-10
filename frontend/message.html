@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>24001010531 杨楠 - 支付宝消息页</title>
-    <link rel="icon" href="data:images/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231677ff'/><text x='50' y='65' font-size='40' text-anchor='middle' fill='white' font-weight='bold'>支</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="images/yn_favicon.svg">
     <link rel="stylesheet" href="css/yn_common.css">
     <link rel="stylesheet" href="css/message.css">
 </head>
@@ -24,13 +24,13 @@
         <!-- 顶部：标题 + 搜索 + 通讯录 + 添加 -->
         <div class="yn_msg_header">
             <span class="yn_msg_title">消息</span>
-            <img class="yn_msg_broom" src="images/小扫把.png" alt="清理" id="yn_clean_btn">
+            <img class="yn_msg_broom" src="images/yn_icon_broom.png" alt="清理" id="yn_clean_btn">
             <div class="yn_msg_search" id="yn_msg_search">
                 <svg viewBox="0 0 24 24" fill="none" stroke="#9aa3ad" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
                 <input type="text" id="yn_search_input" placeholder="搜索好友等">
             </div>
-            <img class="yn_header_icon" src="images/人像.png" alt="通讯录" id="yn_contacts_btn">
-            <img class="yn_header_icon" src="images/加号1.png" alt="添加" id="yn_add_btn">
+            <img class="yn_header_icon" src="images/yn_icon_portrait.png" alt="通讯录" id="yn_contacts_btn">
+            <img class="yn_header_icon" src="images/yn_icon_plus.png" alt="添加" id="yn_add_btn">
         </div>
 
         <!-- 会话卡片 -->
@@ -87,12 +87,12 @@
             return new Promise((resolve) => {
                 setTimeout(() => {
                     resolve([
-                        { type: 'normal', icon: 'images/通知消息.png', name: '通知消息', tag: '', text: '支付宝卡包｜爆红包等3张优惠券未使用', time: '16:47', link: 'msg-service.html?from=message' },
+                        { type: 'normal', icon: 'images/yn_icon_notice.png', name: '通知消息', tag: '', text: '支付宝卡包｜爆红包等3张优惠券未使用', time: '16:47', link: 'msg-service.html?from=message' },
                         { type: 'divider', text: '2周前的消息' },
-                        { type: 'normal', icon: 'images/林大宝.png', name: '林大宝', tag: '', text: '[转账]转账给林洁4.00元', time: '26/9/9', link: 'chat.html' },
-                        { type: 'normal', icon: 'images/生日提醒.png', name: '生日提醒', tag: '', text: '今天有1个好友过生日，送上祝福吧', time: '26/6/8', badge: 1, link: '' },
-                        { type: 'normal', icon: 'images/头像.png', name: '子涵', tag: '陌生人', text: '[代付]对方已为你付款', time: '25/11/24', link: 'chat.html' },
-                        { type: 'normal', icon: 'images/头像.png', name: '丽', tag: '陌生人', text: '[转账]转账给*丽5.00元', time: '25/7/4', link: 'chat.html' }
+                        { type: 'normal', icon: 'images/yn_img_avatar_lin.png', name: '林大宝', tag: '', text: '[转账]转账给林洁4.00元', time: '26/9/9', link: 'chat.html' },
+                        { type: 'normal', icon: 'images/yn_icon_birthday.png', name: '生日提醒', tag: '', text: '今天有1个好友过生日，送上祝福吧', time: '26/6/8', badge: 1, link: '' },
+                        { type: 'normal', icon: 'images/yn_img_avatar.png', name: '子涵', tag: '陌生人', text: '[代付]对方已为你付款', time: '25/11/24', link: 'chat.html' },
+                        { type: 'normal', icon: 'images/yn_img_avatar.png', name: '丽', tag: '陌生人', text: '[转账]转账给*丽5.00元', time: '25/7/4', link: 'chat.html' }
                     ]);
                 }, 200);
             });

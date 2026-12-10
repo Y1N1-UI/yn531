@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>24001010531 杨楠 - 支付宝后台管理系统</title>
-    <link rel="icon" href="data:images/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231677ff'/><text x='50' y='65' font-size='40' text-anchor='middle' fill='white' font-weight='bold'>支</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="images/yn_favicon.svg">
     <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
@@ -133,6 +133,12 @@
                     <div class="yn_pager" id="yn_pager_bill"></div>
                 </section>
             </main>
+
+            <!-- 页脚：项目与作者信息 -->
+            <footer class="yn_page_footer yn_admin_footer">
+                <span>高级网页设计I 三级项目 · 24001010531 杨楠</span>
+                <span>课程作业演示，与支付宝官方无关</span>
+            </footer>
         </div>
     </div>
 
@@ -182,7 +188,7 @@
                 fields: [
                     { name: 'yn_title', label: '标题', required: true },
                     { name: 'yn_desc', label: '描述', required: true, type: 'textarea' },
-                    { name: 'yn_image', label: '图片地址', required: true, placeholder: 'images/xxx.jpg 或 https://...' }
+                    { name: 'yn_image', label: '图片地址', required: true, placeholder: '本地路径，如 images/yn_img_recommend1.jpg' }
                 ],
                 rowHtml: function (r) {
                     return '<td>' + r.yn_id + '</td>' +

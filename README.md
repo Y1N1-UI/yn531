@@ -1,180 +1,139 @@
-# 支付宝 App 移动端 + AI 管家（LLM 应用设计课程项目）
+# 支付宝 App 移动端 + AI 管家（高级网页设计I 三级项目）
 
 > 姓名：杨楠　学号：24001010531　班级：计算机 24005
-> 选题：支付宝 app　端口：**8531**（学号后三位 531）
-> 说明：课程作业演示，与支付宝官方无关，不接入任何真实支付业务。
+> 选题：支付宝 App（移动端，按原型一比一还原）　后端端口：**8531**（学号后三位 531）
+> 说明：课程作业演示项目，与支付宝官方无关，不接入任何真实支付业务。
 
-## 一、项目定位
+## 一、项目概况
 
-在原有移动端支付宝 App 页面（首页 / 理财 / 视频）的基础上，新增 **AI 管家入口** 与完整的 AI 能力，
-把“静态页面模拟”升级为“前端 + 中间层 + 大模型 + 数据库”的 LLM 应用：
+移动端"支付宝 App"页面还原 + 完整前后端：原生 HTML/CSS/JavaScript 实现 15 个前台页面（含首页、列表页、详情页、登录、注册、个人中心），
+Node.js + Express 提供 RESTful 接口与静态托管，MySQL 8.0 存储 13 张业务表数据，并接入大模型实现 AI 管家（多轮对话、SSE 流式输出、RAG 帮助中心、账单结构化解析、票据识别、语音意图识别）。
+后台管理系统独立为 `admin.html`，管理资讯、生活图文、账单记录三个实体，具备增删改查、搜索、分页、鉴权拦截与 Canvas 仪表盘。
 
-- **表现层**：原生 HTML/CSS/JS 移动端页面，无第三方 UI 库、无 CDN，保留原有 `yang_` 样式体系；
-- **AI 入口**：首页蓝色 AI 管家横幅、理财页顶部 AI 头像、视频页顶栏 AI 图标，三处都可进入 `ai.html`；
-- **中间层**：Node.js + Express，`/api` 统一前缀，API Key 只放在 `backend/.env`；
-- **模型服务**：硅基流动 `deepseek-ai/DeepSeek-V4-Flash`（主）+ 七牛 `qwen/qwen3.8-flash-next`（服务商切换）；
-- **数据层**：MySQL 8.0，库名 `yn_db`，9 张业务表，内置 8 份支付宝帮助文档。
+- 前端：原生 HTML5 + CSS3（Flex/Grid）+ ES6 JavaScript，无 Vue/React/jQuery/Bootstrap，无任何 CDN 在线资源
+- 后端：Node.js 18+ / Express 5 / mysql2 / multer，统一响应 `{ code, message, data }`
+- 数据库：MySQL 8.0，库名 `yn_db`，13 张表
+- 大模型：硅基流动 `deepseek-ai/DeepSeek-V4-Flash`（主）+ 七牛 `qwen/qwen3.8-flash-next`（备用，页面可切换）
 
-## 二、页面与 AI 能力
+## 二、技术架构
 
-| 页面 / 能力 | 说明 | 对应考核点 |
-| --- | --- | --- |
-| `index.html` 首页 | 原有支付宝首页 + 顶部 AI 管家横幅入口 | AI 入口 |
-| `licai.html` 理财页 | 原有理财页，左上 AI 头像改为进入 AI 管家 | AI 入口 |
-| `video.html` 视频页 | 原有视频页，顶栏新增 AI 图标 | AI 入口 |
-| `ai.html` AI 管家 | 移动端对话主页面 | 多轮对话、流式输出 |
-| 对话持久化 | 会话与消息写 `yn_chat_sessions` / `yn_chat_messages`，刷新后可恢复 | 多轮上下文 |
-| 摘要压缩 | 超过 14 条消息时，把早期对话压缩为 ≤200 字摘要，保留最近 8 条原文 | 上下文管理 |
-| 工具箱 · 智能账单 | 自然语言 → 固定 JSON，后端校验 / 重试 / 兜底 / 入库 | 结构化输出 |
-| 工具箱 · 帮助中心 | 8 份内置文档分块入库，2 字滑窗检索 Top-4，回答带引用来源 | RAG |
-| 工具箱 · 票据识别 | 上传小票/截图，视觉模型输出 JSON 并校验 | 多模态 |
-| 工具箱 · 语音指令 | 录音或上传音频 → ASR → 意图 JSON（涉及资金强制确认） | 多模态 |
-| 服务商切换 | AI 页右上角 DeepSeek / Qwen 一键切换 | 提示词与模型对比 |
+```
+浏览器（frontend 静态页）
+   ↓ fetch / SSE
+Express（backend/app.js，/api 统一前缀，端口 8531）
+   ↓ mysql2 连接池                     ↓ HTTPS
+MySQL 8.0（yn_db，13 张表）        大模型服务（硅基流动 / 七牛）
+```
+
+- 前后端分离：页面只负责结构与样式，数据全部通过 `/api` 接口以 JSON 获取后渲染
+- 登录态：登录成功后服务端签发 token，前端存 `localStorage`，请求头携带 `Authorization: Bearer <token>`；接口鉴权失败返回 `code: 401`，前端统一拦截并回到登录页
+- 密码安全：`sha256(随机盐 + 明文)` 存储，明文不落库；注册含图形验证码（服务端 SVG 签发与校验，无第三方库）
+- API Key 只保存在 `backend/.env`，前端不接触任何密钥
 
 ## 三、目录结构
 
 ```
-yn531-alipay-ai/
-├── frontend/                     # 移动端前端（由后端静态托管）
-│   ├── index.html                # 支付宝首页（含 AI 管家入口横幅）
-│   ├── licai.html                # 理财页（AI 头像入口）
-│   ├── video.html                # 视频页（顶栏 AI 图标入口）
-│   ├── ai.html                   # AI 管家（对话 + 四个工具面板）
-│   ├── css/
-│   │   ├── index.css / licai.css / video.css   # 原有页面样式
-│   │   ├── ai-entry.css          # 首页 / 视频页 AI 入口样式
-│   │   └── ai.css                # AI 管家页面样式
-│   ├── js/
-│   │   ├── ai-entry.js           # AI 入口跳转
-│   │   └── ai.js                 # SSE 流式对话、账单/知识库/票据/语音
-│   ├── image/ font/              # 原有素材与图标字体
+24001010531-yangnan/
+├── frontend/                      # 前端（由后端静态托管）
+│   ├── index.html                 # 首页（一级）：轮播、tab 选项卡、推荐列表、悬浮页脚入口
+│   ├── list.html                  # 资讯栏目列表（二级）：分类 tab + 分页 + 关键词搜索
+│   ├── news-detail.html           # 资讯详情（三级）：URL 传参 ?id= 取详情 + 相关推荐
+│   ├── login.html / register.html # 登录页 / 注册页（真实接口 + 密码校验 + 图形验证码）
+│   ├── mine.html                  # 个人中心（我的）：登录态读取 /api/yn_auth/me
+│   ├── msg-service.html           # 服务消息：资讯列表 + 搜索（与列表页同一数据链）
+│   ├── message.html / chat.html   # 消息页 / 聊天页
+│   ├── licai.html / video.html    # 理财页 / 视频页
+│   ├── balance.html               # 余额页（含收支趋势入口）
+│   ├── trend-detail.html          # 收支趋势详情：Canvas 动画折线图（真实账单接口驱动）
+│   ├── settings.html              # 设置页（退出登录清除 token）
+│   ├── ai.html                    # AI 管家：对话 + 账单 / 知识库 / 票据 / 语音四个工具面板
+│   ├── admin.html                 # 后台管理：登录 + 仪表盘 + 三实体管理（单独计页）
+│   ├── css/                       # yn_common.css 公共样式 + 各页面独立样式
+│   ├── js/ai.js                   # AI 管家脚本（SSE 流式对话、工具面板）；其余页面脚本内联
+│   ├── images/                    # 全部图片素材（统一 yn_icon_ / yn_img_ 英文命名，本地）
+│   └── fonts/                     # iconfont 字体图标（iconfont.css / .ttf / .woff / .woff2）
 ├── backend/
-│   ├── app.js                    # Express 入口，端口 8531，静态托管 ../frontend
-│   ├── .env.example              # 环境变量模板（复制为 .env）
-│   ├── yn_db.sql                 # 建库建表 + 9 张表测试数据 + 8 份知识库文档
-│   ├── yn_interface.md           # 接口文档（含 SSE 事件与错误码）
-│   ├── yn_database.md            # 数据库说明
-│   ├── config/ controllers/ routes/ services/
-├── docs/
-│   ├── 实验报告填写要点.md        # 报告各栏文案 + 截图清单 + 测试用例
-│   └── 支付宝帮助中心/            # 可手动上传的示例知识文档
-├── readme.md / AGENTS.md / yangnan_prompt.md
-├── yn_start_backend.bat / .sh
+│   ├── app.js                     # Express 入口（端口 8531，静态托管 ../frontend）
+│   ├── .env.example               # 环境变量模板（复制为 .env 后填写）
+│   ├── yn_db.sql                  # 建库建表 + 测试数据（可据此完整重建数据库）
+│   ├── config/                    # yn_db.js 连接池
+│   ├── middleware/                # yn_auth.js（后台鉴权）、yn_user_auth.js（前台鉴权）
+│   ├── controllers/               # 各业务控制器
+│   ├── routes/                    # 各业务路由（统一 /api 前缀）
+│   └── services/                  # yn_llm.js（模型调用）、yn_chat_service.js、yn_bill_service.js、yn_kb_*
+├── docs/                          # 开发与报告辅助文档
+├── 24001010531-杨楠-prompt.md      # 提示词记录（按时间追加）
+├── 24001010531-杨楠-interface.md   # 接口文档（含请求参数与响应示例）
+├── 24001010531-杨楠-database.md    # 数据库文档（建表 SQL 与测试数据，可重建）
+├── AGENTS.md                      # 项目规则（命名 / 目录 / 代码风格）
+├── README.md                      # 本文件
+└── yn_start_backend.bat / .sh     # 一键启动后端脚本
 ```
 
-## 四、运行步骤
+## 四、本地运行步骤
 
-### 1. 准备环境
+1. 环境要求：Node.js ≥ 18、MySQL 8.0（本机 3306）、浏览器 Chrome / Edge。
+2. 建库导数据（二选一）：
+   - 命令行：`mysql -uroot -p < backend/yn_db.sql`
+   - 或用 Navicat / Workbench 打开 `backend/yn_db.sql` 执行
+3. 配置环境变量：
+   ```
+   cd backend
+   copy .env.example .env      # Windows（macOS/Linux 用 cp）
+   ```
+   修改 `.env` 中的 `DB_USER`、`DB_PASSWORD`、`DB_NAME`（默认 `yn_db`），以及 `LLM_API_KEY`（硅基流动）、`QINIU_API_KEY`（七牛，可留空，仅服务商切换演示用）。
+4. 安装依赖并启动：
+   ```
+   cd backend
+   npm install
+   node app.js          # 或双击根目录 yn_start_backend.bat
+   ```
+   控制台出现启动信息即成功。
+5. 浏览器打开 **http://localhost:8531**（后端直接托管前端首页）。
+   注意：必须通过 `http://localhost:8531` 访问，直接双击 HTML 用 `file://` 打开会因跨域无法调用接口，AI 页 SSE 也不可用。
+6. 后台管理：访问 **http://localhost:8531/admin.html**，未登录会自动弹出登录层（可在登录层切换到"注册"新建管理员）。
 
-- Node.js 18+（指导书要求 Node 24，本项目在 Node 22 下验证通过）
-- MySQL 8.0，已启动
+## 五、接口一览（完整文档见 24001010531-杨楠-interface.md）
 
-### 2. 导入数据库
-
-```bash
-mysql -u root -p < backend/yn_db.sql
-```
-
-脚本会创建 `yn_db`、9 张表、写入测试数据和 8 份内置知识库文档。
-注意：脚本开头会 `DROP TABLE` 重建，若库中有旧数据请先备份。
-
-### 3. 配置环境变量
-
-```bash
-cd backend
-copy .env.example .env      # Windows
-cp .env.example .env        # macOS / Linux
-```
-
-填写：
-
-```ini
-DB_USER=root
-DB_PASSWORD=你的MySQL密码
-DB_HOST=localhost
-DB_PORT=3306
-DB_NAME=yn_db
-PORT=8531
-
-LLM_API_KEY=你的硅基流动Key
-LLM_BASE_URL=https://api.siliconflow.cn/v1
-LLM_MODEL=deepseek-ai/DeepSeek-V4-Flash
-LLM_VLM_MODEL=Qwen/Qwen3-VL-8B-Instruct
-
-QINIU_API_KEY=你的七牛Key
-QINIU_BASE_URL=https://api.qnaigc.com/v1
-QINIU_MODEL=qwen/qwen3.8-flash-next
-QINIU_OMNI_MODEL=qwen/qwen3.8-omni-flash
-```
-
-### 4. 安装依赖并启动
-
-```bash
-cd backend
-npm install
-node app.js
-```
-
-Windows 也可双击根目录 `yn_start_backend.bat`。
-
-### 5. 访问
-
-浏览器打开 **http://localhost:8531**（后端直接托管移动端首页）：
-
-- 首页点击蓝色「AI 管家」横幅 → `ai.html`
-- 理财页点击左上 AI 头像 → `ai.html`
-- 视频页点击顶栏 AI 图标 → `ai.html`
-
-建议用 Chrome 开发者工具切换到 iPhone 12 / 390×844 视口查看移动端效果。
-AI 页使用 SSE 流式输出，需通过 `http://localhost:8531` 访问；直接双击 HTML 文件会因跨域无法调用接口。
-
-## 五、接口一览
-
-| 方法 | 路径 | 说明 |
+| 分类 | 接口 | 说明 |
 | --- | --- | --- |
-| GET | `/api/yn_health` | 健康检查（项目信息、端口、模型） |
-| GET/POST | `/api/yn_chat/sessions` | 会话列表 / 新建会话 |
-| GET | `/api/yn_chat/sessions/:id/messages` | 历史消息回放 |
-| PATCH/DELETE | `/api/yn_chat/sessions/:id` | 重命名 / 删除会话 |
-| POST | `/api/yn_chat/stream` | **SSE 流式对话**（meta / compress / delta / done / error） |
-| POST | `/api/yn_chat` | 普通（非流式）对话 |
-| POST | `/api/yn_kb/ask` | 知识库 RAG 问答，返回 answer + sources |
-| POST | `/api/yn_bill/parse` | 账单自然语言 → 结构化 JSON + 入库 |
-| GET | `/api/yn_bill/list` | 账单记录列表 |
-| POST | `/api/yn_image/recognize` | 票据图片 → JSON |
-| POST | `/api/yn_speech/recognize` | 音频 → 文字 → 意图 JSON |
-| GET | `/api/yn_database/health` | 数据库连接测试 |
+| 资讯 | `GET /api/yn_news?page=&size=&category=&keyword=` | 列表 + 分页 + 分类筛选 + 关键词搜索，返回 total / list / pages |
+| 资讯 | `GET /api/yn_news/:id` | 详情（正文 + 同分类相关推荐 3 条） |
+| 资讯 | `GET /api/yn_news/categories` | 分类列表（各分类条数） |
+| 图文 | `GET /api/yn_gallery` / `GET /api/yn_gallery/:id` | 生活图文列表（支持 keyword）/ 详情 |
+| 用户 | `POST /api/yn_auth/register`、`POST /api/yn_auth/login`、`GET /api/yn_auth/me`、`GET /api/yn_auth/captcha` | 注册 / 登录 / 登录态 / 图形验证码 |
+| 后台 | `POST /api/yn_admin/login`、`/register`、`/logout`、`GET /me`、`GET /stats` | 管理员登录注册、仪表盘统计（真实数据） |
+| 后台 | `GET/POST /api/yn_admin/:entity`、`PUT/DELETE /api/yn_admin/:entity/:id` | 三实体（news / gallery / bill）增删改查 + 搜索 + 分页，均需 token |
+| AI | `POST /api/yn_chat`、`POST /api/yn_chat/stream`（SSE）、会话增删改查 | AI 管家对话与多轮会话 |
+| AI | `POST /api/yn_bill/parse`、`/api/yn_kb/ask`、`/api/yn_image/recognize`、`/api/yn_speech/recognize` | 账单结构化、RAG 问答、票据识别、语音意图 |
 
-完整字段、SSE 事件格式、错误码见 `backend/yn_interface.md`。
+## 六、页面与考核点对应
 
-## 六、报告与截图
-
-按 `docs/实验报告填写要点.md` 填写报告，重点截图：
-
-1. 首页 AI 管家横幅（AI 入口）
-2. AI 管家多轮对话（至少 3 轮）
-3. 刷新后恢复历史会话（持久化）
-4. 长对话“已自动压缩为摘要”提示
-5. 终端 `【LLM 流式请求】`（system prompt + 历史消息）
-6. 终端 `【LLM 流式响应】`
-7. 帮助中心回答 + 引用来源标签
-8. 智能账单汇总 + JSON + 系统提示词
-9. 票据识别结果 + JSON
-10. 语音识别 + 意图 JSON
+| 要求 | 实现 |
+| --- | --- |
+| 前台 ≥ 8 页，含首页 / 列表 / 详情 / 登录 / 注册 / 个人中心 | 15 个前台页面（见目录结构） |
+| JSON 驱动 + URL 传参 | 列表页 `list.html` → `news-detail.html?id=`，详情页用 `URLSearchParams` 取 id 再调详情接口 |
+| JS 效果 ≥ 6 个 | 轮播、tab 选项卡、分类筛选、分页、关键词搜索、实时时钟、悬浮入口面板、表单校验、localStorage 登录态、Canvas 绘制、SSE 流式渲染 |
+| 动画 ≥ 3 处（≥ 2 种） | CSS `transition`（卡片/按钮）、`@keyframes`（7 组）、`canvas` + `requestAnimationFrame`（收支趋势、后台三图表） |
+| 接口 ≥ 5 个（含列表、详情、搜索） | 30+ 个，见上表 |
+| 登录注册高阶功能 ≥ 1 项 | 密码加盐加密存储 + 图形验证码（两项均已实现） |
+| 后台 ≥ 3 实体 CRUD + 搜索 + 分页 | `admin.html`：资讯 / 生活图文 / 账单记录 |
+| 鉴权拦截 | 管理接口全部经 `yn_auth`，未登录返回 `code: 401`，前端自动回登录层 |
+| 仪表盘图表数据来自接口 | `GET /api/yn_admin/stats`，原生 Canvas 绘制（近 7 日收支趋势、支出分类、资讯分类） |
+| LLM 调用 | AI 管家：多轮对话 + SSE 流式 + RAG 帮助中心 + 账单 JSON 结构化 + 票据识别 + 语音意图，Key 仅在服务端 |
+| 资源本地化 | 图片、iconfont 字体、favicon 全部本地，无 CDN、无外链图片 |
 
 ## 七、常见问题
 
 | 现象 | 处理 |
 | --- | --- |
-| 打开页面但 AI 无响应 | 确认 `node app.js` 已启动，访问的是 `http://localhost:8531` 而不是 `file://` |
-| 提示“服务端未配置 API Key” | 检查 `backend/.env` 中的 `LLM_API_KEY` 并重启 |
-| 对话报数据库错误 | 确认已导入 `yn_db.sql`，`.env` 的 `DB_NAME=yn_db` 与密码正确 |
-| 票据识别首次很慢 | 视觉模型冷启动，已把超时放宽到 120 秒，第二次通常 3 秒内 |
-| 语音识别失败 | 检查浏览器麦克风权限；也可在面板中选择 wav/mp3 文件 |
-| 429 限流 | 切换服务商，或稍后再试 |
-| 中文文件名乱码 | 后端已做 latin1→utf8 转码 |
+| 打开页面空白或接口报错 | 确认已 `node app.js` 启动，且访问 `http://localhost:8531` 而不是 `file://` |
+| 接口返回"数据库连接失败" | 确认已导入 `backend/yn_db.sql`，`.env` 中 `DB_NAME=yn_db` 与密码正确，MySQL80 服务已启动 |
+| AI 页无回复 | 检查 `.env` 的 `LLM_API_KEY` 是否有效、本机网络是否可访问 `api.siliconflow.cn` |
+| 后台图表为空 | 账单测试数据按"相对当前日期"生成，若长时间未重新导入，近 7 日无数据会显示空图 |
+| 后台进不去 | 清除浏览器 `localStorage` 中的 `yn_admin_token` 后重新登录 |
 
-## 八、提交
+## 八、提交说明
 
-压缩包命名：`24001010531-杨楠.zip`。
-提交前删除 `node_modules`、`backend/.env`（含密钥）与运行日志，保留 `.env.example`。
+源码包已排除 `node_modules/`、`.git/`、`backend/.env`（含密钥）、运行日志与临时目录，仅保留可运行源码与文档；
+依赖与密钥请按"四、本地运行步骤"用 `npm install` 与 `.env.example` 重新生成。

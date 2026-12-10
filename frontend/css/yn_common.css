@@ -225,3 +225,16 @@ img {
     background: #f0f5ff;
     color: var(--yn-blue);
 }
+
+
+/* 页脚：项目与作者信息（详情页 / 聊天页 / AI 页统一使用） */
+.yn_page_footer {
+    padding: 16px 16px 24px;
+    text-align: center;
+    color: #9aa3ad;
+    font-size: 11px;
+    line-height: 1.9;
+}
+.yn_page_footer_line {
+    display: block;
+}

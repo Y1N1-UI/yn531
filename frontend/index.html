@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>24001010531 杨楠 - 支付宝首页</title>
-    <link rel="icon" href="data:images/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231677ff'/><text x='50' y='65' font-size='40' text-anchor='middle' fill='white' font-weight='bold'>支</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="images/yn_favicon.svg">
     <link rel="stylesheet" href="css/yn_common.css">
     <link rel="stylesheet" href="css/index.css">
 </head>
@@ -29,7 +29,7 @@
                     <div class="yn_city_sub">道路结冰</div>
                 </div>
                 <div class="yn_search_box">
-                    <span class="yn_search_logo"><img src="images/券.jpg" alt="支"></span>
+                    <span class="yn_search_logo"><img src="images/yn_icon_coupon.jpg" alt="支"></span>
                     <input type="text" class="yn_search_input" id="yn_search_input" placeholder="碰一下">
                     <i class="yn_search_divider"></i>
                     <span class="yn_search_btn" id="yn_search_btn">搜索</span>
@@ -40,19 +40,19 @@
             <!-- 四大入口 -->
             <div class="yn_top_actions">
                 <div class="yn_action_item" data-name="扫一扫">
-                    <img src="images/扫一扫.png" alt="扫一扫">
+                    <img src="images/yn_icon_scan.png" alt="扫一扫">
                     <span>扫一扫</span>
                 </div>
                 <div class="yn_action_item" data-name="收付款">
-                    <img src="images/收付款.png" alt="收付款">
+                    <img src="images/yn_icon_paycode.png" alt="收付款">
                     <span>收付款</span>
                 </div>
                 <div class="yn_action_item" data-name="出行">
-                    <img src="images/出行.png" alt="出行">
+                    <img src="images/yn_icon_travel.png" alt="出行">
                     <span>出行</span>
                 </div>
                 <div class="yn_action_item" data-name="卡包">
-                    <img src="images/卡包.png" alt="卡包">
+                    <img src="images/yn_icon_cardbag.png" alt="卡包">
                     <span>卡包</span>
                 </div>
             </div>
@@ -150,18 +150,18 @@
                 setTimeout(() => {
                     resolve({
                         row1: [
-                            { name: '转账', icon: 'images/转账.png' },
-                            { name: '余额宝', icon: 'images/余额宝.png' },
-                            { name: '花呗', icon: 'images/花呗.png' },
-                            { name: '我的信用卡', icon: 'images/我的信用卡.png' },
-                            { name: '芝麻信用', icon: 'images/芝麻信用.png' }
+                            { name: '转账', icon: 'images/yn_icon_transfer.png' },
+                            { name: '余额宝', icon: 'images/yn_icon_yuebao.png' },
+                            { name: '花呗', icon: 'images/yn_icon_huabei.png' },
+                            { name: '我的信用卡', icon: 'images/yn_icon_creditcard.png' },
+                            { name: '芝麻信用', icon: 'images/yn_icon_zhima.png' }
                         ],
                         row2: [
-                            { name: '蚂蚁森林', icon: 'images/蚂蚁森林.png' },
-                            { name: '市民中心', icon: 'images/市民中心.png' },
-                            { name: '手机营业厅', icon: 'images/手机营业厅.png' },
-                            { name: '神券', icon: 'images/神券.png' },
-                            { name: '更多', icon: 'images/更多.png' }
+                            { name: '蚂蚁森林', icon: 'images/yn_icon_forest.png' },
+                            { name: '市民中心', icon: 'images/yn_icon_civic.png' },
+                            { name: '手机营业厅', icon: 'images/yn_icon_carrier.png' },
+                            { name: '神券', icon: 'images/yn_icon_supercoupon.png' },
+                            { name: '更多', icon: 'images/yn_icon_more.png' }
                         ]
                     });
                 }, 200);
@@ -173,11 +173,11 @@
             return new Promise((resolve) => {
                 setTimeout(() => {
                     resolve([
-                        { name: 'U净', icon: 'images/U净.png' },
-                        { name: '我的快递', icon: 'images/我的快递.png' },
-                        { name: '支付有礼', icon: 'images/支付有礼.png' },
-                        { name: '碰一下', icon: 'images/碰一下.png' },
-                        { name: '天天秒杀', icon: 'images/天天秒杀.png' }
+                        { name: 'U净', icon: 'images/yn_icon_ujing.png' },
+                        { name: '我的快递', icon: 'images/yn_icon_express.png' },
+                        { name: '支付有礼', icon: 'images/yn_icon_pay_gift.png' },
+                        { name: '碰一下', icon: 'images/yn_icon_tap.png' },
+                        { name: '天天秒杀', icon: 'images/yn_icon_flash.png' }
                     ]);
                 }, 200);
             });
@@ -188,8 +188,8 @@
             return new Promise((resolve) => {
                 setTimeout(() => {
                     resolve([
-                        { icon: 'images/支付宝卡包.png', sender: '支付宝卡包', text: '爆红包等3张优惠券未使用', time: '2小时前', link: 'msg-service.html?from=index', stack: false },
-                        { icon: 'images/活动截止.png', sender: '活动通知', text: '截止12月6日，你的手机号绑定了多少软件?', time: '1天前', link: 'msg-service.html?from=index', stack: true }
+                        { icon: 'images/yn_icon_cardbag2.png', sender: '支付宝卡包', text: '爆红包等3张优惠券未使用', time: '2小时前', link: 'msg-service.html?from=index', stack: false },
+                        { icon: 'images/yn_icon_deadline.png', sender: '活动通知', text: '截止12月6日，你的手机号绑定了多少软件?', time: '1天前', link: 'msg-service.html?from=index', stack: true }
                     ]);
                 }, 200);
             });
@@ -201,15 +201,15 @@
                 setTimeout(() => {
                     const yn_data = {
                         recommend: [
-                            { img: 'images/为你推荐1.jpg', text: '39岁素颜被夸18岁，她说早睡是最好的医美', user: '生活点赞员', hot: 463 },
-                            { img: 'images/为你推荐2.jpg', text: '不做一次玫红美甲，不知道手能这么白', user: '美甲师小鹿', hot: 408 }
+                            { img: 'images/yn_img_recommend1.jpg', text: '39岁素颜被夸18岁，她说早睡是最好的医美', user: '生活点赞员', hot: 463 },
+                            { img: 'images/yn_img_recommend2.jpg', text: '不做一次玫红美甲，不知道手能这么白', user: '美甲师小鹿', hot: 408 }
                         ],
                         flash: [
-                            { img: 'images/为你推荐2.jpg', text: '不做一次玫红美甲，不知道手能这么白', user: '美甲师小鹿', hot: 408 },
-                            { img: 'images/为你推荐1.jpg', text: '39岁素颜被夸18岁，她说早睡是最好的医美', user: '生活点赞员', hot: 463 }
+                            { img: 'images/yn_img_recommend2.jpg', text: '不做一次玫红美甲，不知道手能这么白', user: '美甲师小鹿', hot: 408 },
+                            { img: 'images/yn_img_recommend1.jpg', text: '39岁素颜被夸18岁，她说早睡是最好的医美', user: '生活点赞员', hot: 463 }
                         ],
                         seckill: [
-                            { img: 'images/为你推荐1.jpg', text: '39岁素颜被夸18岁，她说早睡是最好的医美', user: '生活点赞员', hot: 463 }
+                            { img: 'images/yn_img_recommend1.jpg', text: '39岁素颜被夸18岁，她说早睡是最好的医美', user: '生活点赞员', hot: 463 }
                         ]
                     };
                     resolve(yn_data[tab] || []);
