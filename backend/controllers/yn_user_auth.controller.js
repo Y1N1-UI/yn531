@@ -175,7 +175,7 @@ async function yn_me(req, res) {
   res.json({
     code: 0,
     message: '已登录',
-    data: { phone_masked: yn_maskPhone(req.yn_user.phone), user_id: req.yn_user.id }
+    data: { phone_masked: yn_maskPhone(req.yn_user.phone), nickname: req.yn_user.nickname || '', user_id: req.yn_user.id }
   });
 }
 

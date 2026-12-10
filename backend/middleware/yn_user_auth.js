@@ -16,7 +16,7 @@ async function yn_user_auth(req, res, next) {
     }
 
     const [rows] = await yn_pool.query(
-      'SELECT t.yn_id, t.yn_expire_at, u.yn_phone FROM yn_user_tokens t JOIN yn_users u ON u.yn_id = t.yn_user_id WHERE t.yn_token = ? LIMIT 1',
+      'SELECT t.yn_id, t.yn_expire_at, u.yn_phone, u.yn_nickname FROM yn_user_tokens t JOIN yn_users u ON u.yn_id = t.yn_user_id WHERE t.yn_token = ? LIMIT 1',
       [token]
     );
 
@@ -28,7 +28,7 @@ async function yn_user_auth(req, res, next) {
       return res.json({ code: 401, message: '登录已过期，请重新登录', data: null });
     }
 
-    req.yn_user = { id: rows[0].yn_id, phone: rows[0].yn_phone, token: token };
+    req.yn_user = { id: rows[0].yn_id, phone: rows[0].yn_phone, nickname: rows[0].yn_nickname || '', token: token };
     next();
   } catch (err) {
     console.error('【用户鉴权】校验异常：', err.message);
