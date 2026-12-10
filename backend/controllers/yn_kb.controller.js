@@ -51,7 +51,7 @@ function yn_fixName(file) {
 
 async function yn_uploadKbFiles(req, res) {
   if (!req.files || !req.files.length) {
-    return res.json({ code: 1, msg: '请选择要上传的文件', data: null });
+    return res.json({ code: 1, message: '请选择要上传的文件', data: null });
   }
   const results = [];
 
@@ -84,7 +84,7 @@ async function yn_uploadKbFiles(req, res) {
       results.push({ filename: originalName, ok: false, error: err.message });
     }
   }
-  res.json({ code: 0, msg: '上传处理完成', data: results });
+  res.json({ code: 0, message: '上传处理完成', data: results });
 }
 
 async function yn_getKbFiles(req, res) {
@@ -92,17 +92,17 @@ async function yn_getKbFiles(req, res) {
     const [rows] = await yn_pool.query(
       'SELECT yn_id, yn_filename, yn_filetype, yn_filesize, yn_chunk_count, yn_status, yn_source, yn_created_at FROM yn_kb_files ORDER BY yn_id DESC'
     );
-    res.json({ code: 0, msg: '查询成功', data: rows });
+    res.json({ code: 0, message: '查询成功', data: rows });
   } catch (err) {
     console.error('【知识库】查询文件列表失败：', err.message);
-    res.json({ code: 1, msg: '查询失败：' + err.message, data: [] });
+    res.json({ code: 1, message: '查询失败：' + err.message, data: [] });
   }
 }
 
 async function yn_deleteKbFile(req, res) {
   try {
     const [rows] = await yn_pool.query('SELECT * FROM yn_kb_files WHERE yn_id = ?', [req.params.id]);
-    if (!rows.length) return res.json({ code: 1, msg: '文件不存在', data: null });
+    if (!rows.length) return res.json({ code: 1, message: '文件不存在', data: null });
 
     await yn_pool.query('DELETE FROM yn_kb_files WHERE yn_id = ?', [req.params.id]);
 
@@ -117,10 +117,10 @@ async function yn_deleteKbFile(req, res) {
     } catch (e) { /* 磁盘清理失败不影响删除 */ }
 
     console.log('【知识库】删除文件：' + rows[0].yn_filename);
-    res.json({ code: 0, msg: '删除成功', data: null });
+    res.json({ code: 0, message: '删除成功', data: null });
   } catch (err) {
     console.error('【知识库】删除失败：', err.message);
-    res.json({ code: 1, msg: '删除失败：' + err.message, data: null });
+    res.json({ code: 1, message: '删除失败：' + err.message, data: null });
   }
 }
 
@@ -129,8 +129,8 @@ async function yn_kbAsk(req, res) {
   try {
     const question = String((req.body && req.body.question) || '').trim();
     const provider = (req.body && req.body.provider) === 'qiniu' ? 'qiniu' : 'siliconflow';
-    if (!question) return res.json({ code: 4001, msg: '问题不能为空', data: null });
-    if (question.length > 500) return res.json({ code: 4001, msg: '问题过长（上限 500 字）', data: null });
+    if (!question) return res.json({ code: 4001, message: '问题不能为空', data: null });
+    if (question.length > 500) return res.json({ code: 4001, message: '问题过长（上限 500 字）', data: null });
 
     const hits = await yn_searchChunks(yn_pool, question, 4);
 
@@ -165,7 +165,7 @@ async function yn_kbAsk(req, res) {
 
     res.json({
       code: 0,
-      msg: '回答成功',
+      message: '回答成功',
       data: {
         answer: result.content.trim(),
         sources: hits.map(function (h) {
@@ -178,7 +178,7 @@ async function yn_kbAsk(req, res) {
   } catch (err) {
     console.error('【知识库问答】异常：', err.message);
     const tip = err.status === 429 ? '请求过于频繁，请稍后再试' : 'AI 接口调用失败：' + err.message;
-    res.json({ code: Number(err.code || 1), msg: tip, data: null });
+    res.json({ code: Number(err.code || 1), message: tip, data: null });
   }
 }
 

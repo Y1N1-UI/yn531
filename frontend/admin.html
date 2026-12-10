@@ -22,9 +22,15 @@
                 <label>登录密码</label>
                 <input type="password" id="yn_login_pass" placeholder="请输入密码" autocomplete="current-password">
             </div>
+            <div class="yn_login_field" id="yn_reg_confirm_field" style="display:none">
+                <label>确认密码</label>
+                <input type="password" id="yn_reg_confirm" placeholder="请再次输入密码" autocomplete="new-password">
+            </div>
             <button class="yn_login_btn" id="yn_login_btn">登 录</button>
+            <button class="yn_login_btn hidden" id="yn_reg_btn">注 册</button>
             <div class="yn_login_error" id="yn_login_error"></div>
-            <div class="yn_login_hint">演示账号：admin　密码：admin123</div>
+            <div class="yn_login_hint" id="yn_login_hint">演示账号：admin　密码：admin123</div>
+            <a class="yn_login_switch" id="yn_login_switch">没有账号？注册管理员</a>
         </div>
     </div>
 
@@ -268,7 +274,7 @@
                     yn_loadStats();
                     yn_loadList('news');
                 } else {
-                    errEl.textContent = res.msg || '登录失败';
+                    errEl.textContent = res.message || '登录失败';
                 }
             }).catch(function (e) {
                 console.error('登录异常：', e);
@@ -303,7 +309,7 @@
         /* ---------- 仪表盘统计 + Canvas 图表 ---------- */
         function yn_loadStats() {
             yn_request('/stats').then(function (res) {
-                if (res.code !== 0) { console.error('统计失败：', res.msg); return; }
+                if (res.code !== 0) { console.error('统计失败：', res.message); return; }
                 var d = res.data;
                 document.getElementById('yn_stat_news').textContent = d.counts.news;
                 document.getElementById('yn_stat_gallery').textContent = d.counts.gallery;
@@ -470,7 +476,7 @@
                 (direction ? '&direction=' + encodeURIComponent(direction) : '');
 
             yn_request(url).then(function (res) {
-                if (res.code !== 0) { console.error('查询失败：', res.msg); return; }
+                if (res.code !== 0) { console.error('查询失败：', res.message); return; }
                 var d = res.data;
                 yn_state.pages = Math.max(d.pages, 1);
                 var tbody = document.getElementById('yn_tbody_' + entity);
@@ -574,7 +580,7 @@
             var url = isEdit ? '/' + cfg.api + '/' + yn_state.editingId : '/' + cfg.api;
             yn_request(url, { method: isEdit ? 'PUT' : 'POST', body: body }).then(function (res) {
                 if (res.code !== 0) {
-                    errEl.textContent = res.msg || '保存失败';
+                    errEl.textContent = res.message || '保存失败';
                     return;
                 }
                 console.log(isEdit ? '修改成功' : '新增成功');
@@ -588,13 +594,59 @@
             if (!confirm('确定删除这条' + YN_ENTITIES[entity].title + '记录吗？（ID: ' + id + '）')) return;
             yn_request('/' + YN_ENTITIES[entity].api + '/' + id, { method: 'DELETE' }).then(function (res) {
                 console.log('删除返回：', res);
-                if (res.code !== 0) { alert(res.msg || '删除失败'); return; }
+                if (res.code !== 0) { alert(res.message || '删除失败'); return; }
                 yn_loadList(entity);
             }).catch(function () { /* 401 已统一处理 */ });
         }
 
+        /* ---------- 注册/登录模式切换 ---------- */
+        var yn_reg_mode = false;
+        function yn_setRegMode(reg) {
+            yn_reg_mode = reg;
+            document.getElementById('yn_reg_confirm_field').style.display = reg ? 'block' : 'none';
+            document.getElementById('yn_login_btn').classList.toggle('hidden', reg);
+            document.getElementById('yn_reg_btn').classList.toggle('hidden', !reg);
+            document.getElementById('yn_login_hint').style.display = reg ? 'none' : 'block';
+            document.getElementById('yn_login_switch').textContent = reg ? '已有账号？返回登录' : '没有账号？注册管理员';
+            document.getElementById('yn_login_error').textContent = '';
+        }
+        document.getElementById('yn_login_switch').addEventListener('click', function () { yn_setRegMode(!yn_reg_mode); });
+
+        /* ---------- 注册新管理员 ---------- */
+        function yn_doRegister() {
+            var username = document.getElementById('yn_login_user').value.trim();
+            var password = document.getElementById('yn_login_pass').value;
+            var confirm = document.getElementById('yn_reg_confirm').value;
+            var errEl = document.getElementById('yn_login_error');
+            if (!username || !password || !confirm) { errEl.textContent = '请输入账号、密码和确认密码'; return; }
+            var btn = document.getElementById('yn_reg_btn');
+            btn.disabled = true;
+            errEl.textContent = '';
+            fetch(YN_API + '/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: username, password: password, confirm: confirm })
+            }).then(function (r) { return r.json(); }).then(function (res) {
+                console.log('注册返回：', res);
+                btn.disabled = false;
+                if (res.code === 0) {
+                    yn_setRegMode(false);
+                    errEl.textContent = '';
+                    document.getElementById('yn_login_hint').textContent = '注册成功，请使用新账号登录';
+                    console.log('新管理员已注册：', res.data.username);
+                } else {
+                    errEl.textContent = res.message || '注册失败';
+                }
+            }).catch(function (e) {
+                console.error('注册异常：', e);
+                btn.disabled = false;
+                errEl.textContent = '网络异常，请确认后端服务已启动';
+            });
+        }
+
         /* ---------- 事件绑定与初始化 ---------- */
         document.getElementById('yn_login_btn').addEventListener('click', yn_doLogin);
+        document.getElementById('yn_reg_btn').addEventListener('click', yn_doRegister);
         document.getElementById('yn_login_pass').addEventListener('keyup', function (e) {
             if (e.key === 'Enter') yn_doLogin();
         });

@@ -18,10 +18,10 @@ const yn_getGalleryList = async (req, res) => {
     sql += ' ORDER BY yn_id ASC';
     const [rows] = await yn_pool.query(sql, params);
     console.log('查询图文列表成功，关键词 "' + keyword + '"，共', rows.length, '条');
-    res.json({ code: 0, msg: '查询成功', data: rows });
+    res.json({ code: 0, message: '查询成功', data: rows });
   } catch (err) {
     console.error('查询图文列表失败：', err.message);
-    res.json({ code: 1, msg: '查询失败：' + err.message, data: [] });
+    res.json({ code: 1, message: '查询失败：' + err.message, data: [] });
   }
 };
 
@@ -29,17 +29,17 @@ const yn_getGalleryList = async (req, res) => {
 const yn_getGalleryDetail = async (req, res) => {
   try {
     const id = Number(req.params.id);
-    if (!id) return res.json({ code: 4001, msg: '无效的图文 ID', data: null });
+    if (!id) return res.json({ code: 4001, message: '无效的图文 ID', data: null });
     const [rows] = await yn_pool.query(
       'SELECT yn_id, yn_title, yn_desc, yn_image, yn_created_at FROM yn_gallery WHERE yn_id = ? LIMIT 1',
       [id]
     );
-    if (!rows.length) return res.json({ code: 4004, msg: '图文不存在', data: null });
+    if (!rows.length) return res.json({ code: 4004, message: '图文不存在', data: null });
     console.log('查询图文详情成功：id=' + id);
-    res.json({ code: 0, msg: '查询成功', data: rows[0] });
+    res.json({ code: 0, message: '查询成功', data: rows[0] });
   } catch (err) {
     console.error('查询图文详情失败：', err.message);
-    res.json({ code: 1, msg: '查询失败：' + err.message, data: null });
+    res.json({ code: 1, message: '查询失败：' + err.message, data: null });
   }
 };
 

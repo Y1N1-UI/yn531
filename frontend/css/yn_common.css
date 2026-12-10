@@ -3,6 +3,9 @@
  * 说明：支付宝九个页面共用的公共样式（手机容器、状态栏、底部导航、Toast）
  */
 
+/* 引入 iconfont 字体图标（底部导航使用） */
+@import url("../fonts/iconfont.css");
+
 /* ========== 全局重置与变量 ========== */
 * {
     margin: 0;
@@ -130,6 +133,15 @@ img {
     width: 25px;
     height: 25px;
 }
+/* iconfont 字体图标（底部导航） */
+.yn_nav_item .yn_nav_icon {
+    font-size: 22px;
+    line-height: 25px;
+    color: #666;
+}
+.yn_nav_item.active .yn_nav_icon {
+    color: var(--yn-blue);
+}
 .yn_nav_item span {
     font-size: 11px;
     color: #333;
@@ -166,14 +178,50 @@ img {
     transform: translateX(-50%) translateY(0);
 }
 
-/* ========== 通用页脚（链接入口区） ========== */
-.yn_footer_links {
-    padding: 14px 0 6px;
-    text-align: center;
-    font-size: 12px;
-    color: #9aa3ad;
+/* ========== 页面入口悬浮按钮（收纳链接，不干扰首页视觉还原） ========== */
+.yn_float_entry {
+    position: absolute;
+    right: 10px;
+    bottom: 86px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
 }
-.yn_footer_links a {
+.yn_float_btn {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(22, 119, 255, 0.12);
     color: var(--yn-blue);
-    margin: 0 6px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 34px;
+    text-align: center;
+    padding: 0;
+    cursor: pointer;
+}
+.yn_float_panel {
+    display: none;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    padding: 6px 0;
+    min-width: 96px;
+}
+.yn_float_panel.open {
+    display: flex;
+}
+.yn_float_panel a {
+    padding: 8px 14px;
+    font-size: 12px;
+    color: #333;
+    text-decoration: none;
+}
+.yn_float_panel a:hover {
+    background: #f0f5ff;
+    color: var(--yn-blue);
 }

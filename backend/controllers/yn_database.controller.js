@@ -12,7 +12,7 @@ const yn_testConnection = async (req, res) => {
 
   // 参数校验
   if (!yn_username || yn_password === undefined || yn_password === null) {
-    return res.json({ code: 1, msg: '用户名和密码不能为空', data: {} });
+    return res.json({ code: 1, message: '用户名和密码不能为空', data: {} });
   }
 
   try {
@@ -29,12 +29,12 @@ const yn_testConnection = async (req, res) => {
     console.log('数据库连接成功，MySQL 版本：', rows[0].version);
     res.json({
       code: 0,
-      msg: '数据库连接成功',
+      message: '数据库连接成功',
       data: { version: rows[0].version, user: yn_username },
     });
   } catch (err) {
     console.error('数据库连接失败：', err.message);
-    res.json({ code: 1, msg: '数据库连接失败：' + err.message, data: {} });
+    res.json({ code: 1, message: '数据库连接失败：' + err.message, data: {} });
   }
 };
 
@@ -47,12 +47,12 @@ const yn_health = async (req, res) => {
     );
     res.json({
       code: 0,
-      msg: '数据库连接正常',
+      message: '数据库连接正常',
       data: { version: rows[0].version, database: rows[0].dbname, tables: tables[0].total }
     });
   } catch (err) {
     console.error('数据库健康检查失败：', err.message);
-    res.json({ code: 1, msg: '数据库连接失败：' + err.message, data: {} });
+    res.json({ code: 1, message: '数据库连接失败：' + err.message, data: {} });
   }
 };
 

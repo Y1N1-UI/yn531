@@ -12,7 +12,7 @@ async function yn_user_auth(req, res, next) {
     const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
 
     if (!token) {
-      return res.json({ code: 401, msg: '未登录，请先登录', data: null });
+      return res.json({ code: 401, message: '未登录，请先登录', data: null });
     }
 
     const [rows] = await yn_pool.query(
@@ -21,18 +21,18 @@ async function yn_user_auth(req, res, next) {
     );
 
     if (!rows.length) {
-      return res.json({ code: 401, msg: '令牌无效，请重新登录', data: null });
+      return res.json({ code: 401, message: '令牌无效，请重新登录', data: null });
     }
     if (new Date(rows[0].yn_expire_at).getTime() < Date.now()) {
       await yn_pool.query('DELETE FROM yn_user_tokens WHERE yn_expire_at < NOW()');
-      return res.json({ code: 401, msg: '登录已过期，请重新登录', data: null });
+      return res.json({ code: 401, message: '登录已过期，请重新登录', data: null });
     }
 
     req.yn_user = { id: rows[0].yn_id, phone: rows[0].yn_phone, token: token };
     next();
   } catch (err) {
     console.error('【用户鉴权】校验异常：', err.message);
-    res.json({ code: 1, msg: '鉴权异常：' + err.message, data: null });
+    res.json({ code: 1, message: '鉴权异常：' + err.message, data: null });
   }
 }
 

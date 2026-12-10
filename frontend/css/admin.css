@@ -116,6 +116,22 @@ input, select {
     font-size: 12px;
     margin-top: 4px;
 }
+/* 注册管理员切换链接 */
+.yn_login_switch {
+    display: block;
+    text-align: center;
+    color: var(--yn-admin-blue);
+    font-size: 12px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+.yn_login_switch:hover {
+    text-decoration: underline;
+}
+/* 通用隐藏类（注册模式切换使用） */
+.hidden {
+    display: none !important;
+}
 
 /* ========== 主框架 ========== */
 .yn_admin_frame {

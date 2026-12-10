@@ -6,7 +6,7 @@
 const yn_health = (req, res) => {
   res.json({
     code: 0,
-    msg: 'ok',
+    message: 'ok',
     data: {
       project: '支付宝 App + AI 管家',
       student: '杨楠',

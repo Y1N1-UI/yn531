@@ -57,7 +57,7 @@ function yn_getEntity(req, res) {
   const key = String(req.params.entity || '').toLowerCase();
   const entity = yn_entities[key];
   if (!entity) {
-    res.json({ code: 4004, msg: '未知的管理实体：' + key, data: null });
+    res.json({ code: 4004, message: '未知的管理实体：' + key, data: null });
     return null;
   }
   return entity;
@@ -70,26 +70,26 @@ function yn_buildPayload(entity, body, res, isCreate) {
     let v = body && body[name] !== undefined && body[name] !== null ? String(body[name]).trim() : '';
     if (!v && rule.default !== undefined) v = rule.default;
     if (rule.required && (isCreate ? !v : false) ) {
-      res.json({ code: 4001, msg: rule.label + '不能为空', data: null });
+      res.json({ code: 4001, message: rule.label + '不能为空', data: null });
       return null;
     }
     if (v) {
       if (rule.max && v.length > rule.max) {
-        res.json({ code: 4001, msg: rule.label + '不能超过 ' + rule.max + ' 个字符', data: null });
+        res.json({ code: 4001, message: rule.label + '不能超过 ' + rule.max + ' 个字符', data: null });
         return null;
       }
       if (rule.enum && !rule.enum.includes(v)) {
-        res.json({ code: 4001, msg: rule.label + '只能是：' + rule.enum.join(' / '), data: null });
+        res.json({ code: 4001, message: rule.label + '只能是：' + rule.enum.join(' / '), data: null });
         return null;
       }
       if (rule.type === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) {
-        res.json({ code: 4001, msg: rule.label + '格式应为 2026-12-08', data: null });
+        res.json({ code: 4001, message: rule.label + '格式应为 2026-12-08', data: null });
         return null;
       }
       if (rule.type === 'number') {
         const n = Number(v);
         if (isNaN(n) || (rule.min !== undefined && n < rule.min)) {
-          res.json({ code: 4001, msg: rule.label + '必须是有效的数字', data: null });
+          res.json({ code: 4001, message: rule.label + '必须是有效的数字', data: null });
           return null;
         }
         v = n;
@@ -134,12 +134,12 @@ async function yn_adminList(req, res) {
     console.log('【后台管理】查询 ' + entity.label + ' 列表：第 ' + page + ' 页，关键词 "' + keyword + '"，命中 ' + total + ' 条');
     res.json({
       code: 0,
-      msg: '查询成功',
+      message: '查询成功',
       data: { list: rows, total: total, page: page, size: size, pages: Math.ceil(total / size) }
     });
   } catch (err) {
     console.error('【后台管理】查询异常：', err.message);
-    res.json({ code: 1, msg: '查询失败：' + err.message, data: null });
+    res.json({ code: 1, message: '查询失败：' + err.message, data: null });
   }
 }
 
@@ -156,10 +156,10 @@ async function yn_adminCreate(req, res) {
       names.map(n => payload[n])
     );
     console.log('【后台管理】新增 ' + entity.label + '：id=' + ins.insertId);
-    res.json({ code: 0, msg: '新增成功', data: { yn_id: ins.insertId } });
+    res.json({ code: 0, message: '新增成功', data: { yn_id: ins.insertId } });
   } catch (err) {
     console.error('【后台管理】新增异常：', err.message);
-    res.json({ code: 1, msg: '新增失败：' + err.message, data: null });
+    res.json({ code: 1, message: '新增失败：' + err.message, data: null });
   }
 }
 
@@ -169,20 +169,20 @@ async function yn_adminUpdate(req, res) {
   if (!entity) return;
   try {
     const id = Number(req.params.id);
-    if (!id) return res.json({ code: 4001, msg: '无效的记录 ID', data: null });
+    if (!id) return res.json({ code: 4001, message: '无效的记录 ID', data: null });
     const payload = yn_buildPayload(entity, req.body, res, false);
     if (!payload) return;
     const names = Object.keys(payload).filter(n => payload[n] !== '' && payload[n] !== undefined);
-    if (!names.length) return res.json({ code: 4001, msg: '没有需要修改的字段', data: null });
+    if (!names.length) return res.json({ code: 4001, message: '没有需要修改的字段', data: null });
     const [upd] = await yn_pool.query(
       'UPDATE ' + entity.table + ' SET ' + names.map(n => n + ' = ?').join(', ') + ' WHERE yn_id = ?',
       names.map(n => payload[n]).concat([id])
     );
     console.log('【后台管理】修改 ' + entity.label + '：id=' + id + '，影响 ' + upd.affectedRows + ' 行');
-    res.json({ code: upd.affectedRows ? 0 : 4004, msg: upd.affectedRows ? '修改成功' : '记录不存在', data: null });
+    res.json({ code: upd.affectedRows ? 0 : 4004, message: upd.affectedRows ? '修改成功' : '记录不存在', data: null });
   } catch (err) {
     console.error('【后台管理】修改异常：', err.message);
-    res.json({ code: 1, msg: '修改失败：' + err.message, data: null });
+    res.json({ code: 1, message: '修改失败：' + err.message, data: null });
   }
 }
 
@@ -192,13 +192,13 @@ async function yn_adminDelete(req, res) {
   if (!entity) return;
   try {
     const id = Number(req.params.id);
-    if (!id) return res.json({ code: 4001, msg: '无效的记录 ID', data: null });
+    if (!id) return res.json({ code: 4001, message: '无效的记录 ID', data: null });
     const [del] = await yn_pool.query('DELETE FROM ' + entity.table + ' WHERE yn_id = ?', [id]);
     console.log('【后台管理】删除 ' + entity.label + '：id=' + id + '，影响 ' + del.affectedRows + ' 行');
-    res.json({ code: del.affectedRows ? 0 : 4004, msg: del.affectedRows ? '删除成功' : '记录不存在', data: null });
+    res.json({ code: del.affectedRows ? 0 : 4004, message: del.affectedRows ? '删除成功' : '记录不存在', data: null });
   } catch (err) {
     console.error('【后台管理】删除异常：', err.message);
-    res.json({ code: 1, msg: '删除失败：' + err.message, data: null });
+    res.json({ code: 1, message: '删除失败：' + err.message, data: null });
   }
 }
 
@@ -238,7 +238,7 @@ async function yn_adminStats(req, res) {
 
     res.json({
       code: 0,
-      msg: '统计成功',
+      message: '统计成功',
       data: {
         counts: { news: newsCount[0].c, gallery: galleryCount[0].c, bill: billCount[0].c },
         income: Number(sumRows[0].income) || 0,
@@ -250,7 +250,7 @@ async function yn_adminStats(req, res) {
     });
   } catch (err) {
     console.error('【后台管理】统计异常：', err.message);
-    res.json({ code: 1, msg: '统计失败：' + err.message, data: null });
+    res.json({ code: 1, message: '统计失败：' + err.message, data: null });
   }
 }
 

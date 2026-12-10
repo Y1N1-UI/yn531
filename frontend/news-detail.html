@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <!--
   文件：news-detail.html（支付宝资讯详情页）
   姓名：杨楠 | 学号：24001010531
@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>资讯详情 - 支付宝</title>
     <link rel="icon" href="data:images/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231677ff'/><text x='50' y='65' font-size='40' text-anchor='middle' fill='white' font-weight='bold'>支</text></svg>">
-    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/yn_common.css">
     <link rel="stylesheet" href="css/news-detail.css">
 </head>
 <body>
@@ -32,7 +32,7 @@
             <span class="yn_nd_header_title">资讯详情</span>
         </div>
 
-        <!-- 详情正文（JSON 数据驱动渲染） -->
+        <!-- 详情正文（JSON 数据驱动渲染：标题/分类/来源/日期 + 正文 + 相关推荐） -->
         <div class="yn_nd_article" id="yn_nd_article">
             <h1 class="yn_nd_title" id="yn_nd_title">加载中…</h1>
             <div class="yn_nd_meta">
@@ -41,8 +41,15 @@
                 <span id="yn_nd_date"></span>
             </div>
             <div class="yn_nd_divider"></div>
-            <p class="yn_nd_content" id="yn_nd_content"></p>
+            <!-- 正文（多段落，列表页只显示摘要 —— 详情内容多于列表） -->
+            <div class="yn_nd_content" id="yn_nd_content"></div>
             <div class="yn_nd_source_note" id="yn_nd_note"></div>
+        </div>
+
+        <!-- 相关推荐（同分类资讯，接口返回 related） -->
+        <div class="yn_nd_related" id="yn_nd_related">
+            <div class="yn_nd_related_title">相关推荐</div>
+            <div id="yn_nd_related_list"></div>
         </div>
 
         <!-- 不存在 / 加载失败提示 -->
@@ -74,7 +81,7 @@
         setInterval(yn_updateClock, 1000);
         yn_updateClock();
 
-        /* ========== JS效果2：加载资讯详情（真实详情接口 GET /api/yn_news/:id） ========== */
+        /* ========== JS效果2：加载资讯详情（真实详情接口 GET /api/yn_news/:id，含正文与相关推荐） ========== */
         function yn_loadDetail() {
             const yn_id = new URLSearchParams(location.search).get('id');
             if (!yn_id) { yn_showError(); return; }
@@ -89,8 +96,30 @@
                     document.getElementById('yn_nd_cat').textContent = yn_item.yn_category;
                     document.getElementById('yn_nd_source').textContent = '来源：' + yn_item.yn_source;
                     document.getElementById('yn_nd_date').textContent = String(yn_item.yn_publish_date).slice(0, 10);
-                    document.getElementById('yn_nd_content').textContent = yn_item.yn_summary;
+                    // 正文：按 \n 分段渲染（详情内容多于列表的摘要）
+                    const yn_content = String(yn_item.yn_content || yn_item.yn_summary || '');
+                    document.getElementById('yn_nd_content').innerHTML =
+                        yn_content.split('\n').map(p => `<p class="yn_nd_para">${p}</p>`).join('');
                     document.getElementById('yn_nd_note').textContent = '本文来自支付宝资讯（yn_news 表第 ' + yn_item.yn_id + ' 条），仅供课程项目演示。';
+
+                    // 相关推荐（同分类，接口返回 related）
+                    const yn_related = Array.isArray(yn_item.related) ? yn_item.related : [];
+                    if (yn_related.length) {
+                        document.getElementById('yn_nd_related_list').innerHTML = yn_related.map(r => `
+                            <div class="yn_nd_related_item" data-id="${r.yn_id}">
+                                <span class="yn_nd_related_cat">${r.yn_category}</span>
+                                <span class="yn_nd_related_text">${r.yn_title}</span>
+                                <i class="yn_nd_related_arrow">›</i>
+                            </div>
+                        `).join('');
+                        document.querySelectorAll('.yn_nd_related_item').forEach(el => {
+                            el.addEventListener('click', () => {
+                                window.location.href = 'news-detail.html?id=' + el.dataset.id;
+                            });
+                        });
+                    } else {
+                        document.getElementById('yn_nd_related').style.display = 'none';
+                    }
                 })
                 .catch(err => {
                     console.error('详情接口异常：', err);

@@ -6,7 +6,7 @@
  *       2) 统一封装普通对话 / 流式对话 / 多模态视觉三类调用；
  *       3) 统一超时控制、错误码映射与控制台取证日志。
  *
- * 统一响应约定（由控制器负责包装）：{ code: 0, msg: 'ok', data: {...} }
+ * 统一响应约定（由控制器负责包装）：{ code: 0, message: 'ok', data: {...} }
  */
 const yn_PROVIDER_TABLE = {
   siliconflow: {

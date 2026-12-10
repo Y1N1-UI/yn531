@@ -50,13 +50,13 @@ yn_app.use('/api', yn_userAuthRoutes);
 
 // 统一兜底：未匹配接口
 yn_app.use('/api', (req, res) => {
-  res.json({ code: 404, msg: '接口不存在：' + req.method + ' ' + req.originalUrl, data: null });
+  res.json({ code: 404, message: '接口不存在：' + req.method + ' ' + req.originalUrl, data: null });
 });
 
 // 统一错误处理：multer 文件校验失败等
 yn_app.use((err, req, res, next) => {
   console.error('【全局异常】', err.message);
-  res.json({ code: 1, msg: err.message || '服务器异常', data: null });
+  res.json({ code: 1, message: err.message || '服务器异常', data: null });
 });
 
 const yn_PORT = Number(process.env.PORT || 8531);

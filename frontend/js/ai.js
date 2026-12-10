@@ -181,7 +181,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ title: 'AI管家对话', provider: yn_state.provider })
         }).then(function (r) { return r.json(); }).then(function (res) {
-            if (res.code !== 0) throw new Error(res.msg);
+            if (res.code !== 0) throw new Error(res.message);
             yn_state.sessionId = res.data.yn_id;
             localStorage.setItem(yn_ai_STORAGE_KEY, yn_state.sessionId);
             return yn_state.sessionId;
@@ -192,7 +192,7 @@
         return fetch(yn_ai_API + '/yn_chat/sessions/' + sessionId + '/messages')
             .then(function (r) { return r.json(); })
             .then(function (res) {
-                if (res.code !== 0) throw new Error(res.msg);
+                if (res.code !== 0) throw new Error(res.message);
                 var rows = res.data || [];
                 // 兼容后端字段
                 rows.forEach(function (m) {
@@ -255,7 +255,7 @@
             yn_state.controller = null;
             yn_scrollBottom();
         } else if (obj.type === 'error') {
-            bubbleRef.innerHTML = yn_formatText('出错了：' + (obj.msg || '未知错误'));
+            bubbleRef.innerHTML = yn_formatText('出错了：' + (obj.message || '未知错误'));
             yn_setSending(false);
         }
     }
@@ -363,7 +363,7 @@
     /* ================= 智能账单 ================= */
     function yn_renderBillResult(res) {
         if (res.code !== 0) {
-            yn_el.billResult.innerHTML = '<div class="yn_ai_result_empty">' + yn_escapeHtml(res.msg || '分析失败') + '</div>';
+            yn_el.billResult.innerHTML = '<div class="yn_ai_result_empty">' + yn_escapeHtml(res.message || '分析失败') + '</div>';
             if (res.data && res.data.errors) {
                 yn_el.billResult.innerHTML += '<div class="yn_ai_json">' + yn_escapeHtml(JSON.stringify(res.data, null, 2)) + '</div>';
             }
@@ -461,7 +461,7 @@
 
     function yn_loadKbFiles() {
         fetch(yn_ai_API + '/yn_kb/files').then(function (r) { return r.json(); }).then(function (res) {
-            if (res.code !== 0) throw new Error(res.msg);
+            if (res.code !== 0) throw new Error(res.message);
             yn_renderKbFiles(res.data || []);
         }).catch(function (e) {
             yn_el.kbFileList.innerHTML = '<div class="yn_ai_result_empty">文件列表加载失败：' + yn_escapeHtml(e.message) + '</div>';
@@ -490,7 +490,7 @@
         fetch(yn_ai_API + '/yn_kb/upload', { method: 'POST', body: fd })
             .then(function (r) { return r.json(); })
             .then(function (res) {
-                if (res.code !== 0) return yn_toast(res.msg || '上传失败');
+                if (res.code !== 0) return yn_toast(res.message || '上传失败');
                 var ok = 0, fail = 0;
                 (res.data || []).forEach(function (r) { if (r.ok) ok++; else fail++; });
                 yn_toast('上传完成：成功 ' + ok + ' 个' + (fail ? '，失败 ' + fail + ' 个' : ''));
@@ -512,7 +512,7 @@
         fetch(yn_ai_API + '/yn_kb/files/' + id, { method: 'DELETE' })
             .then(function (r) { return r.json(); })
             .then(function (res) {
-                yn_toast(res.msg || (res.code === 0 ? '删除成功' : '删除失败'));
+                yn_toast(res.message || (res.code === 0 ? '删除成功' : '删除失败'));
                 yn_loadKbFiles();
             })
             .catch(function (e) { yn_toast('删除失败：' + e.message); });
@@ -520,7 +520,7 @@
 
     function yn_renderKbResult(res) {
         if (res.code !== 0) {
-            yn_el.kbResult.innerHTML = '<div class="yn_ai_result_empty">' + yn_escapeHtml(res.msg || '提问失败') + '</div>';
+            yn_el.kbResult.innerHTML = '<div class="yn_ai_result_empty">' + yn_escapeHtml(res.message || '提问失败') + '</div>';
             return;
         }
         var d = res.data;
@@ -575,7 +575,7 @@
         fetch(yn_ai_API + '/yn_image/recognize', { method: 'POST', body: fd })
             .then(function (r) { return r.json(); }).then(function (res) {
                 if (res.code !== 0) {
-                    yn_el.imageResult.innerHTML = '<div class="yn_ai_result_empty">' + yn_escapeHtml(res.msg) + '</div>';
+                    yn_el.imageResult.innerHTML = '<div class="yn_ai_result_empty">' + yn_escapeHtml(res.message) + '</div>';
                     return;
                 }
                 var d = res.data.extract;
@@ -718,7 +718,7 @@
         fetch(yn_ai_API + '/yn_speech/recognize', { method: 'POST', body: fd })
             .then(function (r) { return r.json(); }).then(function (res) {
                 if (res.code !== 0) {
-                    yn_el.speechResult.innerHTML = '<div class="yn_ai_result_empty">' + yn_escapeHtml(res.msg) + '</div>';
+                    yn_el.speechResult.innerHTML = '<div class="yn_ai_result_empty">' + yn_escapeHtml(res.message) + '</div>';
                     return;
                 }
                 var d = res.data;

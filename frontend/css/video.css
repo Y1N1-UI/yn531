@@ -235,16 +235,16 @@
     background: rgba(16, 16, 16, 0.96);
     border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
-/* 未选中项：黑色PNG图标反白显示，文字浅白 */
-.yn_nav_black .yn_nav_item img {
-    filter: invert(1) brightness(1.7);
+/* 未选中项：iconfont 图标反白显示，文字浅白 */
+.yn_nav_black .yn_nav_item .yn_nav_icon {
+    color: rgba(255, 255, 255, 0.82);
 }
 .yn_nav_black .yn_nav_item span {
     color: rgba(255, 255, 255, 0.82);
 }
-/* 选中项：蓝色图标与蓝色文字保持原样 */
-.yn_nav_black .yn_nav_item.active img {
-    filter: none;
+/* 选中项：蓝色图标与蓝色文字 */
+.yn_nav_black .yn_nav_item.active .yn_nav_icon {
+    color: var(--yn-blue);
 }
 .yn_nav_black .yn_nav_item.active span {
     color: var(--yn-blue);

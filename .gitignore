@@ -6,3 +6,5 @@ backend/uploads/yn_kb/*
 *.log
 .screenshots/
 .trae-html-share-packages/
+.trae/
+.uploads/

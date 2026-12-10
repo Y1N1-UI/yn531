@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <!-- 姓名：杨楠 | 学号：24001010531 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
 <html lang="zh-CN">
 <head>
@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>24001010531 杨楠 - 支付宝首页</title>
     <link rel="icon" href="data:images/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231677ff'/><text x='50' y='65' font-size='40' text-anchor='middle' fill='white' font-weight='bold'>支</text></svg>">
-    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/yn_common.css">
     <link rel="stylesheet" href="css/index.css">
 </head>
 <body>
@@ -103,9 +103,16 @@
             <div class="yn_recommend_content" id="yn_recommend_content"></div>
         </div>
 
-        <!-- 页脚入口（按 AGENTS.md 规则保留页面超链接） -->
-        <div class="yn_footer_links">
-            <a href="ai.html">AI管家</a>|<a href="login.html">登录</a>|<a href="register.html">注册</a>|<a href="admin.html">后台管理</a>
+        <!-- 页面入口悬浮按钮（收纳页面超链接，按 AGENTS.md 规则保留入口） -->
+        <div class="yn_float_entry">
+            <div class="yn_float_panel" id="yn_float_panel">
+                <a href="ai.html">AI管家</a>
+                <a href="list.html">资讯列表</a>
+                <a href="login.html">登录</a>
+                <a href="register.html">注册</a>
+                <a href="admin.html">后台管理</a>
+            </div>
+            <button class="yn_float_btn" id="yn_float_btn" title="页面入口">···</button>
         </div>
 
         <div class="yn_bottom_spacer"></div>
@@ -113,19 +120,19 @@
         <!-- 底部导航 -->
         <div class="yn_bottom_nav">
             <a class="yn_nav_item active" href="index.html">
-                <img src="images/首页1.png" alt="推荐"><span>推荐</span>
+                <i class="iconfont icon-shouye yn_nav_icon"></i><span>推荐</span>
             </a>
             <a class="yn_nav_item" href="licai.html">
-                <img src="images/理财.png" alt="理财"><span>理财</span>
+                <i class="iconfont icon-licai yn_nav_icon"></i><span>理财</span>
             </a>
             <a class="yn_nav_item" href="video.html">
-                <img src="images/视频.png" alt="视频"><span>视频</span>
+                <i class="iconfont icon-shipin yn_nav_icon"></i><span>视频</span>
             </a>
             <a class="yn_nav_item" href="message.html">
-                <img src="images/消息.png" alt="消息"><span>消息</span>
+                <i class="iconfont icon-xiaoxi yn_nav_icon"></i><span>消息</span>
             </a>
             <a class="yn_nav_item" href="mine.html">
-                <img src="images/我的.png" alt="我的"><span>我的</span>
+                <i class="iconfont icon-wode yn_nav_icon"></i><span>我的</span>
             </a>
         </div>
 
@@ -323,6 +330,19 @@
             });
         }
 
+        /* ========== JS效果7：页面入口悬浮面板 ========== */
+        function yn_initFloatEntry() {
+            const yn_btn = document.getElementById('yn_float_btn');
+            const yn_panel = document.getElementById('yn_float_panel');
+            yn_btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                yn_panel.classList.toggle('open');
+            });
+            document.addEventListener('click', (e) => {
+                if (!yn_panel.contains(e.target)) yn_panel.classList.remove('open');
+            });
+        }
+
         /* ========== 初始化 ========== */
         yn_renderAppGrid();
         yn_renderCommonApps();
@@ -330,6 +350,7 @@
         yn_renderRecommend('recommend');
         yn_initTabs();
         yn_initSearch();
+        yn_initFloatEntry();
 
         document.getElementById('yn_common_all').addEventListener('click', () => yn_showToast('查看全部应用'));
         document.getElementById('yn_city_selector').addEventListener('click', () => yn_showToast('切换城市'));

@@ -75,7 +75,7 @@ function yn_validateTicket(data) {
 
 async function yn_recognizeImage(req, res) {
   try {
-    if (!req.file) return res.json({ code: 4001, msg: '请选择要识别的票据图片', data: null });
+    if (!req.file) return res.json({ code: 4001, message: '请选择要识别的票据图片', data: null });
 
     const dataUrl = 'data:' + req.file.mimetype + ';base64,' + req.file.buffer.toString('base64');
     const originalName = Buffer.from(req.file.originalname || 'ticket.png', 'latin1').toString('utf8');
@@ -111,7 +111,7 @@ async function yn_recognizeImage(req, res) {
     if (!check.ok) {
       return res.json({
         code: 5002,
-        msg: '票据识别结果未通过校验，请换一张更清晰的图片',
+        message: '票据识别结果未通过校验，请换一张更清晰的图片',
         data: { errors: check.errors, raw: parsed ? JSON.stringify(parsed) : result.content }
       });
     }
@@ -128,13 +128,13 @@ async function yn_recognizeImage(req, res) {
 
     res.json({
       code: 0,
-      msg: '识别成功',
+      message: '识别成功',
       data: { extract: extract, description: extract.description, model: result.model }
     });
   } catch (err) {
     console.error('【票据识别】异常：', err.message);
     const tip = err.status === 429 ? '请求过于频繁，请稍后再试' : '票据识别失败：' + err.message;
-    res.json({ code: Number(err.code || 1), msg: tip, data: null });
+    res.json({ code: Number(err.code || 1), message: tip, data: null });
   }
 }
 

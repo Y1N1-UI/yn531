@@ -14,7 +14,7 @@ function yn_errorPayload(err) {
   const yn_status = err && err.status;
   let msg = err && err.message ? err.message : '未知错误';
   if (yn_status === 429) msg = '当前服务商请求过于频繁（429），请稍后再试或切换服务商';
-  return { code: Number(err && err.code ? err.code : 1), msg: msg, data: null };
+  return { code: Number(err && err.code ? err.code : 1), message: msg, data: null };
 }
 
 // ---------- 会话管理 ----------
@@ -22,10 +22,10 @@ async function yn_listSessions(req, res) {
   try {
     const rows = await yn_service.yn_listSessions();
     console.log('【会话】查询会话列表，共 ' + rows.length + ' 个');
-    res.json({ code: 0, msg: '查询成功', data: rows });
+    res.json({ code: 0, message: '查询成功', data: rows });
   } catch (err) {
     console.error('【会话】查询失败：', err.message);
-    res.json({ code: 1, msg: '查询失败：' + err.message, data: [] });
+    res.json({ code: 1, message: '查询失败：' + err.message, data: [] });
   }
 }
 
@@ -34,19 +34,19 @@ async function yn_createSession(req, res) {
     const provider = (req.body && req.body.provider) === 'qiniu' ? 'qiniu' : 'siliconflow';
     const row = await yn_service.yn_createSession((req.body && req.body.title) || '新对话', provider);
     console.log('【会话】新建会话：', row);
-    res.json({ code: 0, msg: '创建成功', data: row });
+    res.json({ code: 0, message: '创建成功', data: row });
   } catch (err) {
     console.error('【会话】创建失败：', err.message);
-    res.json({ code: 1, msg: '创建失败：' + err.message, data: null });
+    res.json({ code: 1, message: '创建失败：' + err.message, data: null });
   }
 }
 
 async function yn_renameSession(req, res) {
   try {
     const ok = await yn_service.yn_renameSession(req.params.id, req.body && req.body.title);
-    res.json({ code: ok ? 0 : 1, msg: ok ? '重命名成功' : '会话不存在', data: null });
+    res.json({ code: ok ? 0 : 1, message: ok ? '重命名成功' : '会话不存在', data: null });
   } catch (err) {
-    res.json({ code: 1, msg: err.message, data: null });
+    res.json({ code: 1, message: err.message, data: null });
   }
 }
 
@@ -54,18 +54,18 @@ async function yn_deleteSession(req, res) {
   try {
     const ok = await yn_service.yn_deleteSession(req.params.id);
     console.log('【会话】删除会话 ' + req.params.id + '：' + (ok ? '成功' : '不存在'));
-    res.json({ code: ok ? 0 : 1, msg: ok ? '删除成功' : '会话不存在', data: null });
+    res.json({ code: ok ? 0 : 1, message: ok ? '删除成功' : '会话不存在', data: null });
   } catch (err) {
-    res.json({ code: 1, msg: err.message, data: null });
+    res.json({ code: 1, message: err.message, data: null });
   }
 }
 
 async function yn_getMessages(req, res) {
   try {
     const rows = await yn_service.yn_getMessages(req.params.id);
-    res.json({ code: 0, msg: '查询成功', data: rows });
+    res.json({ code: 0, message: '查询成功', data: rows });
   } catch (err) {
-    res.json({ code: 1, msg: err.message, data: [] });
+    res.json({ code: 1, message: err.message, data: [] });
   }
 }
 
@@ -80,11 +80,11 @@ function yn_readParams(req) {
 async function yn_prepareTurn(req, res) {
   const p = yn_readParams(req);
   if (!p.message) {
-    res.json({ code: 4001, msg: '消息内容不能为空', data: null });
+    res.json({ code: 4001, message: '消息内容不能为空', data: null });
     return null;
   }
   if (p.message.length > YN_MAX_MESSAGE) {
-    res.json({ code: 4001, msg: '消息过长（上限 ' + YN_MAX_MESSAGE + ' 字），请分段发送', data: null });
+    res.json({ code: 4001, message: '消息过长（上限 ' + YN_MAX_MESSAGE + ' 字），请分段发送', data: null });
     return null;
   }
   let session = p.sessionId ? await yn_service.yn_getSession(p.sessionId) : null;
@@ -124,7 +124,7 @@ async function yn_sendChat(req, res) {
 
     res.json({
       code: 0,
-      msg: '回复成功',
+      message: '回复成功',
       data: {
         sessionId: p.session.yn_id,
         reply: reply,
@@ -215,7 +215,7 @@ async function yn_streamChat(req, res) {
       return res.json(yn_errorPayload(err));
     }
     try {
-      res.write('data: ' + JSON.stringify({ type: 'error', code: Number(err.code || 1), msg: err.message }) + '\n\n');
+      res.write('data: ' + JSON.stringify({ type: 'error', code: Number(err.code || 1), message: err.message }) + '\n\n');
     } catch (e) { /* ignore */ }
     res.end();
   }

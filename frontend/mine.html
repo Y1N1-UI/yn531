@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <!-- 姓名：杨楠 | 学号：24001010531 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
 <html lang="zh-CN">
 <head>
@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>24001010531 杨楠 - 支付宝我的页</title>
     <link rel="icon" href="data:images/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231677ff'/><text x='50' y='65' font-size='40' text-anchor='middle' fill='white' font-weight='bold'>支</text></svg>">
-    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/yn_common.css">
     <link rel="stylesheet" href="css/mine.css">
 </head>
 <body>
@@ -117,19 +117,19 @@
         <!-- 底部导航 -->
         <div class="yn_bottom_nav">
             <a class="yn_nav_item" href="index.html">
-                <img src="images/首页.png" alt="首页"><span>首页</span>
+                <i class="iconfont icon-shouye yn_nav_icon"></i><span>首页</span>
             </a>
             <a class="yn_nav_item" href="licai.html">
-                <img src="images/理财.png" alt="理财"><span>理财</span>
+                <i class="iconfont icon-licai yn_nav_icon"></i><span>理财</span>
             </a>
             <a class="yn_nav_item" href="video.html">
-                <img src="images/视频.png" alt="视频"><span>视频</span>
+                <i class="iconfont icon-shipin yn_nav_icon"></i><span>视频</span>
             </a>
             <a class="yn_nav_item" href="message.html">
-                <img src="images/消息.png" alt="消息"><span>消息</span>
+                <i class="iconfont icon-xiaoxi yn_nav_icon"></i><span>消息</span>
             </a>
             <a class="yn_nav_item active" href="mine.html">
-                <img src="images/我的1.png" alt="我的"><span>我的</span>
+                <i class="iconfont icon-wode yn_nav_icon"></i><span>我的</span>
             </a>
         </div>
 
@@ -243,7 +243,46 @@
         function yn_initHeader() {
             document.getElementById('yn_setting_btn').addEventListener('click', () => { window.location.href = 'settings.html'; });
             document.getElementById('yn_service_btn').addEventListener('click', () => yn_showToast('我的客服'));
-            document.getElementById('yn_profile_row').addEventListener('click', () => yn_showToast('个人信息'));
+            // 顶部用户信息：已登录读 /api/yn_auth/me 显示真实账号；未登录点击跳登录页
+            let yn_logged_in = false;
+            function yn_loadProfile() {
+                const yn_name_el = document.querySelector('.yn_profile_name');
+                const yn_chip_el = document.querySelector('.yn_phone_chip');
+                const yn_token = localStorage.getItem('yn_token');
+                if (!yn_token) {
+                    yn_logged_in = false;
+                    yn_name_el.textContent = '未登录';
+                    yn_chip_el.textContent = '点击登录 / 注册';
+                    return;
+                }
+                fetch('/api/yn_auth/me', { headers: { 'Authorization': 'Bearer ' + yn_token } })
+                    .then(r => r.json())
+                    .then(res => {
+                        console.log('当前用户接口返回：', res);
+                        if (res.code === 0) {
+                            yn_logged_in = true;
+                            yn_name_el.textContent = '支付宝用户';
+                            yn_chip_el.textContent = res.data.phone_masked;
+                        } else {
+                            // token 失效：清理并显示未登录
+                            yn_logged_in = false;
+                            localStorage.removeItem('yn_token');
+                            yn_name_el.textContent = '未登录';
+                            yn_chip_el.textContent = '点击登录 / 注册';
+                        }
+                    })
+                    .catch(err => {
+                        console.error('当前用户接口异常：', err);
+                        yn_logged_in = false;
+                        yn_name_el.textContent = '未登录';
+                        yn_chip_el.textContent = '点击登录 / 注册';
+                    });
+            }
+            yn_loadProfile();
+            document.getElementById('yn_profile_row').addEventListener('click', () => {
+                if (!yn_logged_in) { window.location.href = 'login.html'; }
+                else { yn_showToast('个人信息'); }
+            });
             document.getElementById('yn_member_row').addEventListener('click', () => yn_showToast('支付宝会员'));
             document.getElementById('yn_bill_cell').addEventListener('click', () => yn_showToast('账单'));
             document.querySelectorAll('.yn_grid_card:not(#yn_grid_card) .yn_grid_item').forEach(item => {

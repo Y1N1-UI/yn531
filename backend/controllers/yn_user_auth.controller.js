@@ -75,10 +75,10 @@ async function yn_getCaptcha(req, res) {
     yn_captcha_store.set(id, { code: code, expire_at: Date.now() + YN_CAPTCHA_TTL });
     const image = 'data:image/svg+xml;base64,' + Buffer.from(yn_captchaSvg(code)).toString('base64');
     console.log('【用户注册】下发图形验证码：' + code);
-    res.json({ code: 0, msg: '验证码获取成功', data: { captcha_id: id, image: image, ttl: 300 } });
+    res.json({ code: 0, message: '验证码获取成功', data: { captcha_id: id, image: image, ttl: 300 } });
   } catch (err) {
     console.error('【用户注册】验证码异常：', err.message);
-    res.json({ code: 1, msg: '验证码获取失败：' + err.message, data: null });
+    res.json({ code: 1, message: '验证码获取失败：' + err.message, data: null });
   }
 }
 
@@ -101,20 +101,20 @@ async function yn_register(req, res) {
 
     // 表单校验
     if (!/^1\d{10}$/.test(phone)) {
-      return res.json({ code: 4001, msg: '请输入正确的手机号（1 开头的 11 位数字）', data: null });
+      return res.json({ code: 4001, message: '请输入正确的手机号（1 开头的 11 位数字）', data: null });
     }
     if (password.length < 6 || password.length > 20) {
-      return res.json({ code: 4001, msg: '密码长度需为 6-20 位', data: null });
+      return res.json({ code: 4001, message: '密码长度需为 6-20 位', data: null });
     }
     if (!yn_checkCaptcha(captchaId, captchaText)) {
-      return res.json({ code: 4002, msg: '图形验证码错误或已过期', data: null });
+      return res.json({ code: 4002, message: '图形验证码错误或已过期', data: null });
     }
 
     // 手机号是否已注册
     const [dup] = await yn_pool.query('SELECT yn_id FROM yn_users WHERE yn_phone = ? LIMIT 1', [phone]);
     if (dup.length) {
       console.log('【用户注册】手机号已注册：' + yn_maskPhone(phone));
-      return res.json({ code: 4003, msg: '该手机号已注册，请直接登录', data: null });
+      return res.json({ code: 4003, message: '该手机号已注册，请直接登录', data: null });
     }
 
     // 密码加密存储：随机盐 + sha256
@@ -125,10 +125,10 @@ async function yn_register(req, res) {
       [phone, hash, salt, '用户' + phone.slice(-4)]
     );
     console.log('【用户注册】注册成功：' + yn_maskPhone(phone) + '，用户 id=' + ins.insertId + '（密码已加盐散列存储）');
-    res.json({ code: 0, msg: '注册成功', data: { phone: phone } });
+    res.json({ code: 0, message: '注册成功', data: { phone: phone } });
   } catch (err) {
     console.error('【用户注册】异常：', err.message);
-    res.json({ code: 1, msg: '注册失败：' + err.message, data: null });
+    res.json({ code: 1, message: '注册失败：' + err.message, data: null });
   }
 }
 
@@ -139,7 +139,7 @@ async function yn_login(req, res) {
     const password = String((req.body && req.body.password) || '');
 
     if (!/^1\d{10}$/.test(phone) || !password) {
-      return res.json({ code: 4001, msg: '请输入手机号和密码', data: null });
+      return res.json({ code: 4001, message: '请输入手机号和密码', data: null });
     }
 
     const [rows] = await yn_pool.query(
@@ -147,7 +147,7 @@ async function yn_login(req, res) {
     );
     if (!rows.length || yn_hashPassword(rows[0].yn_salt, password) !== rows[0].yn_password_hash) {
       console.log('【用户登录】登录失败：' + yn_maskPhone(phone || ''));
-      return res.json({ code: 4002, msg: '手机号或密码错误', data: null });
+      return res.json({ code: 4002, message: '手机号或密码错误', data: null });
     }
 
     // 签发 token（登录态保持），有效期 24 小时
@@ -161,12 +161,12 @@ async function yn_login(req, res) {
     console.log('【用户登录】登录成功：' + yn_maskPhone(phone));
     res.json({
       code: 0,
-      msg: '登录成功',
+      message: '登录成功',
       data: { phone: phone, nickname: rows[0].yn_nickname || '', token: token, expires_hours: YN_TOKEN_HOURS }
     });
   } catch (err) {
     console.error('【用户登录】异常：', err.message);
-    res.json({ code: 1, msg: '登录失败：' + err.message, data: null });
+    res.json({ code: 1, message: '登录失败：' + err.message, data: null });
   }
 }
 
@@ -174,7 +174,7 @@ async function yn_login(req, res) {
 async function yn_me(req, res) {
   res.json({
     code: 0,
-    msg: '已登录',
+    message: '已登录',
     data: { phone_masked: yn_maskPhone(req.yn_user.phone), user_id: req.yn_user.id }
   });
 }

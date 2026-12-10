@@ -13,7 +13,7 @@ async function yn_auth(req, res, next) {
     const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
 
     if (!token) {
-      return res.json({ code: 401, msg: '未登录，请先登录后台管理系统', data: null });
+      return res.json({ code: 401, message: '未登录，请先登录后台管理系统', data: null });
     }
 
     const [rows] = await yn_pool.query(
@@ -22,12 +22,12 @@ async function yn_auth(req, res, next) {
     );
 
     if (!rows.length) {
-      return res.json({ code: 401, msg: '令牌无效，请重新登录', data: null });
+      return res.json({ code: 401, message: '令牌无效，请重新登录', data: null });
     }
     if (new Date(rows[0].yn_expire_at).getTime() < Date.now()) {
       // 顺手清理过期令牌
       await yn_pool.query('DELETE FROM yn_admin_tokens WHERE yn_expire_at < NOW()');
-      return res.json({ code: 401, msg: '登录已过期，请重新登录', data: null });
+      return res.json({ code: 401, message: '登录已过期，请重新登录', data: null });
     }
 
     // 把当前管理员信息挂到请求上，后续控制器可直接使用
@@ -35,7 +35,7 @@ async function yn_auth(req, res, next) {
     next();
   } catch (err) {
     console.error('【鉴权】校验异常：', err.message);
-    res.json({ code: 1, msg: '鉴权异常：' + err.message, data: null });
+    res.json({ code: 1, message: '鉴权异常：' + err.message, data: null });
   }
 }
 

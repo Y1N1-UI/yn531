@@ -6,11 +6,12 @@
 const express = require('express');
 const yn_router = express.Router();
 const { yn_auth } = require('../middleware/yn_auth');
-const { yn_adminLogin, yn_adminLogout, yn_adminMe } = require('../controllers/yn_auth.controller');
+const { yn_adminLogin, yn_adminRegister, yn_adminLogout, yn_adminMe } = require('../controllers/yn_auth.controller');
 const { yn_adminList, yn_adminCreate, yn_adminUpdate, yn_adminDelete, yn_adminStats } = require('../controllers/yn_admin.controller');
 
-// ---- 登录相关（无需鉴权） ----
+// ---- 登录/注册相关（无需鉴权） ----
 yn_router.post('/yn_admin/login', yn_adminLogin);
+yn_router.post('/yn_admin/register', yn_adminRegister);
 
 // ---- 以下全部需要登录 ----
 yn_router.post('/yn_admin/logout', yn_auth, yn_adminLogout);

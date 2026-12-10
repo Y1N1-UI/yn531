@@ -159,7 +159,7 @@ async function yn_parseIntent(text) {
 
 async function yn_recognizeSpeech(req, res) {
   try {
-    if (!req.file) return res.json({ code: 4001, msg: '请上传或录制音频', data: null });
+    if (!req.file) return res.json({ code: 4001, message: '请上传或录制音频', data: null });
 
     console.log('【语音助手】文件：' + req.file.originalname + '，类型：' + req.file.mimetype + '，大小：' + req.file.size + ' 字节');
 
@@ -180,7 +180,7 @@ async function yn_recognizeSpeech(req, res) {
         console.error('【语音助手】链路 ' + step.name + ' 不可用：' + lastErr);
       }
     }
-    if (!asr) return res.json({ code: 5002, msg: '语音识别调用失败：' + lastErr, data: null });
+    if (!asr) return res.json({ code: 5002, message: '语音识别调用失败：' + lastErr, data: null });
 
     const parsed = await yn_parseIntent(asr.text);
     const originalName = Buffer.from(req.file.originalname || 'audio.wav', 'latin1').toString('utf8');
@@ -196,7 +196,7 @@ async function yn_recognizeSpeech(req, res) {
 
     res.json({
       code: 0,
-      msg: '识别成功',
+      message: '识别成功',
       data: {
         text: asr.text,
         asrProvider: asr.provider,
@@ -207,7 +207,7 @@ async function yn_recognizeSpeech(req, res) {
     });
   } catch (err) {
     console.error('【语音助手】异常：', err.message);
-    res.json({ code: 1, msg: '服务器异常：' + err.message, data: null });
+    res.json({ code: 1, message: '服务器异常：' + err.message, data: null });
   }
 }
 
