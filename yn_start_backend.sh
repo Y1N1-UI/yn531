@@ -5,5 +5,5 @@ if [ ! -d node_modules ]; then
   echo "Installing dependencies..."
   npm install
 fi
-echo "Starting server: http://localhost:8531"
+echo "Starting server: http://127.0.0.1:8540"
 node app.js

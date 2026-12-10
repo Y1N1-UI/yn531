@@ -2,7 +2,9 @@
  * 姓名：杨楠 | 学号：24001010531
  * 时间：2026-12-05 | 大模型：DeepSeek-V4-Flash
  * 说明：支付宝 AI 智能服务演示项目后端入口。
- *       Express + CORS + 静态托管 + /api 路由，端口 8531（学号后三位 531）。
+ *       Express + CORS + 静态托管 + /api 路由。
+ *       端口 8540：对外的统一入口是前端站点 yn_server.js 的 8531，
+ *       它把 /api/* 代理到这里；业务端口不直接暴露给浏览器。
  */
 require('dotenv').config();
 require('dns').setDefaultResultOrder('ipv4first'); // 部分校园网 IPv6 不通，优先 IPv4
@@ -63,11 +65,12 @@ yn_app.use((err, req, res, next) => {
   res.json({ code: 1, message: err.message || '服务器异常', data: null });
 });
 
-const yn_PORT = Number(process.env.PORT || 8531);
+const yn_PORT = Number(process.env.PORT || 8540);
 yn_app.listen(yn_PORT, () => {
   console.log('====================================================');
-  console.log('支付宝 AI 智能服务演示项目已启动');
-  console.log('访问地址：http://localhost:' + yn_PORT);
+  console.log('支付宝 AI 智能服务演示项目 - 后端接口已启动');
+  console.log('接口地址：http://127.0.0.1:' + yn_PORT + '/api');
+  console.log('对外访问：http://localhost:8531（由 yn_server.js 代理）');
   console.log('接口前缀：/api    姓名：杨楠    学号：24001010531');
   console.log('====================================================');
 });

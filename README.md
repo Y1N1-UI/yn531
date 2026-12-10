@@ -1,7 +1,7 @@
 # 支付宝 App 移动端 + AI 管家（高级网页设计I 三级项目）
 
 > 姓名：杨楠　学号：24001010531　班级：计算机 24005
-> 选题：支付宝 App（移动端，按原型一比一还原）　后端端口：**8531**（学号后三位 531）
+> 选题：支付宝 App（移动端，按原型一比一还原）　访问地址：**http://localhost:8531**（学号后三位 531）
 > 说明：课程作业演示项目，与支付宝官方无关，不接入任何真实支付业务。
 
 ## 一、项目概况
@@ -20,7 +20,7 @@ Node.js + Express 提供 RESTful 接口与静态托管，MySQL 8.0 存储 14 张
 ```
 浏览器（frontend 静态页）
    ↓ fetch / SSE
-Express（backend/app.js，/api 统一前缀，端口 8531）
+Express（backend/app.js，/api 统一前缀，内网端口 8540）
    ↓ mysql2 连接池                     ↓ HTTPS
 MySQL 8.0（yn_db，14 张表）        大模型服务（硅基流动 / 七牛）
 ```
@@ -52,7 +52,7 @@ MySQL 8.0（yn_db，14 张表）        大模型服务（硅基流动 / 七牛�
 │   ├── images/                    # 全部图片素材（统一 yn_icon_ / yn_img_ 英文命名，本地）
 │   └── fonts/                     # iconfont 字体图标（iconfont.css / .ttf / .woff / .woff2）
 ├── backend/
-│   ├── app.js                     # Express 入口（端口 8531，静态托管 ../frontend）
+│   ├── app.js                     # Express 入口（内网端口 8540，供前端站点代理 /api）
 │   ├── .env.example               # 环境变量模板（复制为 .env 后填写）
 │   ├── yn_db.sql                  # 建库建表 + 测试数据（可据此完整重建数据库）
 │   ├── config/                    # yn_db.js 连接池
@@ -66,9 +66,9 @@ MySQL 8.0（yn_db，14 张表）        大模型服务（硅基流动 / 七牛�
 ├── 24001010531-杨楠-database.md    # 数据库文档（建表 SQL 与测试数据，可重建）
 ├── AGENTS.md                      # 项目规则（命名 / 目录 / 代码风格）
 ├── README.md                      # 本文件
-├── yn_static_server.js            # 离线静态服务器（端口 8532，零依赖，仅托管 frontend/，后端关闭时用）
+├── yn_server.js                   # 前端站点服务器（统一入口 8531：托管 frontend/ + 代理 /api 到 8540，零依赖）
 ├── yn_start_backend.bat / .sh     # 一键启动后端脚本
-└── yn_start_static.bat / .sh      # 一键启动离线静态站脚本（端口 8532）
+└── yn_start_server.bat / .sh      # 一键启动前端站点脚本（8531）
 ```
 
 ## 四、本地运行步骤
@@ -83,18 +83,25 @@ MySQL 8.0（yn_db，14 张表）        大模型服务（硅基流动 / 七牛�
    copy .env.example .env      # Windows（macOS/Linux 用 cp）
    ```
    修改 `.env` 中的 `DB_USER`、`DB_PASSWORD`、`DB_NAME`（默认 `yn_db`），以及 `LLM_API_KEY`（硅基流动）、`QINIU_API_KEY`（七牛，可留空，仅服务商切换演示用）。
-4. 安装依赖并启动：
+4. 启动前端站点（**必开，这就是 8531 的入口**）：
+   ```
+   node yn_server.js      # 根目录下执行，或直接双击 yn_start_server.bat
+   ```
+   控制台出现「前端站点已启动：http://localhost:8531」即成功。
+5. 启动后端接口（需要真实数据时再开它）：
    ```
    cd backend
    npm install
-   node app.js          # 或双击根目录 yn_start_backend.bat
+   node app.js          # 或双击根目录 yn_start_backend.bat，内部端口 8540
    ```
-   控制台出现启动信息即成功。
-5. 浏览器打开 **http://localhost:8531**（后端直接托管前端首页）。
-   注意：必须通过 `http://localhost:8531` 访问，直接双击 HTML 用 `file://` 打开会因跨域无法调用接口，AI 页 SSE 也不可用。
-6. 后台管理：访问 **http://localhost:8531/admin.html**，未登录会自动弹出登录层（可在登录层切换到"注册"新建管理员）。
+6. 浏览器打开 **http://localhost:8531**。两种状态都用这一个地址：
+   - 后端已启动 → `/api` 请求被前端站点代理到 8540，页面数据全部来自接口与数据库；
+   - 后端未启动 → 页面照常打开，余额 / 最近消息 / 服务消息 / 推荐显示「未登录」「加载失败」或离线提示占位（等同手机没网，写死内容照常浏览，不白屏）。
+   
+   注意：不要用 `file://` 直接双击 HTML（跨域无法调用接口、AI 页 SSE 不可用）。
+7. 后台管理：访问 **http://localhost:8531/admin.html**，未登录会自动弹出登录层（可在登录层切换到"注册"新建管理员）。
 
-**只开静态站（不启动后端 / 不连数据库）**：双击根目录 `yn_start_static.bat`（macOS/Linux 用 `bash yn_start_static.sh`），浏览器打开 **http://localhost:8532**。该脚本是一个零依赖的纯静态服务器，只托管 `frontend/`，`/api/*` 一律返回 404，等同于手机没网：首页宫格、轮播、图标、按钮、页面骨架照常浏览，最近消息 / 推荐 / 余额 / 消息列表显示「未登录」「加载失败」或离线提示占位（私密数据不做写死兜底）。两种访问方式的区别：`8531` = 后端 + 前端全功能；`8532` = 纯前端离线浏览。**不要直接访问 8531 来验证"关后端还能打开"**，端口 8531 是后端自己开的，后端一停这个端口就不存在。
+**端口分工说明**：`8531` 是浏览器唯一入口（前端站点，含静态页面与 `/api` 代理，零依赖，不需要 `node_modules`）；`8540` 是后端 Express 的业务端口，只被 8531 在服务器内部转发，浏览器不需要也不应该直接访问。这样"关掉后端"只是让接口不可用，页面本身还在，不会出现 ERR_CONNECTION_REFUSED。
 
 ## 五、接口一览（完整文档见 24001010531-杨楠-interface.md）
 
@@ -131,12 +138,12 @@ MySQL 8.0（yn_db，14 张表）        大模型服务（硅基流动 / 七牛�
 
 | 现象 | 处理 |
 | --- | --- |
-| 打开页面空白或接口报错 | 确认已 `node app.js` 启动，且访问 `http://localhost:8531` 而不是 `file://` |
+| 打开页面空白或接口报错 | 确认前端站点 `node yn_server.js` 在跑（8531），接口报错再确认后端 `node app.js`（8540）已启动；不要用 `file://` 打开 |
 | 接口返回"数据库连接失败" | 确认已导入 `backend/yn_db.sql`，`.env` 中 `DB_NAME=yn_db` 与密码正确，MySQL80 服务已启动 |
 | AI 页无回复 | 检查 `.env` 的 `LLM_API_KEY` 是否有效、本机网络是否可访问 `api.siliconflow.cn` |
 | 后台图表为空 | 账单测试数据按"相对当前日期"生成，若长时间未重新导入，近 7 日无数据会显示空图 |
 | 后台进不去 | 清除浏览器 `localStorage` 中的 `yn_admin_token` 后重新登录 |
-| 关闭后端后还能打开吗 | 可以，但要换端口。前端页面由后端 8531 托管，后端一停 `localhost:8531` 必然 ERR_CONNECTION_REFUSED；此时双击 `yn_start_static.bat` 启动离线静态服务器，访问 **http://localhost:8532**（或临时双击 `frontend/index.html` 用 `file://` 打开）。页面骨架、图标宫格、轮播等写死内容照常显示；最近消息、推荐、余额、消息列表等需要接口的数据显示「未登录」「加载失败」或离线提示占位（私密数据不做写死兜底），不会白屏 |
+| 关闭后端后还能打开吗 | 可以，地址不变，还是 `http://localhost:8531`。页面由前端站点 `yn_server.js` 提供，与后端无关；关掉 `node app.js` 只是 `/api` 返回 503，页面上余额 / 最近消息 / 服务消息 / 推荐变成「未登录」「加载失败」占位，宫格、轮播、图标、按钮等写死内容照常显示，不会白屏也不会 ERR_CONNECTION_REFUSED |
 
 ## 八、提交说明
 

@@ -6,7 +6,9 @@
   - 目录结构：frontend/ 下建 css/、js/、fonts/、images/ 子目录；
     fonts/ 存放 iconfont 图标文件（如果有）
 - 后端：backend/ 目录，Node.js + Express，RESTful+MVC 风格，
-  所有接口以 /api/ 为前缀，端口固定为 8531。
+  所有接口以 /api/ 为前缀。浏览器统一入口为 http://localhost:8531
+  （根目录 yn_server.js：托管 frontend/ 静态资源 + 把 /api 反向代理到后端）；
+  后端 Express 监听内部端口 8540，不对浏览器直接暴露，关掉后端时 8531 仍能打开页面。
 - 使用 express.static 托管 frontend/ 静态资源目录。
 - 后端通过 cors 中间件开放全部跨域访问，本配置仅用于课程作业。
 - 后端依赖安装：预先将 npm 源切换为国内镜像：
