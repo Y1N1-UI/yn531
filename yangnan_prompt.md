@@ -121,3 +121,5 @@
 时间：2026-12-08 24:10 | 提示词：完成第 5 条 Canvas——余额页 balance.html 新增近 7 日收支趋势 Canvas 动画折线图（requestAnimationFrame 渐进绘制 + easeOutCubic 缓动，网格淡入、双折线生长、数据点描边），数据由真实接口 /api/yn_bill/list 前端按日聚合，样式追加 balance.css | 大模型：GLM-5.3-Flash
 
 时间：2026-12-08 24:20 | 提示词：保持原余额页面不动，把近 7 日收支趋势移到我的客服下面的文字入口（点击跳转详情页）——balance.html 还原布局并加 yn_trend_entry 入口，Canvas 图表迁入新建 trend-detail.html（含蓝色汇总卡 + 动画折线图 + css/trend-detail.css） | 大模型：GLM-5.3-Flash
+
+时间：2026-12-10 11:30 | 提示词：修复列表/搜索/详情数据链断裂——msg-service.html 默认列表改为 /api/yn_news 真实数据驱动（与搜索、详情同一实体同一渲染函数同一详情页），卡片保留原模板样式（摘要截断40字，详情页展示全文），原写死数据仅作接口异常兜底，Tab 切换共用同一数据链 | 大模型：GLM-5.3-Flash

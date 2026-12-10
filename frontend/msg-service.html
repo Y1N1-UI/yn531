@@ -53,8 +53,8 @@
         /* ========== 作者信息 ========== */
         /* 学号：24001010531  姓名：杨楠 */
 
-        /* ========== Mock模拟fetch接口 ========== */
-        // 接口：获取服务消息列表
+        /* ========== Mock模拟fetch接口（仅作后端异常时的兜底展示） ========== */
+        // 接口：获取服务消息列表（兜底数据）
         function yn_fetchServiceMessages() {
             return new Promise((resolve) => {
                 setTimeout(() => {
@@ -119,8 +119,88 @@
         setInterval(yn_updateClock, 1000);
         yn_updateClock();
 
-        /* ========== JS效果2：渲染消息卡片（fetch + 数据驱动） ========== */
+        /* ========== JS效果2：渲染消息卡片（真实接口 /api/yn_news 数据驱动） ========== */
+        // 分类 -> 本地图标映射（缺省用通知图标）
+        const yn_news_icons = {
+            '花呗': 'images/花呗.png',
+            'AI服务': 'images/客服.png',
+            '数字人民币': 'images/支付宝卡包.png',
+            '账户安全': 'images/用户保护中心.jpg',
+            '安全提醒': 'images/用户保护中心.jpg'
+        };
+        // 摘要截断（详情页展示全文，列表只展示摘要前 40 字 —— 详情内容多于列表）
+        function yn_brief(yn_text) {
+            yn_text = String(yn_text || '');
+            return yn_text.length > 40 ? yn_text.slice(0, 40) + '…' : yn_text;
+        }
+
+        // 统一渲染函数：列表页与搜索结果共用同一模板、同一数据源、同一详情跳转
+        function yn_renderNewsCards(yn_rows) {
+            document.getElementById('yn_svc_list').innerHTML = yn_rows.map(item => `
+                <div class="yn_svc_card yn_svc_link" data-id="${item.yn_id}">
+                    <div class="yn_svc_head">
+                        <img class="yn_svc_icon" src="${yn_news_icons[item.yn_category] || 'images/通知消息.png'}" alt="${item.yn_category}">
+                        <div class="yn_svc_from">
+                            <div class="yn_svc_name">${item.yn_category}<i class="yn_svc_sub">${item.yn_source}</i></div>
+                            <div class="yn_svc_time">${String(item.yn_publish_date).slice(0, 10)}</div>
+                        </div>
+                        <div class="yn_svc_head_tools">
+                            <span class="yn_svc_tool" data-name="退订">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#b0b6bf" stroke-width="1.8"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>退订
+                            </span>
+                            <span class="yn_svc_tool" data-name="更多">
+                                <svg viewBox="0 0 24 24" fill="#b0b6bf"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>更多
+                            </span>
+                        </div>
+                    </div>
+                    <div class="yn_svc_title_row">
+                        <span class="yn_svc_title">${item.yn_title}</span>
+                    </div>
+                    <div class="yn_svc_rows">
+                        <div class="yn_svc_row"><span class="yn_svc_key">摘要</span><span class="yn_svc_val">${yn_brief(item.yn_summary)}</span></div>
+                    </div>
+                    <div class="yn_svc_footer">
+                        <span class="yn_svc_action">查看详情</span>
+                        <i class="yn_svc_arrow"></i>
+                    </div>
+                </div>
+            `).join('');
+
+            // 工具按钮（阻止冒泡）
+            document.querySelectorAll('.yn_svc_tool').forEach(t => {
+                t.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    yn_showToast(t.dataset.name);
+                });
+            });
+            // 点击卡片 -> 资讯详情页（与列表/搜索同一条数据链）
+            document.querySelectorAll('.yn_svc_link').forEach(card => {
+                card.addEventListener('click', () => {
+                    window.location.href = 'news-detail.html?id=' + card.dataset.id;
+                });
+            });
+        }
+
+        // 默认列表：GET /api/yn_news（与搜索、详情同一个实体 yn_news）
         function yn_renderMessages() {
+            fetch('/api/yn_news')
+                .then(r => r.json())
+                .then(res => {
+                    console.log('资讯列表接口返回：', res);
+                    if (res.code === 0 && Array.isArray(res.data)) {
+                        yn_renderNewsCards(res.data);
+                    } else {
+                        yn_renderMock();
+                    }
+                })
+                .catch(err => {
+                    console.error('资讯列表接口异常，使用兜底数据：', err);
+                    yn_renderMock();
+                });
+        }
+
+        // 兜底渲染（后端未启动时使用原写死数据，保证页面不空白）
+        function yn_renderMock() {
             yn_fetchServiceMessages().then(data => {
                 console.log('服务消息接口返回：', data);
                 document.getElementById('yn_svc_list').innerHTML = data.map(msg => `
@@ -161,23 +241,23 @@
                         yn_showToast(t.dataset.name);
                     });
                 });
-                document.querySelectorAll('.yn_svc_card').forEach(card => {
+                document.querySelectorAll('.yn_svc_card:not(.yn_svc_link)').forEach(card => {
                     card.addEventListener('click', () => yn_showToast('打开：' + card.dataset.title.slice(0, 12) + '...'));
                 });
             });
         }
 
-        /* ========== JS效果3：Tab切换 ========== */
+        /* ========== JS效果3：Tab切换（两个 Tab 共用同一条资讯数据链） ========== */
         function yn_initTabs() {
             document.querySelectorAll('.yn_svc_tab').forEach(tab => {
                 tab.addEventListener('click', () => {
                     if (yn_search_mode) yn_exitSearch();
                     document.querySelectorAll('.yn_svc_tab').forEach(t => t.classList.remove('active'));
                     tab.classList.add('active');
-                    const yn_isService = tab.dataset.tab === 'service';
-                    document.getElementById('yn_svc_list').style.display = yn_isService ? 'block' : 'none';
-                    document.getElementById('yn_svc_empty').style.display = yn_isService ? 'none' : 'block';
+                    document.getElementById('yn_svc_list').style.display = 'block';
+                    document.getElementById('yn_svc_empty').style.display = 'none';
                     console.log('切换到：', tab.textContent);
+                    yn_renderMessages();
                 });
             });
         }
@@ -188,7 +268,7 @@
         // 是否处于搜索模式
         let yn_search_mode = false;
 
-        // 真实搜索接口：GET /api/yn_news?keyword=xxx（服务端模糊查询标题/摘要/来源）
+        // 真实搜索接口：GET /api/yn_news?keyword=xxx（与默认列表同一实体，服务端模糊查询标题/摘要/来源）
         function yn_searchNews(yn_keyword) {
             fetch('/api/yn_news?keyword=' + encodeURIComponent(yn_keyword))
                 .then(r => r.json())
@@ -205,24 +285,8 @@
                         return;
                     }
                     document.getElementById('yn_svc_empty').style.display = 'none';
-                    document.getElementById('yn_svc_list').innerHTML = yn_rows.map(item => `
-                        <div class="yn_svc_card yn_news_card" data-id="${item.yn_id}">
-                            <div class="yn_news_title">${item.yn_title}</div>
-                            <div class="yn_news_summary">${item.yn_summary}</div>
-                            <div class="yn_news_meta">
-                                <span class="yn_news_cat">${item.yn_category}</span>
-                                <span>${item.yn_source}</span>
-                                <span>${String(item.yn_publish_date).slice(0, 10)}</span>
-                                <i class="yn_svc_arrow"></i>
-                            </div>
-                        </div>
-                    `).join('');
-                    // 点击搜索结果 -> 跳转资讯详情页（JSON 驱动）
-                    document.querySelectorAll('.yn_news_card').forEach(card => {
-                        card.addEventListener('click', () => {
-                            window.location.href = 'news-detail.html?id=' + card.dataset.id;
-                        });
-                    });
+                    // 与默认列表共用同一渲染函数 -> 同样的卡片 -> 同一个详情页
+                    yn_renderNewsCards(yn_rows);
                 })
                 .catch(err => {
                     console.error('搜索接口异常：', err);
