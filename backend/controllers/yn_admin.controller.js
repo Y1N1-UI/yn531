@@ -1,7 +1,8 @@
 /*
  * 姓名：杨楠 | 学号：24001010531 | 时间：2026-12-08 | 大模型：GLM-5.3-Flash
  * 说明：后台管理控制器（通用 CRUD + 搜索 + 分页 + 仪表盘统计）。
- *       统一管理 3 个实体：资讯 yn_news、生活图文 yn_gallery、账单记录 yn_bill_records。
+ *       统一管理 4 个实体：服务消息 yn_service_msg、生活图文 yn_gallery、
+ *       账单记录 yn_bill_records、用户余额 yn_users（只改不改建）。
  *       路由（均需登录，见 yn_admin.routes.js）：
  *         GET    /api/yn_admin/:entity       分页 + 关键词搜索查询列表
  *         POST   /api/yn_admin/:entity       新增
@@ -13,6 +14,38 @@ const yn_pool = require('../config/yn_db');
 
 /* ========== 实体白名单配置（表名只从这里取，防止拼接注入） ========== */
 const yn_entities = {
+  service: {
+    table: 'yn_service_msg',
+    label: '服务消息',
+    keyword_fields: ['yn_sender', 'yn_title', 'yn_tag1_val', 'yn_tag2_val'],
+    order: 'yn_sort DESC, yn_id DESC',
+    fields: {
+      yn_sender: { label: '发送方', required: true, max: 50 },
+      yn_icon: { label: '发送方图标', max: 120, default: 'images/yn_icon_notice.png' },
+      yn_sub: { label: '名字后小标签', max: 20, default: '' },
+      yn_time_text: { label: '时间文案', required: true, max: 30 },
+      yn_title: { label: '标题', required: true, max: 200 },
+      yn_logo: { label: '标题角标图', max: 120, default: '' },
+      yn_tag1_key: { label: '标签1名称', max: 30, default: '' },
+      yn_tag1_val: { label: '标签1内容', max: 120, default: '' },
+      yn_tag2_key: { label: '标签2名称', max: 30, default: '' },
+      yn_tag2_val: { label: '标签2内容', max: 120, default: '' },
+      yn_action: { label: '底部动作', max: 20, default: '' },
+      yn_sort: { label: '排序', type: 'number', min: 0, default: 0 }
+    }
+  },
+  user: {
+    table: 'yn_users',
+    label: '用户余额',
+    noCreate: true,
+    keyword_fields: ['yn_phone', 'yn_nickname'],
+    order: 'yn_id ASC',
+    fields: {
+      yn_phone: { label: '手机号', max: 11 },
+      yn_nickname: { label: '昵称', max: 50, default: '' },
+      yn_balance: { label: '可用余额（元）', type: 'number', min: 0, default: 0 }
+    }
+  },
   news: {
     table: 'yn_news',
     label: '资讯',
@@ -150,6 +183,10 @@ async function yn_adminList(req, res) {
 async function yn_adminCreate(req, res) {
   const entity = yn_getEntity(req, res);
   if (!entity) return;
+  if (entity.noCreate) {
+    res.json({ code: 4001, message: entity.label + '只能修改，不能新增', data: null });
+    return;
+  }
   try {
     const payload = yn_buildPayload(entity, req.body, res, true);
     if (!payload) return;
@@ -209,7 +246,7 @@ async function yn_adminDelete(req, res) {
 async function yn_adminStats(req, res) {
   try {
     // 1) 各实体总条数
-    const [newsCount] = await yn_pool.query('SELECT COUNT(*) AS c FROM yn_news');
+    const [serviceCount] = await yn_pool.query('SELECT COUNT(*) AS c FROM yn_service_msg');
     const [galleryCount] = await yn_pool.query('SELECT COUNT(*) AS c FROM yn_gallery');
     const [billCount] = await yn_pool.query('SELECT COUNT(*) AS c FROM yn_bill_records');
 
@@ -234,21 +271,21 @@ async function yn_adminStats(req, res) {
       "GROUP BY yn_date ORDER BY yn_date"
     );
 
-    // 5) 资讯分类分布（环形图）
-    const [newsCatRows] = await yn_pool.query(
-      'SELECT yn_category AS name, COUNT(*) AS value FROM yn_news GROUP BY yn_category ORDER BY value DESC LIMIT 6'
+    // 5) 服务消息发送方分布（环形图）
+    const [serviceSenderRows] = await yn_pool.query(
+      'SELECT yn_sender AS name, COUNT(*) AS value FROM yn_service_msg GROUP BY yn_sender ORDER BY value DESC LIMIT 6'
     );
 
     res.json({
       code: 0,
       message: '统计成功',
       data: {
-        counts: { news: newsCount[0].c, gallery: galleryCount[0].c, bill: billCount[0].c },
+        counts: { service: serviceCount[0].c, gallery: galleryCount[0].c, bill: billCount[0].c },
         income: Number(sumRows[0].income) || 0,
         expense: Number(sumRows[0].expense) || 0,
         expense_by_category: categoryRows.map(r => ({ name: r.name, value: Number(r.value) })),
         trend_7d: trendRows.map(r => ({ day: r.day, income: Number(r.income), expense: Number(r.expense) })),
-        news_by_category: newsCatRows.map(r => ({ name: r.name, value: Number(r.value) }))
+        service_by_sender: serviceSenderRows.map(r => ({ name: r.name, value: Number(r.value) }))
       }
     });
   } catch (err) {

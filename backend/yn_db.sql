@@ -345,8 +345,39 @@ INSERT INTO yn_users (yn_phone, yn_password_hash, yn_salt, yn_nickname) VALUES
 ('13000000008', '617cea4da8ec96dc0e1747d533171c56bbb946c68d7be9f91261eafd16530761', 'yn531salt', '孙丽');
 
 -- ---------------------------------------------------------------------
+-- 10. 服务消息表（消息页「服务消息」Tab + 首页「最近消息」）
+--     卡片文案全部入库：后台「服务消息管理」增删改后前台刷新即变
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS yn_service_msg;
+CREATE TABLE yn_service_msg (
+  yn_id INT AUTO_INCREMENT PRIMARY KEY COMMENT '服务消息ID',
+  yn_sender VARCHAR(50) NOT NULL COMMENT '发送方（支付宝卡包/活动通知/我的快递）',
+  yn_icon VARCHAR(120) NOT NULL DEFAULT 'images/yn_icon_notice.png' COMMENT '发送方图标',
+  yn_sub VARCHAR(20) NOT NULL DEFAULT '' COMMENT '名字后小标签（如 推广）',
+  yn_time_text VARCHAR(30) NOT NULL DEFAULT '' COMMENT '时间文案（16:47 / 昨天 17:42）',
+  yn_title VARCHAR(200) NOT NULL COMMENT '消息标题',
+  yn_logo VARCHAR(120) NOT NULL DEFAULT '' COMMENT '标题右侧角标图（如 闪购）',
+  yn_tag1_key VARCHAR(30) NOT NULL DEFAULT '' COMMENT '标签行1名称',
+  yn_tag1_val VARCHAR(120) NOT NULL DEFAULT '' COMMENT '标签行1内容',
+  yn_tag2_key VARCHAR(30) NOT NULL DEFAULT '' COMMENT '标签行2名称',
+  yn_tag2_val VARCHAR(120) NOT NULL DEFAULT '' COMMENT '标签行2内容',
+  yn_action VARCHAR(20) NOT NULL DEFAULT '' COMMENT '底部动作（查看详情/点击查看，空则不显示）',
+  yn_sort INT NOT NULL DEFAULT 0 COMMENT '排序（大的在前）',
+  yn_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='服务消息表';
+
+INSERT INTO yn_service_msg
+(yn_sender, yn_icon, yn_sub, yn_time_text, yn_title, yn_logo, yn_tag1_key, yn_tag1_val, yn_tag2_key, yn_tag2_val, yn_action, yn_sort) VALUES
+('支付宝卡包', 'images/yn_icon_cardbag2.png', '', '16:47', '爆红包等3张优惠券未使用', 'images/yn_icon_flashsale.png', '优惠信息', '爆红包等', '到期时间', '2026-12-10 23:59:59', '查看详情', 100),
+('活动通知', 'images/yn_icon_deadline.png', '推广', '昨天 17:42', '截止12月6日，你的手机号绑定了多少软件?', '', '活动通知', '立即去查询>>', '', '', '', 90),
+('支付宝卡包', 'images/yn_icon_cardbag2.png', '', '昨天 17:08', '你有淘宝闪购红包今日到期', '', '淘宝闪购', '晚餐可叠加红包下单，去看看', '', '', '点击查看', 80),
+('支付宝我的快递', 'images/yn_icon_express.png', '', '星期五 14:28', '快递已取件', '', '快递公司', '中通快递', '快递单号', '79212692496746', '查看详情', 70),
+('支付宝卡包', 'images/yn_icon_cardbag2.png', '', '11月28日 09:12', '你有3元支付红包即将过期', '', '红包信息', '通用红包 3 元', '到期时间', '2026-11-30 23:59:59', '查看详情', 60),
+('支付宝我的快递', 'images/yn_icon_express.png', '', '11月20日 16:05', '快递运输中', '', '快递公司', '顺丰速运', '快递单号', 'SF1234567890123', '查看详情', 50);
+
+-- ---------------------------------------------------------------------
 -- 导入完成后自检：
---   SHOW TABLES;                       应为 13 张 yn_ 前缀表
+--   SHOW TABLES;                       应为 14 张 yn_ 前缀表
 --   后台登录：admin / admin123
 --   前台登录：13000000001 / yn123456
 -- ---------------------------------------------------------------------

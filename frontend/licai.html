@@ -39,7 +39,7 @@
                         <svg id="yn_eye_btn" class="yn_eye" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
                         <span class="yn_asset_chip">免费领保障</span>
                     </div>
-                    <div class="yn_asset_value" id="yn_total_asset">--</div>
+                    <div class="yn_asset_value" id="yn_total_asset">未登录</div>
                 </div>
                 <div class="yn_asset_col">
                     <div class="yn_asset_label">昨日收益</div>
@@ -205,24 +205,29 @@
         }
 
         // 接口2：获取资产数据（真实接口 GET /api/yn_balance，总资产 = 当前登录用户的可用余额）
+        // state：guest=未登录，fail=接口不可用（后端关闭/无网络），ok=拿到真实数字
         function yn_fetchAssets() {
             const yn_token = localStorage.getItem('yn_token') || '';
             if (!yn_token) {
-                // 未登录：不请求私密接口，总资产显示占位符（本页不强制跳转，登录后刷新即可见真实数字）
-                return Promise.resolve({ total: null, todayProfit: 0.00, familyInsurance: 2 });
+                // 未登录：不请求私密接口，总资产显示未登录状态（本页不强制跳转，登录后刷新即可见真实数字）
+                return Promise.resolve({ total: null, state: 'guest', todayProfit: 0.00, familyInsurance: 2 });
             }
             return fetch('/api/yn_balance', { headers: { 'Authorization': 'Bearer ' + yn_token } })
                 .then(r => r.json())
                 .then(res => {
                     console.log('资产接口返回：', res);
-                    if (res.code !== 0 || !res.data) {
-                        return { total: null, todayProfit: 0.00, familyInsurance: 2 };
+                    if (res.code === 401) {
+                        localStorage.removeItem('yn_token');
+                        return { total: null, state: 'guest', todayProfit: 0.00, familyInsurance: 2 };
                     }
-                    return { total: Number(res.data.balance) || 0, todayProfit: 0.00, familyInsurance: 2 };
+                    if (res.code !== 0 || !res.data) {
+                        return { total: null, state: 'fail', todayProfit: 0.00, familyInsurance: 2 };
+                    }
+                    return { total: Number(res.data.balance) || 0, state: 'ok', todayProfit: 0.00, familyInsurance: 2 };
                 })
                 .catch(err => {
                     console.error('资产接口异常：', err);
-                    return { total: null, todayProfit: 0.00, familyInsurance: 2 };
+                    return { total: null, state: 'fail', todayProfit: 0.00, familyInsurance: 2 };
                 });
         }
 
@@ -268,9 +273,9 @@
                 console.log('资产数据接口返回：', data);
                 const yn_el = document.getElementById('yn_total_asset');
                 if (data.total === null || data.total === undefined) {
-                    yn_asset_total_text = '--';
-                    yn_el.textContent = '--';
-                    yn_showToast('登录后查看总资产');
+                    // 总资产属私密数据：未登录显示未登录状态，接口不可用显示 --，都不写死数字
+                    yn_asset_total_text = (data.state === 'guest') ? '未登录' : '--';
+                    yn_el.textContent = yn_asset_total_text;
                     return;
                 }
                 yn_asset_total_text = Number(data.total).toFixed(2);
@@ -289,7 +294,7 @@
         }
 
         /* ========== JS效果4：金额显隐切换（显示时用接口拿到的真实数字） ========== */
-        let yn_asset_total_text = '--';
+        let yn_asset_total_text = '未登录';
         function yn_initEye() {
             let yn_hidden = false;
             document.getElementById('yn_eye_btn').addEventListener('click', () => {
@@ -297,6 +302,15 @@
                 const yn_el = document.getElementById('yn_total_asset');
                 yn_el.textContent = yn_hidden ? '****' : yn_asset_total_text;
                 yn_showToast(yn_hidden ? '已隐藏总资产' : '已显示总资产');
+            });
+        }
+
+        /* 未登录时点击总资产：直接去登录，登录后回本页 */
+        function yn_initAssetLogin() {
+            const yn_tk = localStorage.getItem('yn_token');
+            if (yn_tk) return;
+            document.querySelector('.yn_asset_main').addEventListener('click', () => {
+                window.location.href = 'login.html?redirect=' + encodeURIComponent('licai.html');
             });
         }
 
@@ -311,6 +325,7 @@
         yn_renderApps();
         yn_animateAssets();
         yn_initEye();
+        yn_initAssetLogin();
         yn_initCards();
     </script>
 </body>

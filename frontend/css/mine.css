@@ -231,3 +231,19 @@
     color: var(--yn-blue);
     margin-top: -3px;
 }
+
+/* ========== 资产 Cell 右侧数字（余额/总资产，未登录显示未登录） ========== */
+.yn_cell_value {
+    margin-left: auto;
+    font-size: 14px;
+    font-weight: 600;
+    color: #26292e;
+    white-space: nowrap;
+}
+.yn_cell_value_guest {
+    font-weight: 400;
+    color: #b0b6bf;
+}
+.yn_cell_value ~ .yn_row_arrow {
+    margin-left: 6px;
+}

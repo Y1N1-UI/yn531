@@ -50,9 +50,10 @@
             <!-- 侧边导航 -->
             <aside class="yn_admin_side">
                 <button class="yn_side_item active" data-view="dashboard">📊 仪表盘</button>
-                <button class="yn_side_item" data-view="news">📰 资讯管理</button>
+                <button class="yn_side_item" data-view="service">✉️ 服务消息管理</button>
                 <button class="yn_side_item" data-view="gallery">🖼️ 生活图文管理</button>
                 <button class="yn_side_item" data-view="bill">💰 账单管理</button>
+                <button class="yn_side_item" data-view="user">👤 用户余额管理</button>
             </aside>
 
             <!-- 主内容区 -->
@@ -60,7 +61,7 @@
                 <!-- 仪表盘 -->
                 <section class="yn_panel" id="yn_view_dashboard">
                     <div class="yn_stat_row">
-                        <div class="yn_stat_card blue"><div class="yn_label">资讯总数</div><div class="yn_num" id="yn_stat_news">-</div></div>
+                        <div class="yn_stat_card blue"><div class="yn_label">服务消息总数</div><div class="yn_num" id="yn_stat_service">-</div></div>
                         <div class="yn_stat_card orange"><div class="yn_label">生活图文总数</div><div class="yn_num" id="yn_stat_gallery">-</div></div>
                         <div class="yn_stat_card green"><div class="yn_label">账单总收入（元）</div><div class="yn_num" id="yn_stat_income">-</div></div>
                         <div class="yn_stat_card red"><div class="yn_label">账单总支出（元）</div><div class="yn_num" id="yn_stat_expense">-</div></div>
@@ -71,7 +72,7 @@
                             <canvas id="yn_chart_trend" height="260"></canvas>
                         </div>
                         <div class="yn_chart_card narrow">
-                            <div class="yn_chart_title">资讯分类分布</div>
+                            <div class="yn_chart_title">服务消息发送方分布</div>
                             <canvas id="yn_chart_newscat" height="260"></canvas>
                         </div>
                     </div>
@@ -83,19 +84,19 @@
                     </div>
                 </section>
 
-                <!-- 资讯管理 -->
-                <section class="yn_panel hidden" id="yn_view_news">
-                    <div class="yn_panel_title">资讯管理（yn_news）</div>
+                <!-- 服务消息管理 -->
+                <section class="yn_panel hidden" id="yn_view_service">
+                    <div class="yn_panel_title">服务消息管理（yn_service_msg）</div>
                     <div class="yn_toolbar">
-                        <input class="yn_search_input" id="yn_search_news" placeholder="搜索标题 / 摘要 / 来源">
-                        <button class="yn_search_btn" onclick="yn_loadList('news')">搜索</button>
-                        <button class="yn_add_btn" onclick="yn_openCreate('news')">+ 新增资讯</button>
+                        <input class="yn_search_input" id="yn_search_service" placeholder="搜索发送方 / 标题 / 标签内容">
+                        <button class="yn_search_btn" onclick="yn_loadList('service')">搜索</button>
+                        <button class="yn_add_btn" onclick="yn_openCreate('service')">+ 新增服务消息</button>
                     </div>
                     <table class="yn_data_table">
-                        <thead><tr><th>ID</th><th>标题</th><th>分类</th><th>来源</th><th>发布日期</th><th>操作</th></tr></thead>
-                        <tbody id="yn_tbody_news"></tbody>
+                        <thead><tr><th>ID</th><th>发送方</th><th>时间</th><th>标题</th><th>标签</th><th>排序</th><th>操作</th></tr></thead>
+                        <tbody id="yn_tbody_service"></tbody>
                     </table>
-                    <div class="yn_pager" id="yn_pager_news"></div>
+                    <div class="yn_pager" id="yn_pager_service"></div>
                 </section>
 
                 <!-- 生活图文管理 -->
@@ -132,6 +133,20 @@
                     </table>
                     <div class="yn_pager" id="yn_pager_bill"></div>
                 </section>
+
+                <!-- 用户余额管理（余额是前台余额页/我的页/理财页的唯一数据源） -->
+                <section class="yn_panel hidden" id="yn_view_user">
+                    <div class="yn_panel_title">用户余额管理（yn_users）：改完余额，前台刷新即可见</div>
+                    <div class="yn_toolbar">
+                        <input class="yn_search_input" id="yn_search_user" placeholder="搜索手机号 / 昵称">
+                        <button class="yn_search_btn" onclick="yn_loadList('user')">搜索</button>
+                    </div>
+                    <table class="yn_data_table">
+                        <thead><tr><th>ID</th><th>手机号</th><th>昵称</th><th>可用余额（元）</th><th>操作</th></tr></thead>
+                        <tbody id="yn_tbody_user"></tbody>
+                    </table>
+                    <div class="yn_pager" id="yn_pager_user"></div>
+                </section>
             </main>
         </div>
     </div>
@@ -160,21 +175,29 @@
 
         /* ---------- 实体字段配置（与后端校验规则一致） ---------- */
         var YN_ENTITIES = {
-            news: {
-                title: '资讯', api: 'news',
+            service: {
+                title: '服务消息', api: 'service',
                 fields: [
+                    { name: 'yn_sender', label: '发送方', required: true, placeholder: '支付宝卡包 / 活动通知 / 我的快递' },
+                    { name: 'yn_icon', label: '发送方图标', placeholder: 'images/yn_icon_cardbag2.png' },
+                    { name: 'yn_sub', label: '名字后小标签', placeholder: '如 推广，可留空' },
+                    { name: 'yn_time_text', label: '时间文案', required: true, placeholder: '16:47 / 昨天 17:42 / 星期五 14:28' },
                     { name: 'yn_title', label: '标题', required: true },
-                    { name: 'yn_summary', label: '摘要', required: true, type: 'textarea' },
-                    { name: 'yn_source', label: '来源', required: true },
-                    { name: 'yn_publish_date', label: '发布日期', required: true, type: 'date' },
-                    { name: 'yn_category', label: '分类', required: true }
+                    { name: 'yn_logo', label: '标题角标图', placeholder: '如 images/yn_icon_flashsale.png，可留空' },
+                    { name: 'yn_tag1_key', label: '标签1名称', placeholder: '如 优惠信息' },
+                    { name: 'yn_tag1_val', label: '标签1内容', placeholder: '如 爆红包等' },
+                    { name: 'yn_tag2_key', label: '标签2名称', placeholder: '如 到期时间，可留空' },
+                    { name: 'yn_tag2_val', label: '标签2内容' },
+                    { name: 'yn_action', label: '底部动作', placeholder: '查看详情 / 点击查看，可留空' },
+                    { name: 'yn_sort', label: '排序（大的在前）', type: 'number' }
                 ],
                 rowHtml: function (r) {
                     return '<td>' + r.yn_id + '</td>' +
-                        '<td class="yn_cell_title" title="' + yn_esc(r.yn_summary) + '">' + yn_esc(r.yn_title) + '</td>' +
-                        '<td>' + yn_esc(r.yn_category) + '</td>' +
-                        '<td>' + yn_esc(r.yn_source) + '</td>' +
-                        '<td>' + yn_esc(String(r.yn_publish_date).slice(0, 10)) + '</td>';
+                        '<td>' + yn_esc(r.yn_sender) + '</td>' +
+                        '<td>' + yn_esc(r.yn_time_text) + '</td>' +
+                        '<td class="yn_cell_title">' + yn_esc(r.yn_title) + '</td>' +
+                        '<td>' + yn_esc([r.yn_tag1_key, r.yn_tag2_key].filter(Boolean).join(' / ') || '-') + '</td>' +
+                        '<td>' + (r.yn_sort || 0) + '</td>';
                 }
             },
             gallery: {
@@ -212,6 +235,20 @@
                         '<td><span class="' + (r.yn_direction === '收入' ? 'yn_tag_income' : 'yn_tag_expense') + '">' + yn_esc(r.yn_direction) + '</span></td>' +
                         '<td>' + yn_esc(r.yn_category) + '</td>' +
                         '<td>' + yn_esc(r.yn_tags || '-') + '</td>';
+                }
+            },
+            user: {
+                title: '用户余额', api: 'user',
+                fields: [
+                    { name: 'yn_phone', label: '手机号（可改，勿与他人重复）' },
+                    { name: 'yn_nickname', label: '昵称' },
+                    { name: 'yn_balance', label: '可用余额（元）', type: 'number' }
+                ],
+                rowHtml: function (r) {
+                    return '<td>' + r.yn_id + '</td>' +
+                        '<td>' + yn_esc(r.yn_phone) + '</td>' +
+                        '<td>' + yn_esc(r.yn_nickname || '-') + '</td>' +
+                        '<td class="yn_amount_in">¥' + Number(r.yn_balance || 0).toFixed(2) + '</td>';
                 }
             }
         };
@@ -275,7 +312,7 @@
                     localStorage.setItem('yn_admin_name', yn_admin_name);
                     yn_showMain();
                     yn_loadStats();
-                    yn_loadList('news');
+                    yn_loadList('service');
                 } else {
                     errEl.textContent = res.message || '登录失败';
                 }
@@ -298,7 +335,7 @@
             document.querySelectorAll('.yn_side_item').forEach(function (el) {
                 el.classList.toggle('active', el.dataset.view === view);
             });
-            ['dashboard', 'news', 'gallery', 'bill'].forEach(function (v) {
+            ['dashboard', 'service', 'gallery', 'bill', 'user'].forEach(function (v) {
                 document.getElementById('yn_view_' + v).classList.toggle('hidden', v !== view);
             });
             if (view === 'dashboard') {
@@ -314,12 +351,12 @@
             yn_request('/stats').then(function (res) {
                 if (res.code !== 0) { console.error('统计失败：', res.message); return; }
                 var d = res.data;
-                document.getElementById('yn_stat_news').textContent = d.counts.news;
+                document.getElementById('yn_stat_service').textContent = d.counts.service;
                 document.getElementById('yn_stat_gallery').textContent = d.counts.gallery;
                 document.getElementById('yn_stat_income').textContent = d.income.toFixed(2);
                 document.getElementById('yn_stat_expense').textContent = d.expense.toFixed(2);
                 yn_drawTrend(d.trend_7d);
-                yn_drawNewsCat(d.news_by_category);
+                yn_drawNewsCat(d.service_by_sender);
                 yn_drawCategory(d.expense_by_category);
             }).catch(function () { /* 401 已统一处理 */ });
         }
@@ -388,7 +425,7 @@
             ctx.fillStyle = '#ff4d4f'; ctx.fillRect(padL + 60, 8, 12, 3); ctx.fillText('支出', padL + 78, 14);
         }
 
-        /* 图表2：资讯分类分布（环形图） */
+        /* 图表2：服务消息发送方分布（环形图） */
         var YN_PIE_COLORS = ['#1677ff', '#16a34a', '#f59e0b', '#8b5cf6', '#ff4d4f', '#0ea5e9'];
         function yn_drawNewsCat(rows) {
             var canvas = document.getElementById('yn_chart_newscat');
@@ -658,7 +695,7 @@
             el.addEventListener('click', function () { yn_switchView(el.dataset.view); });
         });
         /* 搜索框回车触发搜索 */
-        ['news', 'gallery', 'bill'].forEach(function (entity) {
+        ['service', 'gallery', 'bill', 'user'].forEach(function (entity) {
             document.getElementById('yn_search_' + entity).addEventListener('keyup', function (e) {
                 if (e.key === 'Enter') { yn_state.page = 1; yn_loadList(entity); }
             });
@@ -688,7 +725,7 @@
                         yn_admin_name = res.data.username;
                         yn_showMain();
                         yn_loadStats();
-                        yn_loadList('news');
+                        yn_loadList('service');
                     } else {
                         yn_showLogin();
                     }

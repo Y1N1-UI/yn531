@@ -275,3 +275,38 @@
     cursor: pointer;
     flex-shrink: 0;
 }
+
+/* ========== 未登录状态（消息属私密数据，未登录不展示任何一条） ========== */
+.yn_svc_guest {
+    margin: 60px 20px 0;
+    padding: 34px 22px 30px;
+    background: #fff;
+    border-radius: 14px;
+    text-align: center;
+}
+.yn_svc_guest_title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #191919;
+}
+.yn_svc_guest_desc {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #8c8c8c;
+}
+.yn_svc_guest_btn {
+    margin-top: 20px;
+    height: 40px;
+    padding: 0 34px;
+    border: none;
+    border-radius: 20px;
+    background: var(--yn-blue);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.yn_svc_guest_btn:active {
+    opacity: 0.85;
+}

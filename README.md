@@ -6,13 +6,13 @@
 
 ## 一、项目概况
 
-移动端"支付宝 App"页面还原 + 完整前后端：原生 HTML/CSS/JavaScript 实现 16 个前台页面（含首页、列表页、详情页、登录、注册、个人中心），
-Node.js + Express 提供 RESTful 接口与静态托管，MySQL 8.0 存储 13 张业务表数据，并接入大模型实现 AI 管家（多轮对话、SSE 流式输出、RAG 帮助中心、账单结构化解析、票据识别、语音意图识别）。
-后台管理系统独立为 `admin.html`，管理资讯、生活图文、账单记录三个实体，具备增删改查、搜索、分页、鉴权拦截与 Canvas 仪表盘。
+移动端"支付宝 App"页面还原 + 完整前后端：原生 HTML/CSS/JavaScript 实现 14 个前台页面（含首页、消息页、支付消息列表、账单详情、登录、注册、个人中心），
+Node.js + Express 提供 RESTful 接口与静态托管，MySQL 8.0 存储 14 张业务表数据，并接入大模型实现 AI 管家（多轮对话、SSE 流式输出、RAG 帮助中心、账单结构化解析、票据识别、语音意图识别）。
+后台管理系统独立为 `admin.html`，管理服务消息、生活图文、账单记录、用户余额四个实体，具备增删改查、搜索、分页、鉴权拦截与 Canvas 仪表盘。
 
 - 前端：原生 HTML5 + CSS3（Flex/Grid）+ ES6 JavaScript，无 Vue/React/jQuery/Bootstrap，无任何 CDN 在线资源
 - 后端：Node.js 18+ / Express 5 / mysql2 / multer，统一响应 `{ code, message, data }`
-- 数据库：MySQL 8.0，库名 `yn_db`，13 张表
+- 数据库：MySQL 8.0，库名 `yn_db`，14 张表
 - 大模型：硅基流动 `deepseek-ai/DeepSeek-V4-Flash`（主）+ 七牛 `qwen/qwen3.8-flash-next`（备用，页面可切换）
 
 ## 二、技术架构
@@ -22,7 +22,7 @@ Node.js + Express 提供 RESTful 接口与静态托管，MySQL 8.0 存储 13 张
    ↓ fetch / SSE
 Express（backend/app.js，/api 统一前缀，端口 8531）
    ↓ mysql2 连接池                     ↓ HTTPS
-MySQL 8.0（yn_db，13 张表）        大模型服务（硅基流动 / 七牛）
+MySQL 8.0（yn_db，14 张表）        大模型服务（硅基流动 / 七牛）
 ```
 
 - 前后端分离：页面只负责结构与样式，数据全部通过 `/api` 接口以 JSON 获取后渲染
@@ -36,19 +36,17 @@ MySQL 8.0（yn_db，13 张表）        大模型服务（硅基流动 / 七牛�
 24001010531-yangnan/
 ├── frontend/                      # 前端（由后端静态托管）
 │   ├── index.html                 # 首页（一级）：轮播、tab 选项卡、推荐列表、悬浮页脚入口
-│   ├── list.html                  # 资讯栏目列表（二级）：分类 tab + 分页 + 关键词搜索
-│   ├── news-detail.html           # 资讯详情（三级）：URL 传参 ?id= 取详情 + 相关推荐
 │   ├── bill-detail.html           # 账单详情（三级）：支付消息「查看详情」进入，?id= 传参，数据取自 yn_bill_records
 │   ├── login.html / register.html # 登录页 / 注册页（真实接口 + 密码校验 + 图形验证码）
 │   ├── mine.html                  # 个人中心（我的）：登录态读取 /api/yn_auth/me
-│   ├── msg-service.html           # 服务消息：资讯列表 + 搜索（与列表页同一数据链）
+│   ├── msg-service.html           # 消息页（二级）：服务消息 Tab（yn_service_msg）+ 支付消息 Tab（yn_bill_records）+ 关键词搜索
 │   ├── message.html / chat.html   # 消息页 / 聊天页
 │   ├── licai.html / video.html    # 理财页 / 视频页
 │   ├── balance.html               # 余额页（含收支趋势入口）
 │   ├── trend-detail.html          # 收支趋势详情：Canvas 动画折线图（真实账单接口驱动）
 │   ├── settings.html              # 设置页（退出登录清除 token）
 │   ├── ai.html                    # AI 管家：对话 + 账单 / 知识库 / 票据 / 语音四个工具面板
-│   ├── admin.html                 # 后台管理：登录 + 仪表盘 + 三实体管理（单独计页）
+│   ├── admin.html                 # 后台管理：登录 + 仪表盘 + 四实体管理（单独计页）
 │   ├── css/                       # yn_common.css 公共样式 + 各页面独立样式（含 pay-message.css / bill-detail.css）
 │   ├── js/ai.js                   # AI 管家脚本（SSE 流式对话、工具面板）；其余页面脚本内联
 │   ├── images/                    # 全部图片素材（统一 yn_icon_ / yn_img_ 英文命名，本地）
@@ -98,15 +96,13 @@ MySQL 8.0（yn_db，13 张表）        大模型服务（硅基流动 / 七牛�
 
 | 分类 | 接口 | 说明 |
 | --- | --- | --- |
-| 资讯 | `GET /api/yn_news?page=&size=&category=&keyword=` | 列表 + 分页 + 分类筛选 + 关键词搜索，返回 total / list / pages |
-| 资讯 | `GET /api/yn_news/:id` | 详情（正文 + 同分类相关推荐 3 条） |
-| 资讯 | `GET /api/yn_news/categories` | 分类列表（各分类条数） |
+| 服务消息 | `GET /api/yn_service_msg?limit=&keyword=` | 服务消息列表（需前台登录），发送方 / 标题 / 标签内容均可关键词过滤 |
 | 图文 | `GET /api/yn_gallery` / `GET /api/yn_gallery/:id` | 生活图文列表（支持 keyword）/ 详情 |
 | 账单 | `GET /api/yn_bill/list?type=pay` / `GET /api/yn_bill/:id` | 支付消息列表（按支付时间倒序）/ 账单详情（支付消息「查看详情」），**均需前台登录** |
 | 用户 | `POST /api/yn_auth/register`、`POST /api/yn_auth/login`、`GET /api/yn_auth/me`、`GET /api/yn_auth/captcha` | 注册 / 登录 / 登录态 / 图形验证码 |
 | 余额 | `GET /api/yn_balance` | 可用余额 + 最近 3 笔变动明细（**需前台登录**，余额页与理财页总资产共用） |
 | 后台 | `POST /api/yn_admin/login`、`/register`、`/logout`、`GET /me`、`GET /stats` | 管理员登录注册、仪表盘统计（真实数据） |
-| 后台 | `GET/POST /api/yn_admin/:entity`、`PUT/DELETE /api/yn_admin/:entity/:id` | 三实体（news / gallery / bill）增删改查 + 搜索 + 分页，均需 token |
+| 后台 | `GET/POST /api/yn_admin/:entity`、`PUT/DELETE /api/yn_admin/:entity/:id` | 四实体（service / gallery / bill / user）增删改查 + 搜索 + 分页，均需 token |
 | AI | `POST /api/yn_chat`、`POST /api/yn_chat/stream`（SSE）、会话增删改查 | AI 管家对话与多轮会话 |
 | AI | `POST /api/yn_bill/parse`、`/api/yn_kb/ask`、`/api/yn_image/recognize`、`/api/yn_speech/recognize` | 账单结构化、RAG 问答、票据识别、语音意图 |
 
@@ -114,16 +110,16 @@ MySQL 8.0（yn_db，13 张表）        大模型服务（硅基流动 / 七牛�
 
 | 要求 | 实现 |
 | --- | --- |
-| 前台 ≥ 8 页，含首页 / 列表 / 详情 / 登录 / 注册 / 个人中心 | 16 个前台页面（见目录结构） |
-| JSON 驱动 + URL 传参 | 三条链路都用 `?id=` 传参：`list.html` → `news-detail.html?id=`、`msg-service.html?tab=pay` 支付消息 → `bill-detail.html?id=`，详情页用 `URLSearchParams` 取 id 再调详情接口 |
+| 前台 ≥ 8 页，含首页 / 列表 / 详情 / 登录 / 注册 / 个人中心 | 14 个前台页面（见目录结构） |
+| JSON 驱动 + URL 传参 | 列表→详情全链路 `?id=` 传参：`message.html` → `msg-service.html?tab=pay` 支付消息列表 → `bill-detail.html?id=` 账单详情，详情页用 `URLSearchParams` 取 id 再调 `GET /api/yn_bill/:id` |
 | JS 效果 ≥ 6 个 | 轮播、tab 选项卡、分类筛选、分页、关键词搜索、实时时钟、悬浮入口面板、表单校验、localStorage 登录态、Canvas 绘制、SSE 流式渲染 |
 | 动画 ≥ 3 处（≥ 2 种） | CSS `transition`（卡片/按钮）、`@keyframes`（7 组）、`canvas` + `requestAnimationFrame`（收支趋势、后台三图表） |
 | 接口 ≥ 5 个（含列表、详情、搜索） | 30+ 个，见上表 |
-| 登录态与私密数据 | 余额、账单、支付消息三类私密数据只走需登录接口；未登录访问余额页 / 收支趋势 / 消息页 / 支付消息 / 账单详情统一跳 `login.html?redirect=<原页面>`，登录后自动回原页面；接口层未登录一律返回 `code: 401` |
+| 登录态与私密数据 | 余额、服务消息、支付消息三类私密数据只走需登录接口（`/api/yn_balance`、`/api/yn_service_msg`、`/api/yn_bill/*`），未登录时首页最近消息 / 理财总资产 / 消息页 / 我的页余额 / 余额页 / 账单详情一律显示「未登录」状态与登录入口，接口层返回 `code: 401`；登录后这些数字全部来自接口，后台改数据前台刷新即变 |
 | 登录注册高阶功能 ≥ 1 项 | 密码加盐加密存储 + 图形验证码（两项均已实现） |
-| 后台 ≥ 3 实体 CRUD + 搜索 + 分页 | `admin.html`：资讯 / 生活图文 / 账单记录 |
+| 后台 ≥ 3 实体 CRUD + 搜索 + 分页 | `admin.html`：服务消息 / 生活图文 / 账单记录 / 用户余额（共 4 个实体） |
 | 鉴权拦截 | 管理接口全部经 `yn_auth`，未登录返回 `code: 401`，前端自动回登录层 |
-| 仪表盘图表数据来自接口 | `GET /api/yn_admin/stats`，原生 Canvas 绘制（近 7 日收支趋势、支出分类、资讯分类） |
+| 仪表盘图表数据来自接口 | `GET /api/yn_admin/stats`，原生 Canvas 绘制（近 7 日收支趋势、支出分类、服务消息发送方分布） |
 | LLM 调用 | AI 管家：多轮对话 + SSE 流式 + RAG 帮助中心 + 账单 JSON 结构化 + 票据识别 + 语音意图，Key 仅在服务端 |
 | 资源本地化 | 图片、iconfont 字体、favicon 全部本地，无 CDN、无外链图片 |
 
@@ -136,6 +132,7 @@ MySQL 8.0（yn_db，13 张表）        大模型服务（硅基流动 / 七牛�
 | AI 页无回复 | 检查 `.env` 的 `LLM_API_KEY` 是否有效、本机网络是否可访问 `api.siliconflow.cn` |
 | 后台图表为空 | 账单测试数据按"相对当前日期"生成，若长时间未重新导入，近 7 日无数据会显示空图 |
 | 后台进不去 | 清除浏览器 `localStorage` 中的 `yn_admin_token` 后重新登录 |
+| 关闭后端后还能打开吗 | 可以。直接双击 `frontend/index.html` 用浏览器打开（`file://`），页面骨架、图标宫格、轮播等写死内容照常显示；最近消息、推荐、余额、消息列表等需要接口的数据会显示「未登录」或「加载失败」占位（私密数据不做写死兜底），不会白屏 |
 
 ## 八、提交说明
 
