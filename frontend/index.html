@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!-- 姓名：杨楠 | 学号：24001010531 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
 <html lang="zh-CN">
 <head>
@@ -143,7 +143,7 @@
         /* ========== 作者信息 ========== */
         /* 学号：24001010531  姓名：杨楠 */
 
-        /* ========== Mock模拟fetch接口 ========== */
+        /* ========== 首页图标配置（应用宫格 / 常用功能为本地图标配置，非业务数据） ========== */
         // 接口1：获取应用列表（两行九宫格）
         function yn_fetchAppList() {
             return new Promise((resolve) => {
@@ -183,38 +183,51 @@
             });
         }
 
-        // 接口3：获取最近消息
+        // 接口3：获取最近消息（真实接口 GET /api/yn_news，取最新 2 条资讯，后台新增资讯首页立即变化）
         function yn_fetchMessageList() {
-            return new Promise((resolve) => {
-                setTimeout(() => {
-                    resolve([
-                        { icon: 'images/yn_icon_cardbag2.png', sender: '支付宝卡包', text: '爆红包等3张优惠券未使用', time: '2小时前', link: 'msg-service.html?from=index', stack: false },
-                        { icon: 'images/yn_icon_deadline.png', sender: '活动通知', text: '截止12月6日，你的手机号绑定了多少软件?', time: '1天前', link: 'msg-service.html?from=index', stack: true }
-                    ]);
-                }, 200);
-            });
+            return fetch('/api/yn_news?size=2')
+                .then(r => r.json())
+                .then(res => {
+                    console.log('首页最近消息接口返回：', res);
+                    if (res.code !== 0 || !res.data || !Array.isArray(res.data.list) || !res.data.list.length) return [];
+                    return res.data.list.slice(0, 2).map((n, i) => ({
+                        icon: i === 0 ? 'images/yn_icon_cardbag2.png' : 'images/yn_icon_deadline.png',
+                        sender: n.yn_source || '支付宝消息',
+                        text: n.yn_title,
+                        // 发布日期可能是 ISO 字符串，统一截成 MM/DD
+                        time: String(n.yn_publish_date || '').slice(0, 10).slice(5).replace('-', '/'),
+                        link: 'msg-service.html?from=index',
+                        stack: i > 0
+                    }));
+                })
+                .catch(err => {
+                    console.error('首页最近消息接口异常：', err);
+                    return [];
+                });
         }
 
-        // 接口4：获取推荐内容
+        // 接口4：获取推荐内容（真实接口 GET /api/yn_gallery?limit=2&order=desc，读生活图文表最新 2 条）
+        // 三个 Tab 只是展示顺序不同：推荐=最新优先，天天秒杀=倒序，限时秒杀=只取 1 条
         function yn_fetchRecommendList(tab) {
-            return new Promise((resolve) => {
-                setTimeout(() => {
-                    const yn_data = {
-                        recommend: [
-                            { img: 'images/yn_img_recommend1.jpg', text: '39岁素颜被夸18岁，她说早睡是最好的医美', user: '生活点赞员', hot: 463 },
-                            { img: 'images/yn_img_recommend2.jpg', text: '不做一次玫红美甲，不知道手能这么白', user: '美甲师小鹿', hot: 408 }
-                        ],
-                        flash: [
-                            { img: 'images/yn_img_recommend2.jpg', text: '不做一次玫红美甲，不知道手能这么白', user: '美甲师小鹿', hot: 408 },
-                            { img: 'images/yn_img_recommend1.jpg', text: '39岁素颜被夸18岁，她说早睡是最好的医美', user: '生活点赞员', hot: 463 }
-                        ],
-                        seckill: [
-                            { img: 'images/yn_img_recommend1.jpg', text: '39岁素颜被夸18岁，她说早睡是最好的医美', user: '生活点赞员', hot: 463 }
-                        ]
-                    };
-                    resolve(yn_data[tab] || []);
-                }, 200);
-            });
+            return fetch('/api/yn_gallery?limit=2&order=desc')
+                .then(r => r.json())
+                .then(res => {
+                    console.log('首页推荐接口返回：', res);
+                    if (res.code !== 0 || !Array.isArray(res.data)) return [];
+                    const yn_all = res.data.map(g => ({
+                        img: g.yn_image,
+                        text: g.yn_title,
+                        user: g.yn_author || '支付宝生活',
+                        hot: Number(g.yn_hot) || 0
+                    }));
+                    if (tab === 'flash') return yn_all.slice().reverse();
+                    if (tab === 'seckill') return yn_all.slice(0, 1);
+                    return yn_all;
+                })
+                .catch(err => {
+                    console.error('首页推荐接口异常：', err);
+                    return [];
+                });
         }
 
         /* ========== 工具函数 ========== */
@@ -277,6 +290,7 @@
             yn_fetchMessageList().then(data => {
                 console.log('最近消息接口返回：', data);
                 const yn_list = document.getElementById('yn_msg_list');
+                if (!data.length) { yn_list.innerHTML = ''; return; }
                 yn_list.innerHTML = data.map(msg => `
                     <a class="yn_msg_item${msg.stack ? ' yn_msg_stack' : ''}" href="${msg.link}">
                         <img class="yn_msg_icon" src="${msg.icon}" alt="${msg.sender}">

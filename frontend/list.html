@@ -59,6 +59,8 @@
         <div class="yn_toast" id="yn_toast"></div>
     </div>
 
+    <!-- 前端内置降级数据：后端未启动 / 数据库异常时页面仍可浏览 -->
+    <script src="js/yn_fallback_data.js"></script>
     <script>
         /* ========== 作者信息 ========== */
         /* 学号：24001010531  姓名：杨楠 */
@@ -84,33 +86,107 @@
         setInterval(yn_updateClock, 1000);
         yn_updateClock();
 
-        /* ========== JS效果2：分类 tab 渲染（GET /api/yn_news/categories） ========== */
+        /* ========== JS效果2：分类 tab 渲染（GET /api/yn_news/categories，异常时回退内置数据） ========== */
+        function yn_renderTabs(yn_cats) {
+            const yn_tabs = [{ name: '', count: yn_state.total, label: '全部' }]
+                .concat(yn_cats.map(c => ({ name: c.name, count: c.count, label: c.name })));
+            document.getElementById('yn_list_tabs').innerHTML = yn_tabs.map(t =>
+                `<span class="yn_list_tab${t.name === yn_state.category ? ' active' : ''}" data-cat="${t.name}">${t.label}</span>`
+            ).join('');
+            // 点击分类：切换筛选并回到第 1 页
+            document.querySelectorAll('.yn_list_tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.yn_list_tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    yn_state.category = tab.dataset.cat;
+                    yn_state.page = 1;
+                    yn_loadList();
+                });
+            });
+        }
+        // 内置分类（后端不可用时由降级数据统计）
+        function yn_fallbackTabs() {
+            const yn_map = {};
+            window.yn_fallback.news.forEach(n => { yn_map[n.yn_category] = (yn_map[n.yn_category] || 0) + 1; });
+            return Object.keys(yn_map).sort().map(name => ({ name: name, count: yn_map[name] }));
+        }
         function yn_loadTabs() {
             fetch('/api/yn_news/categories')
                 .then(r => r.json())
                 .then(res => {
                     console.log('分类接口返回：', res);
-                    if (res.code !== 0) return;
-                    const yn_tabs = [{ name: '', count: yn_state.total, label: '全部' }]
-                        .concat(res.data.map(c => ({ name: c.name, count: c.count, label: c.name })));
-                    document.getElementById('yn_list_tabs').innerHTML = yn_tabs.map(t =>
-                        `<span class="yn_list_tab${t.name === yn_state.category ? ' active' : ''}" data-cat="${t.name}">${t.label}</span>`
-                    ).join('');
-                    // 点击分类：切换筛选并回到第 1 页
-                    document.querySelectorAll('.yn_list_tab').forEach(tab => {
-                        tab.addEventListener('click', () => {
-                            document.querySelectorAll('.yn_list_tab').forEach(t => t.classList.remove('active'));
-                            tab.classList.add('active');
-                            yn_state.category = tab.dataset.cat;
-                            yn_state.page = 1;
-                            yn_loadList();
-                        });
-                    });
+                    if (res.code !== 0 || !Array.isArray(res.data) || !res.data.length) throw new Error(res.message || '分类为空');
+                    yn_renderTabs(res.data);
                 })
-                .catch(err => console.error('分类接口异常：', err));
+                .catch(err => {
+                    console.error('分类接口异常，使用内置降级数据：', err);
+                    yn_renderTabs(yn_fallbackTabs());
+                });
         }
 
-        /* ========== JS效果3：分页列表（GET /api/yn_news?page=&size=&category=&keyword=） ========== */
+        /* ========== JS效果3：分页列表（GET /api/yn_news?page=&size=&category=&keyword=，异常时回退内置数据） ========== */
+        // 渲染分页数据（接口数据与降级数据共用同一渲染函数）
+        function yn_renderList(yn_d) {
+            yn_state.pages = yn_d.pages;
+            yn_state.total = yn_d.total;
+
+            // 空状态
+            if (!yn_d.list.length) {
+                document.getElementById('yn_svc_list').innerHTML = '';
+                document.getElementById('yn_svc_empty').style.display = 'block';
+                document.getElementById('yn_svc_empty').textContent =
+                    yn_state.keyword ? '没有找到与「' + yn_state.keyword + '」相关的资讯' : '该分类暂无资讯';
+                document.getElementById('yn_list_pager').style.display = 'none';
+                return;
+            }
+            document.getElementById('yn_svc_empty').style.display = 'none';
+
+            // 卡片（与服务消息页同模板，点击进同一条数据链的详情页）
+            document.getElementById('yn_svc_list').innerHTML = yn_d.list.map(item => `
+                <div class="yn_svc_card yn_svc_link" data-id="${item.yn_id}">
+                    <div class="yn_svc_head">
+                        <img class="yn_svc_icon" src="images/yn_icon_notice.png" alt="${item.yn_category}">
+                        <div class="yn_svc_from">
+                            <div class="yn_svc_name">${item.yn_category}<i class="yn_svc_sub">${item.yn_source}</i></div>
+                            <div class="yn_svc_time">${String(item.yn_publish_date).slice(0, 10)}</div>
+                        </div>
+                    </div>
+                    <div class="yn_svc_title_row"><span class="yn_svc_title">${item.yn_title}</span></div>
+                    <div class="yn_svc_rows">
+                        <div class="yn_svc_row"><span class="yn_svc_key">摘要</span><span class="yn_svc_val">${yn_brief(item.yn_summary)}</span></div>
+                    </div>
+                    <div class="yn_svc_footer"><span class="yn_svc_action">查看详情</span><i class="yn_svc_arrow"></i></div>
+                </div>
+            `).join('');
+            document.querySelectorAll('.yn_svc_link').forEach(card => {
+                card.addEventListener('click', () => {
+                    window.location.href = 'news-detail.html?id=' + card.dataset.id;
+                });
+            });
+
+            // 分页条（返回 total 与 list）
+            document.getElementById('yn_list_pager').style.display = 'flex';
+            document.getElementById('yn_pager_info').textContent =
+                '第 ' + yn_d.page + '/' + yn_d.pages + ' 页 · 共 ' + yn_d.total + ' 条';
+            document.getElementById('yn_prev_btn').classList.toggle('yn_pager_disabled', yn_d.page <= 1);
+            document.getElementById('yn_next_btn').classList.toggle('yn_pager_disabled', yn_d.page >= yn_d.pages);
+        }
+        // 内置降级分页：对写死资讯做同样的 分类/关键词 过滤 + 分页
+        function yn_fallbackList() {
+            const yn_kw = yn_state.keyword;
+            const yn_all = window.yn_fallback.news.filter(n => {
+                const yn_ok_cat = !yn_state.category || n.yn_category === yn_state.category;
+                const yn_ok_kw = !yn_kw || String(n.yn_title + n.yn_summary + n.yn_source).indexOf(yn_kw) !== -1;
+                return yn_ok_cat && yn_ok_kw;
+            });
+            const yn_pages = Math.max(1, Math.ceil(yn_all.length / yn_state.size));
+            const yn_page = Math.min(yn_state.page, yn_pages);
+            yn_state.page = yn_page;
+            return {
+                list: yn_all.slice((yn_page - 1) * yn_state.size, yn_page * yn_state.size),
+                total: yn_all.length, page: yn_page, size: yn_state.size, pages: yn_pages
+            };
+        }
         function yn_loadList() {
             const yn_params = new URLSearchParams({
                 page: yn_state.page, size: yn_state.size
@@ -122,55 +198,12 @@
                 .then(r => r.json())
                 .then(res => {
                     console.log('资讯分页列表接口返回：', res);
-                    if (res.code !== 0) { yn_showToast(res.message || '查询失败'); return; }
-                    const yn_d = res.data;
-                    yn_state.pages = yn_d.pages;
-                    yn_state.total = yn_d.total;
-
-                    // 空状态
-                    if (!yn_d.list.length) {
-                        document.getElementById('yn_svc_list').innerHTML = '';
-                        document.getElementById('yn_svc_empty').style.display = 'block';
-                        document.getElementById('yn_svc_empty').textContent =
-                            yn_state.keyword ? '没有找到与「' + yn_state.keyword + '」相关的资讯' : '该分类暂无资讯';
-                        document.getElementById('yn_list_pager').style.display = 'none';
-                        return;
-                    }
-                    document.getElementById('yn_svc_empty').style.display = 'none';
-
-                    // 卡片（与服务消息页同模板，点击进同一条数据链的详情页）
-                    document.getElementById('yn_svc_list').innerHTML = yn_d.list.map(item => `
-                        <div class="yn_svc_card yn_svc_link" data-id="${item.yn_id}">
-                            <div class="yn_svc_head">
-                                <img class="yn_svc_icon" src="images/yn_icon_notice.png" alt="${item.yn_category}">
-                                <div class="yn_svc_from">
-                                    <div class="yn_svc_name">${item.yn_category}<i class="yn_svc_sub">${item.yn_source}</i></div>
-                                    <div class="yn_svc_time">${String(item.yn_publish_date).slice(0, 10)}</div>
-                                </div>
-                            </div>
-                            <div class="yn_svc_title_row"><span class="yn_svc_title">${item.yn_title}</span></div>
-                            <div class="yn_svc_rows">
-                                <div class="yn_svc_row"><span class="yn_svc_key">摘要</span><span class="yn_svc_val">${yn_brief(item.yn_summary)}</span></div>
-                            </div>
-                            <div class="yn_svc_footer"><span class="yn_svc_action">查看详情</span><i class="yn_svc_arrow"></i></div>
-                        </div>
-                    `).join('');
-                    document.querySelectorAll('.yn_svc_link').forEach(card => {
-                        card.addEventListener('click', () => {
-                            window.location.href = 'news-detail.html?id=' + card.dataset.id;
-                        });
-                    });
-
-                    // 分页条（返回 total 与 list）
-                    document.getElementById('yn_list_pager').style.display = 'flex';
-                    document.getElementById('yn_pager_info').textContent =
-                        '第 ' + yn_d.page + '/' + yn_d.pages + ' 页 · 共 ' + yn_d.total + ' 条';
-                    document.getElementById('yn_prev_btn').classList.toggle('yn_pager_disabled', yn_d.page <= 1);
-                    document.getElementById('yn_next_btn').classList.toggle('yn_pager_disabled', yn_d.page >= yn_d.pages);
+                    if (res.code !== 0) throw new Error(res.message || '查询失败');
+                    yn_renderList(res.data);
                 })
                 .catch(err => {
-                    console.error('资讯列表接口异常：', err);
-                    yn_showToast('网络异常，请确认后端服务已启动');
+                    console.error('资讯列表接口异常，使用内置降级数据：', err);
+                    yn_renderList(yn_fallbackList());
                 });
         }
 

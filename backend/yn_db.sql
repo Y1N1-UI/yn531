@@ -61,6 +61,8 @@ CREATE TABLE yn_gallery (
   yn_title VARCHAR(200) NOT NULL COMMENT '标题',
   yn_desc VARCHAR(500) NOT NULL COMMENT '描述',
   yn_image VARCHAR(500) NOT NULL COMMENT '图片地址',
+  yn_author VARCHAR(50) NOT NULL DEFAULT '支付宝生活' COMMENT '作者（首页推荐显示）',
+  yn_hot INT NOT NULL DEFAULT 0 COMMENT '热度（首页推荐显示）',
   yn_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='生活服务图文表';
 
@@ -72,7 +74,12 @@ INSERT INTO yn_gallery (yn_title, yn_desc, yn_image) VALUES
 ('校园食堂：一个校园码搞定', '校园码打通食堂、超市、图书馆与门禁，家长授权后可查看月度消费明细。', 'images/yn_icon_student_mode.jpg'),
 ('电影演出：选座购票更优惠', '在「电影演出」中选座购票，会员日与银行立减可叠加，取票码直接入场。', 'images/yn_icon_video.png'),
 ('公交乘车：先乘后付', '公交通道支持先乘后付，按自然月结算，可在账单中查看每次乘车时间与线路。', 'images/yn_icon_travel.png'),
-('公益捐赠：每一笔都可追溯', '通过支付宝公益捐赠可查看项目进展与执行报告，捐赠票据在「我的-账单」中可下载。', 'images/yn_icon_love.png');
+('公益捐赠：每一笔都可追溯', '通过支付宝公益捐赠可查看项目进展与执行报告，捐赠票据在「我的-账单」中可下载。', 'images/yn_icon_love.png', '支付宝生活', 128);
+
+-- 首页推荐流：index.html 的「推荐内容」直接读本表（order=desc&limit=2），后台改这里首页就变
+INSERT INTO yn_gallery (yn_title, yn_desc, yn_image, yn_author, yn_hot) VALUES
+('39岁素颜被夸18岁，她说早睡是最好的医美', '首页推荐内容：素颜状态与作息习惯。', 'images/yn_img_recommend1.jpg', '生活点赞员', 463),
+('不做一次玫红美甲，不知道手能这么白', '首页推荐内容：美甲配色与手部护理。', 'images/yn_img_recommend2.jpg', '美甲师小鹿', 408);
 
 -- ---------------------------------------------------------------------
 -- 3. 知识库表 + 内置支付宝帮助文档（RAG 语料）
@@ -221,6 +228,7 @@ CREATE TABLE yn_bill_records (
   yn_status VARCHAR(16) NOT NULL DEFAULT '交易成功' COMMENT '交易状态',
   yn_reward VARCHAR(64) NOT NULL DEFAULT '' COMMENT '支付奖励文案',
   yn_merchant VARCHAR(80) NOT NULL COMMENT '商家',
+  yn_icon VARCHAR(120) NOT NULL DEFAULT 'images/yn_icon_shop.png' COMMENT '商家图标（本地路径）',
   yn_amount DECIMAL(10,2) NOT NULL COMMENT '金额',
   yn_direction VARCHAR(10) NOT NULL COMMENT '支出/收入',
   yn_category VARCHAR(20) NOT NULL COMMENT '分类',
@@ -243,18 +251,18 @@ INSERT INTO yn_bill_records (yn_raw_text, yn_date, yn_merchant, yn_amount, yn_di
 ('给妈妈转账 200 元', CURDATE() - INTERVAL 1 DAY, '妈妈', 200.00, '支出', '人情', '转账', 0.93, 0, 'siliconflow');
 
 -- 支付消息 / 账单详情样例（服务消息页「支付消息」Tab → 账单详情页，按支付时间倒序展示）
-INSERT INTO yn_bill_records (yn_raw_text, yn_date, yn_pay_time, yn_merchant, yn_amount, yn_direction, yn_category, yn_tags,
+INSERT INTO yn_bill_records (yn_raw_text, yn_date, yn_pay_time, yn_merchant, yn_icon, yn_amount, yn_direction, yn_category, yn_tags,
   yn_pay_method, yn_goods, yn_acquirer, yn_clearing, yn_payee_full, yn_counterparty, yn_status, yn_reward,
   yn_confidence, yn_need_review, yn_provider) VALUES
-('支付消息：金玉廉零食驿站付款成功 7.38 元', '2026-11-22', '2026-11-22 11:56:54', '金玉廉零食驿站', 7.38, '支出', '餐饮美食', '零食、线下',
+('支付消息：金玉廉零食驿站付款成功 7.38 元', '2026-11-22', '2026-11-22 11:56:54', '金玉廉零食驿站', 'images/yn_icon_shop.png', 7.38, '支出', '餐饮美食', '零食、线下',
   '账户余额', '零食驿站', '乐刷支付科技有限公司', '中国银联股份有限公司', '大连市高新园区新新园金玉廉零食超市(个体工商户)', '', '交易成功', '你有最高10元红包待领取', 1.00, 0, 'siliconflow'),
-('支付消息：U净自助洗衣付款成功 4.00 元', '2026-11-21', '2026-11-21 17:00:00', 'U净', 4.00, '支出', '生活服务', '洗衣、扫码',
+('支付消息：U净自助洗衣付款成功 4.00 元', '2026-11-21', '2026-11-21 17:00:00', 'U净', 'images/yn_icon_ujing.png', 4.00, '支出', '生活服务', '洗衣、扫码',
   '账户余额(个人余额)', 'U净自助洗衣', '乐刷支付科技有限公司', '中国银联股份有限公司', '大连优净科技有限公司', 'UjingDevice', '交易成功', '2.5元玩赚签到金，攒满可提现', 1.00, 0, 'siliconflow'),
-('支付消息：天猫校园东软店付款成功 10.70 元', '2026-11-21', '2026-11-21 14:44:55', '天猫校园东软店', 10.70, '支出', '运动户外', '校园、线下',
+('支付消息：天猫校园东软店付款成功 10.70 元', '2026-11-21', '2026-11-21 14:44:55', '天猫校园东软店', 'images/yn_icon_shop.png', 10.70, '支出', '运动户外', '校园、线下',
   '账户余额', '天猫校园东软店', '乐刷支付科技有限公司', '中国银联股份有限公司', '高新区鼎晟唯佳商贸行（个体工商户）', '', '交易成功', '领3元签到现金', 1.00, 0, 'siliconflow'),
-('支付消息：大连公交乘车 1.80 元', '2026-11-20', '2026-11-20 08:12:30', '大连公交', 1.80, '支出', '交通出行', '公交、出行',
+('支付消息：大连公交乘车 1.80 元', '2026-11-20', '2026-11-20 08:12:30', '大连公交', 'images/yn_icon_travel.png', 1.80, '支出', '交通出行', '公交、出行',
   '账户余额', '公交乘车', '大连公交客运集团有限公司', '中国银联股份有限公司', '大连公交客运集团有限公司', '', '交易成功', '本月乘车 8 次，绿色出行 1.2kg', 1.00, 0, 'siliconflow'),
-('支付消息：瑞幸咖啡付款成功 15.90 元', '2026-11-19', '2026-11-19 09:05:10', '瑞幸咖啡', 15.90, '支出', '餐饮美食', '咖啡、线下',
+('支付消息：瑞幸咖啡付款成功 15.90 元', '2026-11-19', '2026-11-19 09:05:10', '瑞幸咖啡', 'images/yn_icon_shop.png', 15.90, '支出', '餐饮美食', '咖啡、线下',
   '花呗', '瑞幸咖啡(高新万达店)', '瑞幸咖啡(中国)有限公司', '网联清算有限公司', '瑞幸咖啡(中国)有限公司大连高新万达店', '', '交易成功', '本周已省 6.5 元', 1.00, 0, 'siliconflow');
 
 -- ---------------------------------------------------------------------
@@ -312,6 +320,7 @@ CREATE TABLE yn_users (
   yn_password_hash CHAR(64) NOT NULL COMMENT 'sha256(盐+密码) 密文',
   yn_salt VARCHAR(32) NOT NULL COMMENT '盐值',
   yn_nickname VARCHAR(50) NOT NULL DEFAULT '' COMMENT '昵称',
+  yn_balance DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT '可用余额(元)：余额页只读本字段',
   yn_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='前台用户表';
 

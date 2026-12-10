@@ -182,7 +182,9 @@
                 fields: [
                     { name: 'yn_title', label: '标题', required: true },
                     { name: 'yn_desc', label: '描述', required: true, type: 'textarea' },
-                    { name: 'yn_image', label: '图片地址', required: true, placeholder: '本地路径，如 images/yn_img_recommend1.jpg' }
+                    { name: 'yn_image', label: '图片地址', required: true, placeholder: '本地路径，如 images/yn_img_recommend1.jpg' },
+                    { name: 'yn_author', label: '作者（首页推荐显示）' },
+                    { name: 'yn_hot', label: '热度（首页推荐显示）', type: 'number' }
                 ],
                 rowHtml: function (r) {
                     return '<td>' + r.yn_id + '</td>' +
@@ -196,6 +198,7 @@
                 fields: [
                     { name: 'yn_date', label: '交易日期', required: true, type: 'date' },
                     { name: 'yn_merchant', label: '商家', required: true },
+                    { name: 'yn_icon', label: '商家图标', placeholder: 'images/yn_icon_shop.png' },
                     { name: 'yn_amount', label: '金额（元）', required: true, type: 'number' },
                     { name: 'yn_direction', label: '收支方向', required: true, type: 'select', options: ['支出', '收入'] },
                     { name: 'yn_category', label: '分类', required: true },

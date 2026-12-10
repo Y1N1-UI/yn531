@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!-- 姓名：杨楠 | 学号：24001010531 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
 <html lang="zh-CN">
 <head>
@@ -50,11 +50,13 @@
         <div class="yn_toast" id="yn_toast"></div>
     </div>
 
+    <!-- 前端内置降级数据：后端未启动 / 数据库异常时页面仍可浏览 -->
+
     <script>
         /* ========== 作者信息 ========== */
         /* 学号：24001010531  姓名：杨楠 */
 
-        /* ========== Mock模拟fetch接口（仅作后端异常时的兜底展示） ========== */
+        /* ========== 服务消息兜底数据（公开资讯，仅接口异常时展示，保证页面不空白） ========== */
         // 接口：获取服务消息列表（兜底数据）
         function yn_fetchServiceMessages() {
             return new Promise((resolve) => {
@@ -201,14 +203,6 @@
         }
 
         /* ========== 支付消息 Tab：真实账单接口 GET /api/yn_bill/list?type=pay 驱动 ========== */
-        // 商户 -> 本地图标（全部本地素材，无外链）
-        const yn_pay_icons = {
-            '金玉廉零食驿站': 'images/yn_icon_shop.png',
-            '天猫校园东软店': 'images/yn_icon_shop.png',
-            '瑞幸咖啡': 'images/yn_icon_shop.png',
-            'U净': 'images/yn_icon_ujing.png',
-            '大连公交': 'images/yn_icon_travel.png'
-        };
 
         // 支付时间 "2026-11-22 11:56:54" -> "11月22日 11:56"
         function yn_pay_time_text(yn_text) {
@@ -229,7 +223,7 @@
             document.getElementById('yn_svc_list').innerHTML = yn_rows.map(item => `
                 <div class="yn_pay_card" data-id="${item.yn_id}">
                     <div class="yn_pay_head">
-                        <img class="yn_pay_icon" src="${yn_pay_icons[item.yn_merchant] || 'images/yn_icon_bill.png'}" alt="${item.yn_merchant}">
+                        <img class="yn_pay_icon" src="${item.yn_icon || 'images/yn_icon_bill.png'}" alt="${item.yn_merchant}">
                         <div class="yn_pay_from">
                             <div class="yn_pay_name">${item.yn_merchant}</div>
                             <div class="yn_pay_time">${yn_pay_time_text(item.yn_pay_time)}</div>
@@ -278,21 +272,33 @@
             });
         }
 
-        // 拉取支付消息（与账单详情同一条数据链 yn_bill_records）
+        // 拉取支付消息（与账单详情同一条数据链 yn_bill_records，需登录；不再回退写死账单）
         function yn_renderPayMessages() {
-            fetch('/api/yn_bill/list?type=pay&limit=20')
+            const yn_token = localStorage.getItem('yn_token') || '';
+            if (!yn_token) {
+                // 支付消息属私密数据：未登录直接拦到登录页，登录成功后自动回到本 Tab
+                yn_showToast('请先登录后查看支付消息');
+                setTimeout(() => {
+                    window.location.href = 'login.html?redirect=' + encodeURIComponent('msg-service.html?tab=pay');
+                }, 600);
+                return;
+            }
+            fetch('/api/yn_bill/list?type=pay&limit=20', { headers: { 'Authorization': 'Bearer ' + yn_token } })
                 .then(r => r.json())
                 .then(res => {
                     console.log('支付消息接口返回：', res);
-                    if (res.code === 0 && Array.isArray(res.data)) {
-                        yn_renderPayCards(res.data);
-                    } else {
-                        yn_renderPayCards([]);
+                    if (res.code === 401) {
+                        localStorage.removeItem('yn_token');
+                        window.location.href = 'login.html?redirect=' + encodeURIComponent('msg-service.html?tab=pay');
+                        return;
                     }
+                    if (res.code !== 0 || !Array.isArray(res.data)) throw new Error(res.message || '支付消息查询失败');
+                    yn_renderPayCards(res.data);
                 })
                 .catch(err => {
                     console.error('支付消息接口异常：', err);
                     yn_renderPayCards([]);
+                    yn_showToast(err.message || '支付消息加载失败');
                 });
         }
 

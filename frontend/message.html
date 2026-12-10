@@ -81,21 +81,63 @@
         /* ========== 作者信息 ========== */
         /* 学号：24001010531  姓名：杨楠 */
 
-        /* ========== Mock模拟fetch接口 ========== */
-        // 接口1：获取会话列表
+        /* ========== 登录守卫：消息页含支付消息，属私密数据，未登录跳登录页 ========== */
+        function yn_requireLogin() {
+            if (localStorage.getItem('yn_token')) return true;
+            yn_showToast('请先登录后查看消息');
+            setTimeout(() => {
+                window.location.href = 'login.html?redirect=' + encodeURIComponent('message.html');
+            }, 600);
+            return false;
+        }
+
+        /* ========== 接口：获取会话列表 ========== */
+        // 「支付消息」行取最新一笔账单（GET /api/yn_bill/list?type=pay&limit=1，需登录）
+        // 「通知消息」行取最新一条资讯（GET /api/yn_news?size=1）
+        // 其余为好友聊天演示记录（chat.html 静态剧本，不涉及后台数据）
         function yn_fetchSessionList() {
-            return new Promise((resolve) => {
-                setTimeout(() => {
-                    resolve([
-                        { type: 'normal', icon: 'images/yn_favicon.svg', name: '支付消息', tag: '', text: '金玉廉零食驿站｜付款成功 7.38 元', time: '11/22', link: 'msg-service.html?tab=pay' },
-                        { type: 'normal', icon: 'images/yn_icon_notice.png', name: '通知消息', tag: '', text: '支付宝卡包｜爆红包等3张优惠券未使用', time: '16:47', link: 'msg-service.html?from=message' },
-                        { type: 'divider', text: '2周前的消息' },
-                        { type: 'normal', icon: 'images/yn_img_avatar_lin.png', name: '林大宝', tag: '', text: '[转账]转账给林洁4.00元', time: '26/9/9', link: 'chat.html' },
-                        { type: 'normal', icon: 'images/yn_icon_birthday.png', name: '生日提醒', tag: '', text: '今天有1个好友过生日，送上祝福吧', time: '26/6/8', badge: 1, link: '' },
-                        { type: 'normal', icon: 'images/yn_img_avatar.png', name: '子涵', tag: '陌生人', text: '[代付]对方已为你付款', time: '25/11/24', link: 'chat.html' },
-                        { type: 'normal', icon: 'images/yn_img_avatar.png', name: '丽', tag: '陌生人', text: '[转账]转账给*丽5.00元', time: '25/7/4', link: 'chat.html' }
-                    ]);
-                }, 200);
+            const yn_token = localStorage.getItem('yn_token') || '';
+            const yn_pay = fetch('/api/yn_bill/list?type=pay&limit=1', { headers: { 'Authorization': 'Bearer ' + yn_token } })
+                .then(r => r.json()).catch(() => ({ code: 1 }));
+            const yn_news = fetch('/api/yn_news?size=1')
+                .then(r => r.json()).catch(() => ({ code: 1 }));
+
+            return Promise.all([yn_pay, yn_news]).then(([pay, news]) => {
+                console.log('会话列表接口返回：', pay, news);
+                const yn_list = [];
+
+                if (pay.code === 0 && Array.isArray(pay.data) && pay.data.length) {
+                    const it = pay.data[0];
+                    yn_list.push({
+                        type: 'normal',
+                        icon: it.yn_icon || 'images/yn_favicon.svg',
+                        name: '支付消息',
+                        tag: '',
+                        text: it.yn_merchant + '｜' + (it.yn_direction === '收入' ? '收款成功 ' : '付款成功 ') + Number(it.yn_amount).toFixed(2) + ' 元',
+                        time: String(it.yn_pay_time || '').slice(5, 10).replace('-', '/'),
+                        link: 'msg-service.html?tab=pay'
+                    });
+                }
+                if (news.code === 0 && news.data && Array.isArray(news.data.list) && news.data.list.length) {
+                    const it = news.data.list[0];
+                    yn_list.push({
+                        type: 'normal',
+                        icon: 'images/yn_icon_notice.png',
+                        name: '通知消息',
+                        tag: '',
+                        text: (it.yn_source || '支付宝') + '｜' + it.yn_title,
+                        // 发布日期可能是 ISO 字符串，统一截成 MM/DD
+                        time: String(it.yn_publish_date || '').slice(0, 10).slice(5).replace('-', '/'),
+                        link: 'msg-service.html?from=message'
+                    });
+                }
+
+                yn_list.push({ type: 'divider', text: '2周前的消息' });
+                yn_list.push({ type: 'normal', icon: 'images/yn_img_avatar_lin.png', name: '林大宝', tag: '', text: '[转账]转账给林洁4.00元', time: '26/9/9', link: 'chat.html' });
+                yn_list.push({ type: 'normal', icon: 'images/yn_icon_birthday.png', name: '生日提醒', tag: '', text: '今天有1个好友过生日，送上祝福吧', time: '26/6/8', badge: 1, link: '' });
+                yn_list.push({ type: 'normal', icon: 'images/yn_img_avatar.png', name: '子涵', tag: '陌生人', text: '[代付]对方已为你付款', time: '25/11/24', link: 'chat.html' });
+                yn_list.push({ type: 'normal', icon: 'images/yn_img_avatar.png', name: '丽', tag: '陌生人', text: '[转账]转账给*丽5.00元', time: '25/7/4', link: 'chat.html' });
+                return yn_list;
             });
         }
 
@@ -177,7 +219,7 @@
         }
 
         /* ========== 初始化 ========== */
-        yn_renderSessions();
+        if (yn_requireLogin()) yn_renderSessions();
         yn_initSearch();
         yn_initHeader();
     </script>

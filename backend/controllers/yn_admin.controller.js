@@ -34,7 +34,9 @@ const yn_entities = {
     fields: {
       yn_title: { label: '标题', required: true, max: 200 },
       yn_desc: { label: '描述', required: true, max: 500 },
-      yn_image: { label: '图片地址', required: true, max: 500 }
+      yn_image: { label: '图片地址', required: true, max: 500 },
+      yn_author: { label: '作者', max: 50, default: '支付宝生活' },
+      yn_hot: { label: '热度', type: 'number', min: 0, default: 0 }
     }
   },
   bill: {
@@ -45,6 +47,7 @@ const yn_entities = {
     fields: {
       yn_date: { label: '交易日期', required: true, type: 'date' },
       yn_merchant: { label: '商家', required: true, max: 80 },
+      yn_icon: { label: '商家图标', max: 120, default: 'images/yn_icon_shop.png' },
       yn_amount: { label: '金额', required: true, type: 'number', min: 0 },
       yn_direction: { label: '收支方向', required: true, enum: ['收入', '支出'] },
       yn_category: { label: '分类', required: true, max: 20 },

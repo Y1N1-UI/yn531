@@ -71,7 +71,7 @@ async function yn_parseBill(req, res) {
 }
 
 /* 支付消息 / 账单详情统一查询字段（支付时间格式化为字符串，避免时区换算误差） */
-const YN_BILL_FIELDS = `yn_id, yn_date, yn_merchant, yn_amount, yn_direction, yn_category, yn_tags,
+const YN_BILL_FIELDS = `yn_id, yn_date, yn_merchant, yn_icon, yn_amount, yn_direction, yn_category, yn_tags,
   yn_confidence, yn_need_review, yn_provider, yn_created_at,
   DATE_FORMAT(yn_pay_time, '%Y-%m-%d %H:%i:%s') AS yn_pay_time,
   yn_pay_method, yn_goods, yn_acquirer, yn_clearing, yn_payee_full, yn_counterparty, yn_status, yn_reward`;

@@ -65,6 +65,16 @@
         /* ========== 作者信息 ========== */
         /* 学号：24001010531  姓名：杨楠 */
 
+        /* ========== 登录守卫：收支趋势属私密数据，未登录直接跳登录页 ========== */
+        function yn_requireLogin() {
+            if (localStorage.getItem('yn_token')) return true;
+            yn_showToast('请先登录后查看收支趋势');
+            setTimeout(() => {
+                window.location.href = 'login.html?redirect=' + encodeURIComponent('trend-detail.html');
+            }, 600);
+            return false;
+        }
+
         /* ========== 工具函数 ========== */
         function yn_showToast(text) {
             const yn_toast = document.getElementById('yn_toast');
@@ -83,47 +93,60 @@
         setInterval(yn_updateClock, 1000);
         yn_updateClock();
 
-        /* ========== JS效果2：拉取真实账单并按日聚合 ========== */
+        /* ========== JS效果2：拉取真实账单并按日聚合（异常时回退内置数据） ========== */
+        // 按日聚合并绘制（接口数据与降级数据共用同一处理函数）
+        function yn_renderTrend(yn_rows) {
+            // 生成近 7 天日期骨架（本地时区）
+            const yn_days = [];
+            for (let i = 6; i >= 0; i--) {
+                const yn_d = new Date();
+                yn_d.setDate(yn_d.getDate() - i);
+                yn_days.push({
+                    key: yn_d.getFullYear() + '-' + String(yn_d.getMonth() + 1).padStart(2, '0') + '-' + String(yn_d.getDate()).padStart(2, '0'),
+                    label: (yn_d.getMonth() + 1) + '/' + yn_d.getDate(),
+                    income: 0, expense: 0
+                });
+            }
+            // 按日聚合（yn_date 转本地日期再匹配）
+            yn_rows.forEach(r => {
+                const yn_d = new Date(r.yn_date);
+                const yn_key = yn_d.getFullYear() + '-' + String(yn_d.getMonth() + 1).padStart(2, '0') + '-' + String(yn_d.getDate()).padStart(2, '0');
+                const yn_day = yn_days.find(d => d.key === yn_key);
+                if (yn_day) {
+                    const yn_amt = Number(r.yn_amount) || 0;
+                    if (r.yn_direction === '收入') yn_day.income += yn_amt; else yn_day.expense += yn_amt;
+                }
+            });
+            console.log('近 7 日聚合结果：', yn_days);
+
+            // 汇总卡片
+            const yn_totalIn = yn_days.reduce((s, d) => s + d.income, 0);
+            const yn_totalOut = yn_days.reduce((s, d) => s + d.expense, 0);
+            document.getElementById('yn_sum_income').textContent = yn_totalIn.toFixed(2);
+            document.getElementById('yn_sum_expense').textContent = yn_totalOut.toFixed(2);
+
+            yn_drawTrendAnim(yn_days);
+        }
         function yn_loadTrend() {
-            fetch('/api/yn_bill/list?limit=100')
+            // 账单属私密数据：必须带 token 调接口，未登录 / 令牌失效一律回登录页
+            const yn_token = localStorage.getItem('yn_token') || '';
+            fetch('/api/yn_bill/list?limit=100', { headers: { 'Authorization': 'Bearer ' + yn_token } })
                 .then(r => r.json())
                 .then(res => {
                     console.log('账单列表接口返回：', res);
-                    const yn_rows = (res.code === 0 && Array.isArray(res.data)) ? res.data : [];
-                    // 生成近 7 天日期骨架（本地时区）
-                    const yn_days = [];
-                    for (let i = 6; i >= 0; i--) {
-                        const yn_d = new Date();
-                        yn_d.setDate(yn_d.getDate() - i);
-                        yn_days.push({
-                            key: yn_d.getFullYear() + '-' + String(yn_d.getMonth() + 1).padStart(2, '0') + '-' + String(yn_d.getDate()).padStart(2, '0'),
-                            label: (yn_d.getMonth() + 1) + '/' + yn_d.getDate(),
-                            income: 0, expense: 0
-                        });
+                    if (res.code === 401) {
+                        localStorage.removeItem('yn_token');
+                        window.location.href = 'login.html?redirect=' + encodeURIComponent('trend-detail.html');
+                        return;
                     }
-                    // 按日聚合（yn_date 转本地日期再匹配）
-                    yn_rows.forEach(r => {
-                        const yn_d = new Date(r.yn_date);
-                        const yn_key = yn_d.getFullYear() + '-' + String(yn_d.getMonth() + 1).padStart(2, '0') + '-' + String(yn_d.getDate()).padStart(2, '0');
-                        const yn_day = yn_days.find(d => d.key === yn_key);
-                        if (yn_day) {
-                            const yn_amt = Number(r.yn_amount) || 0;
-                            if (r.yn_direction === '收入') yn_day.income += yn_amt; else yn_day.expense += yn_amt;
-                        }
-                    });
-                    console.log('近 7 日聚合结果：', yn_days);
-
-                    // 汇总卡片
-                    const yn_totalIn = yn_days.reduce((s, d) => s + d.income, 0);
-                    const yn_totalOut = yn_days.reduce((s, d) => s + d.expense, 0);
-                    document.getElementById('yn_sum_income').textContent = yn_totalIn.toFixed(2);
-                    document.getElementById('yn_sum_expense').textContent = yn_totalOut.toFixed(2);
-
-                    yn_drawTrendAnim(yn_days);
+                    if (res.code !== 0 || !Array.isArray(res.data)) throw new Error(res.message || '查询失败');
+                    yn_renderTrend(res.data);
                 })
                 .catch(err => {
+                    // 不再回退写死账单：失败时仍绘制 7 天空骨架，数字保持 0，避免展示假数据
                     console.error('账单列表接口异常：', err);
-                    yn_showToast('收支趋势加载失败，请确认后端服务已启动');
+                    yn_showToast(err.message || '收支数据加载失败');
+                    yn_renderTrend([]);
                 });
         }
 
@@ -221,7 +244,7 @@
         }
 
         /* ========== 初始化 ========== */
-        yn_loadTrend();
+        if (yn_requireLogin()) yn_loadTrend();
         yn_initBack();
     </script>
 </body>

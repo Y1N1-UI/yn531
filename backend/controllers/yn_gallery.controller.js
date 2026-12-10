@@ -9,13 +9,17 @@ const yn_pool = require('../config/yn_db');
 const yn_getGalleryList = async (req, res) => {
   try {
     const keyword = String(req.query.keyword || '').trim();
-    let sql = 'SELECT yn_id, yn_title, yn_desc, yn_image, yn_created_at FROM yn_gallery';
+    // 首页推荐流：limit 控制条数，order=desc 取最新（新增的图文会直接出现在首页）
+    const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 50));
+    const order = String(req.query.order || 'asc').toLowerCase() === 'desc' ? 'DESC' : 'ASC';
+    let sql = 'SELECT yn_id, yn_title, yn_desc, yn_image, yn_author, yn_hot, yn_created_at FROM yn_gallery';
     const params = [];
     if (keyword) {
       sql += ' WHERE yn_title LIKE ? OR yn_desc LIKE ?';
       params.push('%' + keyword + '%', '%' + keyword + '%');
     }
-    sql += ' ORDER BY yn_id ASC';
+    sql += ' ORDER BY yn_id ' + order + ' LIMIT ?';
+    params.push(limit);
     const [rows] = await yn_pool.query(sql, params);
     console.log('查询图文列表成功，关键词 "' + keyword + '"，共', rows.length, '条');
     res.json({ code: 0, message: '查询成功', data: rows });
@@ -31,7 +35,7 @@ const yn_getGalleryDetail = async (req, res) => {
     const id = Number(req.params.id);
     if (!id) return res.json({ code: 4001, message: '无效的图文 ID', data: null });
     const [rows] = await yn_pool.query(
-      'SELECT yn_id, yn_title, yn_desc, yn_image, yn_created_at FROM yn_gallery WHERE yn_id = ? LIMIT 1',
+      'SELECT yn_id, yn_title, yn_desc, yn_image, yn_author, yn_hot, yn_created_at FROM yn_gallery WHERE yn_id = ? LIMIT 1',
       [id]
     );
     if (!rows.length) return res.json({ code: 4004, message: '图文不存在', data: null });

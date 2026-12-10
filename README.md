@@ -102,8 +102,9 @@ MySQL 8.0（yn_db，13 张表）        大模型服务（硅基流动 / 七牛�
 | 资讯 | `GET /api/yn_news/:id` | 详情（正文 + 同分类相关推荐 3 条） |
 | 资讯 | `GET /api/yn_news/categories` | 分类列表（各分类条数） |
 | 图文 | `GET /api/yn_gallery` / `GET /api/yn_gallery/:id` | 生活图文列表（支持 keyword）/ 详情 |
-| 账单 | `GET /api/yn_bill/list?type=pay` / `GET /api/yn_bill/:id` | 支付消息列表（按支付时间倒序）/ 账单详情（支付消息「查看详情」） |
+| 账单 | `GET /api/yn_bill/list?type=pay` / `GET /api/yn_bill/:id` | 支付消息列表（按支付时间倒序）/ 账单详情（支付消息「查看详情」），**均需前台登录** |
 | 用户 | `POST /api/yn_auth/register`、`POST /api/yn_auth/login`、`GET /api/yn_auth/me`、`GET /api/yn_auth/captcha` | 注册 / 登录 / 登录态 / 图形验证码 |
+| 余额 | `GET /api/yn_balance` | 可用余额 + 最近 3 笔变动明细（**需前台登录**，余额页与理财页总资产共用） |
 | 后台 | `POST /api/yn_admin/login`、`/register`、`/logout`、`GET /me`、`GET /stats` | 管理员登录注册、仪表盘统计（真实数据） |
 | 后台 | `GET/POST /api/yn_admin/:entity`、`PUT/DELETE /api/yn_admin/:entity/:id` | 三实体（news / gallery / bill）增删改查 + 搜索 + 分页，均需 token |
 | AI | `POST /api/yn_chat`、`POST /api/yn_chat/stream`（SSE）、会话增删改查 | AI 管家对话与多轮会话 |
@@ -118,6 +119,7 @@ MySQL 8.0（yn_db，13 张表）        大模型服务（硅基流动 / 七牛�
 | JS 效果 ≥ 6 个 | 轮播、tab 选项卡、分类筛选、分页、关键词搜索、实时时钟、悬浮入口面板、表单校验、localStorage 登录态、Canvas 绘制、SSE 流式渲染 |
 | 动画 ≥ 3 处（≥ 2 种） | CSS `transition`（卡片/按钮）、`@keyframes`（7 组）、`canvas` + `requestAnimationFrame`（收支趋势、后台三图表） |
 | 接口 ≥ 5 个（含列表、详情、搜索） | 30+ 个，见上表 |
+| 登录态与私密数据 | 余额、账单、支付消息三类私密数据只走需登录接口；未登录访问余额页 / 收支趋势 / 消息页 / 支付消息 / 账单详情统一跳 `login.html?redirect=<原页面>`，登录后自动回原页面；接口层未登录一律返回 `code: 401` |
 | 登录注册高阶功能 ≥ 1 项 | 密码加盐加密存储 + 图形验证码（两项均已实现） |
 | 后台 ≥ 3 实体 CRUD + 搜索 + 分页 | `admin.html`：资讯 / 生活图文 / 账单记录 |
 | 鉴权拦截 | 管理接口全部经 `yn_auth`，未登录返回 `code: 401`，前端自动回登录层 |
