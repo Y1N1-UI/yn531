@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 姓名：杨楠 | 学号：24001010531 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
+<!-- 姓名：杨楠 | 学号：24001010531 | 时间：2026-12-10 | 大模型：GLM-5.3-Flash -->
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -35,74 +35,31 @@
             </div>
         </div>
 
-        <!-- 搜索栏（点击顶部搜索图标展开，回车或点击搜索跳转到资讯列表页搜索） -->
+        <!-- 搜索栏：在当前 Tab 的消息里按关键词过滤（服务消息走接口 keyword 参数） -->
         <div class="yn_svc_searchbar" id="yn_svc_searchbar" style="display:none">
-            <input class="yn_svc_search_input" id="yn_search_input" type="text" placeholder="搜索资讯：标题 / 摘要 / 来源">
+            <input class="yn_svc_search_input" id="yn_search_input" type="text" placeholder="搜索消息：发送方 / 标题 / 内容">
             <span class="yn_svc_search_go" id="yn_search_go">搜索</span>
             <span class="yn_svc_search_cancel" id="yn_search_cancel">取消</span>
         </div>
 
+        <!-- 未登录状态：消息属私密数据，未登录不展示任何一条 -->
+        <div class="yn_svc_guest" id="yn_guest_box" style="display:none">
+            <div class="yn_svc_guest_title">未登录</div>
+            <div class="yn_svc_guest_desc">服务消息与支付消息属于私密数据，登录后才会显示</div>
+            <button class="yn_svc_guest_btn" id="yn_guest_login">立即登录</button>
+        </div>
+
         <!-- 消息卡片列表（由JS渲染） -->
         <div id="yn_svc_list"></div>
-        <div class="yn_svc_empty" id="yn_svc_empty" style="display:none">暂无支付消息</div>
+        <div class="yn_svc_empty" id="yn_svc_empty" style="display:none">暂无消息</div>
 
         <div class="yn_bottom_spacer yn_spacer_small"></div>
         <div class="yn_toast" id="yn_toast"></div>
     </div>
 
-    <!-- 前端内置降级数据：后端未启动 / 数据库异常时页面仍可浏览 -->
-
     <script>
         /* ========== 作者信息 ========== */
         /* 学号：24001010531  姓名：杨楠 */
-
-        /* ========== 服务消息兜底数据（公开资讯，仅接口异常时展示，保证页面不空白） ========== */
-        // 接口：获取服务消息列表（兜底数据）
-        function yn_fetchServiceMessages() {
-            return new Promise((resolve) => {
-                setTimeout(() => {
-                    resolve([
-                        {
-                            type: 'coupon',
-                            icon: 'images/yn_icon_cardbag2.png',
-                            name: '支付宝卡包',
-                            time: '16:47',
-                            title: '爆红包等3张优惠券未使用',
-                            logo: 'images/yn_icon_flashsale.png',
-                            rows: [['优惠信息', '爆红包等'], ['到期时间', '2026-12-10 23:59:59']],
-                            action: '查看详情'
-                        },
-                        {
-                            type: 'simple',
-                            icon: 'images/yn_icon_deadline.png',
-                            name: '活动通知',
-                            sub: '推广',
-                            time: '昨天 17:42',
-                            title: '截止12月6日，你的手机号绑定了多少软件?',
-                            rows: [['活动通知', '立即去查询>>']]
-                        },
-                        {
-                            type: 'simple',
-                            icon: 'images/yn_icon_cardbag2.png',
-                            name: '支付宝卡包',
-                            time: '昨天 17:08',
-                            title: '你有淘宝闪购红包今日到期',
-                            rows: [['淘宝闪购', '晚餐可叠加红包下单，去看看']],
-                            action: '点击查看'
-                        },
-                        {
-                            type: 'express',
-                            icon: 'images/yn_icon_express.png',
-                            name: '支付宝我的快递',
-                            time: '星期五 14:28',
-                            title: '快递已取件',
-                            rows: [['快递公司', '中通快递'], ['快递单号', '79212692496746'], ['取件地', 'x721']],
-                            action: '查看详情'
-                        }
-                    ]);
-                }, 200);
-            });
-        }
 
         /* ========== 工具函数 ========== */
         function yn_showToast(text) {
@@ -110,6 +67,24 @@
             yn_toast.textContent = text;
             yn_toast.classList.add('show');
             setTimeout(() => yn_toast.classList.remove('show'), 1500);
+        }
+
+        function yn_token() {
+            return localStorage.getItem('yn_token') || '';
+        }
+
+        /* 未登录 / 令牌失效统一显示未登录状态（不跳转，页面仍可浏览） */
+        function yn_showGuest(tip) {
+            document.getElementById('yn_svc_list').style.display = 'none';
+            document.getElementById('yn_svc_empty').style.display = 'none';
+            const box = document.getElementById('yn_guest_box');
+            box.style.display = 'block';
+            if (tip) box.querySelector('.yn_svc_guest_desc').textContent = tip;
+        }
+
+        function yn_hideGuest() {
+            document.getElementById('yn_guest_box').style.display = 'none';
+            document.getElementById('yn_svc_list').style.display = 'block';
         }
 
         /* ========== JS效果1：实时时钟 ========== */
@@ -122,30 +97,36 @@
         setInterval(yn_updateClock, 1000);
         yn_updateClock();
 
-        /* ========== JS效果2：渲染消息卡片（真实接口 /api/yn_news 数据驱动） ========== */
-        // 分类 -> 本地图标映射（缺省用通知图标）
-        const yn_news_icons = {
-            '花呗': 'images/yn_icon_huabei.png',
-            'AI服务': 'images/yn_icon_service.png',
-            '数字人民币': 'images/yn_icon_cardbag2.png',
-            '账户安全': 'images/yn_icon_protect_center.jpg',
-            '安全提醒': 'images/yn_icon_protect_center.jpg'
-        };
-        // 摘要截断（详情页展示全文，列表只展示摘要前 40 字 —— 详情内容多于列表）
-        function yn_brief(yn_text) {
-            yn_text = String(yn_text || '');
-            return yn_text.length > 40 ? yn_text.slice(0, 40) + '…' : yn_text;
-        }
+        /* ========== 服务消息 Tab：GET /api/yn_service_msg（需登录，数据来自 yn_service_msg 表） ========== */
+        // 渲染服务消息卡片：发送方/时间 + 标题（可带角标）+ 标签行 + 底部动作，全部字段来自数据库
+        function yn_renderServiceCards(yn_rows) {
+            const yn_list = document.getElementById('yn_svc_list');
+            if (!Array.isArray(yn_rows) || !yn_rows.length) {
+                yn_list.innerHTML = '';
+                document.getElementById('yn_svc_empty').textContent = '暂无服务消息';
+                document.getElementById('yn_svc_empty').style.display = 'block';
+                return;
+            }
+            document.getElementById('yn_svc_empty').style.display = 'none';
 
-        // 统一渲染函数：列表页与搜索结果共用同一模板、同一数据源、同一详情跳转
-        function yn_renderNewsCards(yn_rows) {
-            document.getElementById('yn_svc_list').innerHTML = yn_rows.map(item => `
-                <div class="yn_svc_card yn_svc_link" data-id="${item.yn_id}">
+            const yn_rowsHtml = (item) => {
+                const yn_tagRows = [];
+                if (item.yn_tag1_key) {
+                    yn_tagRows.push('<div class="yn_svc_row"><span class="yn_svc_key">' + item.yn_tag1_key + '</span><span class="yn_svc_val">' + (item.yn_tag1_val || '') + '</span></div>');
+                }
+                if (item.yn_tag2_key) {
+                    yn_tagRows.push('<div class="yn_svc_row"><span class="yn_svc_key">' + item.yn_tag2_key + '</span><span class="yn_svc_val">' + (item.yn_tag2_val || '') + '</span></div>');
+                }
+                return yn_tagRows.join('');
+            };
+
+            yn_list.innerHTML = yn_rows.map(item => `
+                <div class="yn_svc_card" data-title="${item.yn_title}">
                     <div class="yn_svc_head">
-                        <img class="yn_svc_icon" src="${yn_news_icons[item.yn_category] || 'images/yn_icon_notice.png'}" alt="${item.yn_category}">
+                        <img class="yn_svc_icon" src="${item.yn_icon || 'images/yn_icon_notice.png'}" alt="${item.yn_sender}">
                         <div class="yn_svc_from">
-                            <div class="yn_svc_name">${item.yn_category}<i class="yn_svc_sub">${item.yn_source}</i></div>
-                            <div class="yn_svc_time">${String(item.yn_publish_date).slice(0, 10)}</div>
+                            <div class="yn_svc_name">${item.yn_sender}${item.yn_sub ? '<i class="yn_svc_sub">' + item.yn_sub + '</i>' : ''}</div>
+                            <div class="yn_svc_time">${item.yn_time_text || ''}</div>
                         </div>
                         <div class="yn_svc_head_tools">
                             <span class="yn_svc_tool" data-name="退订">
@@ -158,51 +139,60 @@
                     </div>
                     <div class="yn_svc_title_row">
                         <span class="yn_svc_title">${item.yn_title}</span>
+                        ${item.yn_logo ? `<img class="yn_svc_logo" src="${item.yn_logo}" alt="角标">` : ''}
                     </div>
-                    <div class="yn_svc_rows">
-                        <div class="yn_svc_row"><span class="yn_svc_key">摘要</span><span class="yn_svc_val">${yn_brief(item.yn_summary)}</span></div>
-                    </div>
+                    <div class="yn_svc_rows">${yn_rowsHtml(item)}</div>
+                    ${item.yn_action ? `
                     <div class="yn_svc_footer">
-                        <span class="yn_svc_action">查看详情</span>
+                        <span class="yn_svc_action">${item.yn_action}</span>
                         <i class="yn_svc_arrow"></i>
-                    </div>
+                    </div>` : ''}
                 </div>
             `).join('');
 
-            // 工具按钮（阻止冒泡）
-            document.querySelectorAll('.yn_svc_tool').forEach(t => {
+            document.querySelectorAll('#yn_svc_list .yn_svc_tool').forEach(t => {
                 t.addEventListener('click', (e) => {
                     e.stopPropagation();
                     yn_showToast(t.dataset.name);
                 });
             });
-            // 点击卡片 -> 资讯详情页（与列表/搜索同一条数据链）
-            document.querySelectorAll('.yn_svc_link').forEach(card => {
-                card.addEventListener('click', () => {
-                    window.location.href = 'news-detail.html?id=' + card.dataset.id;
-                });
+            document.querySelectorAll('#yn_svc_list .yn_svc_card').forEach(card => {
+                card.addEventListener('click', () => yn_showToast('打开：' + card.dataset.title.slice(0, 12) + '…'));
             });
         }
 
-        // 默认列表：GET /api/yn_news（与搜索、详情同一个实体 yn_news，接口返回 {list,total,page,size,pages}）
-        function yn_renderMessages() {
-            fetch('/api/yn_news')
+        let yn_service_keyword = '';
+
+        function yn_loadServiceMsg() {
+            const yn_tk = yn_token();
+            if (!yn_tk) {
+                yn_showGuest();
+                return;
+            }
+            yn_hideGuest();
+            const yn_url = '/api/yn_service_msg?limit=20' + (yn_service_keyword ? '&keyword=' + encodeURIComponent(yn_service_keyword) : '');
+            fetch(yn_url, { headers: { 'Authorization': 'Bearer ' + yn_tk } })
                 .then(r => r.json())
                 .then(res => {
-                    console.log('资讯列表接口返回：', res);
-                    if (res.code === 0 && Array.isArray(res.data.list)) {
-                        yn_renderNewsCards(res.data.list);
-                    } else {
-                        yn_renderMock();
+                    console.log('服务消息接口返回：', res);
+                    if (res.code === 401) {
+                        localStorage.removeItem('yn_token');
+                        yn_showGuest('登录已过期，请重新登录后查看消息');
+                        return;
                     }
+                    if (res.code !== 0 || !Array.isArray(res.data)) throw new Error(res.message || '服务消息查询失败');
+                    yn_renderServiceCards(res.data);
                 })
                 .catch(err => {
-                    console.error('资讯列表接口异常，使用兜底数据：', err);
-                    yn_renderMock();
+                    // 后端关闭 / 无网络：消息为私密数据，不做写死兜底，只提示加载失败
+                    console.error('服务消息接口异常：', err);
+                    document.getElementById('yn_svc_list').innerHTML = '';
+                    document.getElementById('yn_svc_empty').textContent = '消息加载失败，请检查后端服务是否已启动';
+                    document.getElementById('yn_svc_empty').style.display = 'block';
                 });
         }
 
-        /* ========== 支付消息 Tab：真实账单接口 GET /api/yn_bill/list?type=pay 驱动 ========== */
+        /* ========== 支付消息 Tab：GET /api/yn_bill/list?type=pay（需登录） ========== */
 
         // 支付时间 "2026-11-22 11:56:54" -> "11月22日 11:56"
         function yn_pay_time_text(yn_text) {
@@ -272,24 +262,20 @@
             });
         }
 
-        // 拉取支付消息（与账单详情同一条数据链 yn_bill_records，需登录；不再回退写死账单）
-        function yn_renderPayMessages() {
-            const yn_token = localStorage.getItem('yn_token') || '';
-            if (!yn_token) {
-                // 支付消息属私密数据：未登录直接拦到登录页，登录成功后自动回到本 Tab
-                yn_showToast('请先登录后查看支付消息');
-                setTimeout(() => {
-                    window.location.href = 'login.html?redirect=' + encodeURIComponent('msg-service.html?tab=pay');
-                }, 600);
+        function yn_loadPayMsg() {
+            const yn_tk = yn_token();
+            if (!yn_tk) {
+                yn_showGuest();
                 return;
             }
-            fetch('/api/yn_bill/list?type=pay&limit=20', { headers: { 'Authorization': 'Bearer ' + yn_token } })
+            yn_hideGuest();
+            fetch('/api/yn_bill/list?type=pay&limit=20', { headers: { 'Authorization': 'Bearer ' + yn_tk } })
                 .then(r => r.json())
                 .then(res => {
                     console.log('支付消息接口返回：', res);
                     if (res.code === 401) {
                         localStorage.removeItem('yn_token');
-                        window.location.href = 'login.html?redirect=' + encodeURIComponent('msg-service.html?tab=pay');
+                        yn_showGuest('登录已过期，请重新登录后查看消息');
                         return;
                     }
                     if (res.code !== 0 || !Array.isArray(res.data)) throw new Error(res.message || '支付消息查询失败');
@@ -297,67 +283,22 @@
                 })
                 .catch(err => {
                     console.error('支付消息接口异常：', err);
-                    yn_renderPayCards([]);
-                    yn_showToast(err.message || '支付消息加载失败');
+                    document.getElementById('yn_svc_list').innerHTML = '';
+                    document.getElementById('yn_svc_empty').textContent = '消息加载失败，请检查后端服务是否已启动';
+                    document.getElementById('yn_svc_empty').style.display = 'block';
                 });
         }
 
-        // 兜底渲染（后端未启动时使用原写死数据，保证页面不空白）
-        function yn_renderMock() {
-            yn_fetchServiceMessages().then(data => {
-                console.log('服务消息接口返回：', data);
-                document.getElementById('yn_svc_list').innerHTML = data.map(msg => `
-                    <div class="yn_svc_card" data-title="${msg.title}">
-                        <div class="yn_svc_head">
-                            <img class="yn_svc_icon" src="${msg.icon}" alt="${msg.name}">
-                            <div class="yn_svc_from">
-                                <div class="yn_svc_name">${msg.name}${msg.sub ? '<i class="yn_svc_sub">' + msg.sub + '</i>' : ''}</div>
-                                <div class="yn_svc_time">${msg.time}</div>
-                            </div>
-                            <div class="yn_svc_head_tools">
-                                <span class="yn_svc_tool" data-name="退订">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="#b0b6bf" stroke-width="1.8"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>退订
-                                </span>
-                                <span class="yn_svc_tool" data-name="更多">
-                                    <svg viewBox="0 0 24 24" fill="#b0b6bf"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="yn_svc_title_row">
-                            <span class="yn_svc_title">${msg.title}</span>
-                            ${msg.logo ? `<img class="yn_svc_logo" src="${msg.logo}" alt="闪购">` : ''}
-                        </div>
-                        <div class="yn_svc_rows">
-                            ${msg.rows.map(r => `<div class="yn_svc_row"><span class="yn_svc_key">${r[0]}</span><span class="yn_svc_val">${r[1]}</span></div>`).join('')}
-                        </div>
-                        ${msg.action ? `
-                        <div class="yn_svc_footer">
-                            <span class="yn_svc_action">${msg.action}</span>
-                            <i class="yn_svc_arrow"></i>
-                        </div>` : ''}
-                    </div>
-                `).join('');
-
-                document.querySelectorAll('.yn_svc_tool').forEach(t => {
-                    t.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        yn_showToast(t.dataset.name);
-                    });
-                });
-                document.querySelectorAll('.yn_svc_card:not(.yn_svc_link)').forEach(card => {
-                    card.addEventListener('click', () => yn_showToast('打开：' + card.dataset.title.slice(0, 12) + '...'));
-                });
-            });
-        }
-
-        /* ========== JS效果3：Tab切换（服务消息＝资讯数据链，支付消息＝账单数据链） ========== */
+        /* ========== JS效果3：Tab切换（服务消息＝yn_service_msg，支付消息＝yn_bill_records） ========== */
         let yn_current_tab = 'service';
 
         function yn_renderCurrentTab() {
+            document.getElementById('yn_svc_empty').textContent = '暂无消息';
+            document.getElementById('yn_svc_empty').style.display = 'none';
             if (yn_current_tab === 'pay') {
-                yn_renderPayMessages();
+                yn_loadPayMsg();
             } else {
-                yn_renderMessages();
+                yn_loadServiceMsg();
             }
         }
 
@@ -367,8 +308,6 @@
                     if (yn_search_mode) yn_exitSearch();
                     document.querySelectorAll('.yn_svc_tab').forEach(t => t.classList.remove('active'));
                     tab.classList.add('active');
-                    document.getElementById('yn_svc_list').style.display = 'block';
-                    document.getElementById('yn_svc_empty').style.display = 'none';
                     yn_current_tab = tab.dataset.tab;
                     console.log('切换到：', tab.textContent);
                     yn_renderCurrentTab();
@@ -376,23 +315,27 @@
             });
         }
 
-        /* ========== JS效果4：返回 / 搜索跳转 / 菜单 ========== */
-        // 是否处于搜索模式
+        /* ========== JS效果4：返回 / 搜索 / 菜单 ========== */
         let yn_search_mode = false;
 
-        // 搜索：回车或点击「搜索」跳转到资讯列表页 list.html（列表页含分类筛选 + 分页 + 搜索，与详情同一条数据链）
-        function yn_searchNews(yn_keyword) {
-            window.location.href = 'list.html?keyword=' + encodeURIComponent(yn_keyword);
+        // 搜索：服务消息走接口 keyword 参数过滤（同一接口、同一渲染模板）
+        function yn_doSearch(yn_keyword) {
+            if (yn_current_tab === 'pay') {
+                yn_showToast('支付消息暂不支持关键词搜索');
+                return;
+            }
+            yn_service_keyword = yn_keyword;
+            yn_search_mode = false;
+            document.getElementById('yn_svc_searchbar').style.display = 'none';
+            document.getElementById('yn_svc_list').style.display = 'block';
+            yn_loadServiceMsg();
         }
 
-        // 退出搜索模式：隐藏搜索栏并还原默认消息列表
         function yn_exitSearch() {
             yn_search_mode = false;
             document.getElementById('yn_svc_searchbar').style.display = 'none';
             document.getElementById('yn_search_input').value = '';
-            document.getElementById('yn_svc_empty').textContent = '暂无支付消息';
-            document.getElementById('yn_svc_empty').style.display = 'none';
-            document.getElementById('yn_svc_list').style.display = 'block';
+            yn_service_keyword = '';
             yn_renderCurrentTab();
         }
 
@@ -402,20 +345,21 @@
                 const yn_from = new URLSearchParams(location.search).get('from');
                 window.location.href = (yn_from === 'index') ? 'index.html' : 'message.html';
             });
-            // 搜索图标：展开搜索栏
+            document.getElementById('yn_guest_login').addEventListener('click', () => {
+                window.location.href = 'login.html?redirect=' + encodeURIComponent('msg-service.html' + (yn_current_tab === 'pay' ? '?tab=pay' : ''));
+            });
             document.getElementById('yn_search_btn').addEventListener('click', () => {
                 yn_search_mode = true;
                 document.getElementById('yn_svc_searchbar').style.display = 'flex';
                 document.getElementById('yn_search_input').focus();
             });
             document.getElementById('yn_search_cancel').addEventListener('click', yn_exitSearch);
-            // 回车或点击「搜索」：跳转列表页搜索
             const yn_input = document.getElementById('yn_search_input');
             yn_input.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && yn_input.value.trim()) yn_searchNews(yn_input.value.trim());
+                if (e.key === 'Enter' && yn_input.value.trim()) yn_doSearch(yn_input.value.trim());
             });
             document.getElementById('yn_search_go').addEventListener('click', () => {
-                if (yn_input.value.trim()) yn_searchNews(yn_input.value.trim());
+                if (yn_input.value.trim()) yn_doSearch(yn_input.value.trim());
             });
             document.getElementById('yn_menu_btn').addEventListener('click', () => yn_showToast('消息设置'));
         }

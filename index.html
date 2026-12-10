@@ -107,7 +107,7 @@
         <div class="yn_float_entry">
             <div class="yn_float_panel" id="yn_float_panel">
                 <a href="ai.html">AI管家</a>
-                <a href="list.html">资讯列表</a>
+                <a href="msg-service.html?from=index">服务消息</a>
                 <a href="login.html">登录</a>
                 <a href="register.html">注册</a>
                 <a href="admin.html">后台管理</a>
@@ -183,26 +183,35 @@
             });
         }
 
-        // 接口3：获取最近消息（真实接口 GET /api/yn_news，取最新 2 条资讯，后台新增资讯首页立即变化）
+        // 接口3：获取最近消息（真实接口 GET /api/yn_service_msg，取最新 2 条服务消息；
+        //         消息属私密数据，未登录返回 guest 状态，只显示「未登录」占位，不给任何写死内容）
         function yn_fetchMessageList() {
-            return fetch('/api/yn_news?size=2')
+            const yn_tk = localStorage.getItem('yn_token') || '';
+            if (!yn_tk) return Promise.resolve({ guest: true, list: [] });
+            return fetch('/api/yn_service_msg?limit=2', { headers: { 'Authorization': 'Bearer ' + yn_tk } })
                 .then(r => r.json())
                 .then(res => {
                     console.log('首页最近消息接口返回：', res);
-                    if (res.code !== 0 || !res.data || !Array.isArray(res.data.list) || !res.data.list.length) return [];
-                    return res.data.list.slice(0, 2).map((n, i) => ({
-                        icon: i === 0 ? 'images/yn_icon_cardbag2.png' : 'images/yn_icon_deadline.png',
-                        sender: n.yn_source || '支付宝消息',
-                        text: n.yn_title,
-                        // 发布日期可能是 ISO 字符串，统一截成 MM/DD
-                        time: String(n.yn_publish_date || '').slice(0, 10).slice(5).replace('-', '/'),
-                        link: 'msg-service.html?from=index',
-                        stack: i > 0
-                    }));
+                    if (res.code === 401) {
+                        localStorage.removeItem('yn_token');
+                        return { guest: true, list: [] };
+                    }
+                    if (res.code !== 0 || !Array.isArray(res.data)) return { guest: false, list: [] };
+                    return {
+                        guest: false,
+                        list: res.data.slice(0, 2).map((m, i) => ({
+                            icon: m.yn_icon || 'images/yn_icon_notice.png',
+                            sender: m.yn_sender,
+                            text: m.yn_title,
+                            time: m.yn_time_text || '',
+                            link: 'msg-service.html?from=index',
+                            stack: i > 0
+                        }))
+                    };
                 })
                 .catch(err => {
                     console.error('首页最近消息接口异常：', err);
-                    return [];
+                    return { guest: false, list: [] };
                 });
         }
 
@@ -290,8 +299,34 @@
             yn_fetchMessageList().then(data => {
                 console.log('最近消息接口返回：', data);
                 const yn_list = document.getElementById('yn_msg_list');
-                if (!data.length) { yn_list.innerHTML = ''; return; }
-                yn_list.innerHTML = data.map(msg => `
+                // 未登录：最近消息属私密数据，只显示未登录状态，点击去登录
+                if (data.guest) {
+                    yn_list.innerHTML = `
+                        <a class="yn_msg_item" href="login.html?redirect=index.html">
+                            <img class="yn_msg_icon" src="images/yn_icon_notice.png" alt="未登录">
+                            <div class="yn_msg_content">
+                                <span class="yn_msg_sender">未登录</span>
+                                <span class="yn_msg_text">登录后查看最近消息</span>
+                            </div>
+                            <span class="yn_msg_time">去登录</span>
+                        </a>
+                    `;
+                    return;
+                }
+                if (!data.list.length) {
+                    // 已登录但接口没数据（后端关闭 / 无网络）：不写死任何消息
+                    yn_list.innerHTML = `
+                        <div class="yn_msg_item">
+                            <img class="yn_msg_icon" src="images/yn_icon_notice.png" alt="消息">
+                            <div class="yn_msg_content">
+                                <span class="yn_msg_sender">消息</span>
+                                <span class="yn_msg_text">消息加载失败，请检查后端服务是否已启动</span>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+                yn_list.innerHTML = data.list.map(msg => `
                     <a class="yn_msg_item${msg.stack ? ' yn_msg_stack' : ''}" href="${msg.link}">
                         <img class="yn_msg_icon" src="${msg.icon}" alt="${msg.sender}">
                         <div class="yn_msg_content">

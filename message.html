@@ -81,29 +81,31 @@
         /* ========== 作者信息 ========== */
         /* 学号：24001010531  姓名：杨楠 */
 
-        /* ========== 登录守卫：消息页含支付消息，属私密数据，未登录跳登录页 ========== */
-        function yn_requireLogin() {
-            if (localStorage.getItem('yn_token')) return true;
-            yn_showToast('请先登录后查看消息');
-            setTimeout(() => {
-                window.location.href = 'login.html?redirect=' + encodeURIComponent('message.html');
-            }, 600);
-            return false;
+        /* ========== 登录态判断：消息页含支付消息与服务消息，属私密数据 ========== */
+        // 未登录不跳转，页面照常打开，列表区显示「未登录」状态（登录后刷新即变）
+        function yn_hasLogin() {
+            return !!localStorage.getItem('yn_token');
         }
 
         /* ========== 接口：获取会话列表 ========== */
         // 「支付消息」行取最新一笔账单（GET /api/yn_bill/list?type=pay&limit=1，需登录）
-        // 「通知消息」行取最新一条资讯（GET /api/yn_news?size=1）
+        // 「通知消息」行取最新一条服务消息（GET /api/yn_service_msg?limit=1，需登录）
         // 其余为好友聊天演示记录（chat.html 静态剧本，不涉及后台数据）
         function yn_fetchSessionList() {
+            if (!yn_hasLogin()) return Promise.resolve({ guest: true, list: [] });
+
             const yn_token = localStorage.getItem('yn_token') || '';
             const yn_pay = fetch('/api/yn_bill/list?type=pay&limit=1', { headers: { 'Authorization': 'Bearer ' + yn_token } })
                 .then(r => r.json()).catch(() => ({ code: 1 }));
-            const yn_news = fetch('/api/yn_news?size=1')
+            const yn_service = fetch('/api/yn_service_msg?limit=1', { headers: { 'Authorization': 'Bearer ' + yn_token } })
                 .then(r => r.json()).catch(() => ({ code: 1 }));
 
-            return Promise.all([yn_pay, yn_news]).then(([pay, news]) => {
-                console.log('会话列表接口返回：', pay, news);
+            return Promise.all([yn_pay, yn_service]).then(([pay, service]) => {
+                console.log('会话列表接口返回：', pay, service);
+                if (pay.code === 401 || service.code === 401) {
+                    localStorage.removeItem('yn_token');
+                    return { guest: true, list: [] };
+                }
                 const yn_list = [];
 
                 if (pay.code === 0 && Array.isArray(pay.data) && pay.data.length) {
@@ -118,16 +120,15 @@
                         link: 'msg-service.html?tab=pay'
                     });
                 }
-                if (news.code === 0 && news.data && Array.isArray(news.data.list) && news.data.list.length) {
-                    const it = news.data.list[0];
+                if (service.code === 0 && Array.isArray(service.data) && service.data.length) {
+                    const it = service.data[0];
                     yn_list.push({
                         type: 'normal',
-                        icon: 'images/yn_icon_notice.png',
+                        icon: it.yn_icon || 'images/yn_icon_notice.png',
                         name: '通知消息',
                         tag: '',
-                        text: (it.yn_source || '支付宝') + '｜' + it.yn_title,
-                        // 发布日期可能是 ISO 字符串，统一截成 MM/DD
-                        time: String(it.yn_publish_date || '').slice(0, 10).slice(5).replace('-', '/'),
+                        text: it.yn_sender + '｜' + it.yn_title,
+                        time: it.yn_time_text || '',
                         link: 'msg-service.html?from=message'
                     });
                 }
@@ -137,7 +138,7 @@
                 yn_list.push({ type: 'normal', icon: 'images/yn_icon_birthday.png', name: '生日提醒', tag: '', text: '今天有1个好友过生日，送上祝福吧', time: '26/6/8', badge: 1, link: '' });
                 yn_list.push({ type: 'normal', icon: 'images/yn_img_avatar.png', name: '子涵', tag: '陌生人', text: '[代付]对方已为你付款', time: '25/11/24', link: 'chat.html' });
                 yn_list.push({ type: 'normal', icon: 'images/yn_img_avatar.png', name: '丽', tag: '陌生人', text: '[转账]转账给*丽5.00元', time: '25/7/4', link: 'chat.html' });
-                return yn_list;
+                return { guest: false, list: yn_list };
             });
         }
 
@@ -163,7 +164,24 @@
         function yn_renderSessions() {
             yn_fetchSessionList().then(data => {
                 console.log('会话列表接口返回：', data);
-                document.getElementById('yn_session_list').innerHTML = data.map(item => {
+                const yn_box = document.getElementById('yn_session_list');
+
+                // 未登录：消息属私密数据，不展示任何一条，只显示未登录状态
+                if (data.guest) {
+                    yn_box.innerHTML = `
+                        <a class="yn_session_item" href="login.html?redirect=message.html">
+                            <img class="yn_session_avatar" src="images/yn_img_avatar.png" alt="未登录">
+                            <div class="yn_session_body">
+                                <div class="yn_session_name">未登录</div>
+                                <div class="yn_session_text">登录后查看支付消息与通知消息</div>
+                            </div>
+                            <div class="yn_session_right"><span class="yn_session_time">去登录</span></div>
+                        </a>
+                    `;
+                    return;
+                }
+
+                yn_box.innerHTML = data.list.map(item => {
                     if (item.type === 'divider') {
                         return '<div class="yn_session_divider">' + item.text + '</div>';
                     }
@@ -219,7 +237,7 @@
         }
 
         /* ========== 初始化 ========== */
-        if (yn_requireLogin()) yn_renderSessions();
+        yn_renderSessions();
         yn_initSearch();
         yn_initHeader();
     </script>
