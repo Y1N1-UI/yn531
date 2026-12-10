@@ -60,6 +60,8 @@
         <div class="yn_toast" id="yn_toast"></div>
     </div>
 
+    <!-- 前端内置降级数据：后端未启动 / 数据库异常时页面仍可浏览 -->
+    <script src="js/yn_fallback_data.js"></script>
     <script>
         /* ========== 作者信息 ========== */
         /* 学号：24001010531  姓名：杨楠 */
@@ -82,7 +84,55 @@
         setInterval(yn_updateClock, 1000);
         yn_updateClock();
 
-        /* ========== JS效果2：加载资讯详情（真实详情接口 GET /api/yn_news/:id，含正文与相关推荐） ========== */
+        /* ========== JS效果2：加载资讯详情（GET /api/yn_news/:id，异常时回退内置数据） ========== */
+        // 渲染详情（接口数据与降级数据共用同一渲染函数）
+        function yn_renderDetail(yn_item) {
+            document.getElementById('yn_nd_title').textContent = yn_item.yn_title;
+            document.getElementById('yn_nd_cat').textContent = yn_item.yn_category;
+            document.getElementById('yn_nd_source').textContent = '来源：' + yn_item.yn_source;
+            document.getElementById('yn_nd_date').textContent = String(yn_item.yn_publish_date).slice(0, 10);
+            // 正文：按 \n 分段渲染（详情内容多于列表的摘要）
+            const yn_content = String(yn_item.yn_content || yn_item.yn_summary || '');
+            document.getElementById('yn_nd_content').innerHTML =
+                yn_content.split('\n').map(p => `<p class="yn_nd_para">${p}</p>`).join('');
+            document.getElementById('yn_nd_note').textContent = '本文来自支付宝资讯（yn_news 表第 ' + yn_item.yn_id + ' 条），仅供课程项目演示。';
+
+            // 相关推荐（同分类，接口返回 related）
+            const yn_related = Array.isArray(yn_item.related) ? yn_item.related : [];
+            if (yn_related.length) {
+                document.getElementById('yn_nd_related_list').innerHTML = yn_related.map(r => `
+                    <div class="yn_nd_related_item" data-id="${r.yn_id}">
+                        <span class="yn_nd_related_cat">${r.yn_category}</span>
+                        <span class="yn_nd_related_text">${r.yn_title}</span>
+                        <i class="yn_nd_related_arrow">›</i>
+                    </div>
+                `).join('');
+                document.querySelectorAll('.yn_nd_related_item').forEach(el => {
+                    el.addEventListener('click', () => {
+                        window.location.href = 'news-detail.html?id=' + el.dataset.id;
+                    });
+                });
+            } else {
+                document.getElementById('yn_nd_related').style.display = 'none';
+            }
+        }
+        // 内置降级详情：按 id 取写死资讯，相关推荐 = 同分类优先补齐 3 条
+        function yn_fallbackDetail(yn_id) {
+            const yn_all = window.yn_fallback.news;
+            const yn_item = yn_all.find(n => Number(n.yn_id) === Number(yn_id));
+            if (!yn_item) return null;
+            const yn_others = yn_all.filter(n => Number(n.yn_id) !== Number(yn_id));
+            const yn_same = yn_others.filter(n => n.yn_category === yn_item.yn_category).slice(0, 3);
+            let yn_related = yn_same;
+            if (yn_related.length < 3) {
+                yn_related = yn_same.concat(
+                    yn_others.filter(n => !yn_same.some(s => Number(s.yn_id) === Number(n.yn_id))).slice(0, 3 - yn_same.length)
+                );
+            }
+            return Object.assign({}, yn_item, {
+                related: yn_related.map(r => ({ yn_id: r.yn_id, yn_title: r.yn_title, yn_category: r.yn_category }))
+            });
+        }
         function yn_loadDetail() {
             const yn_id = new URLSearchParams(location.search).get('id');
             if (!yn_id) { yn_showError(); return; }
@@ -91,40 +141,13 @@
                 .then(r => r.json())
                 .then(res => {
                     console.log('资讯详情接口返回：', res);
-                    if (res.code !== 0) { yn_showError(); return; }
-                    const yn_item = res.data;
-                    document.getElementById('yn_nd_title').textContent = yn_item.yn_title;
-                    document.getElementById('yn_nd_cat').textContent = yn_item.yn_category;
-                    document.getElementById('yn_nd_source').textContent = '来源：' + yn_item.yn_source;
-                    document.getElementById('yn_nd_date').textContent = String(yn_item.yn_publish_date).slice(0, 10);
-                    // 正文：按 \n 分段渲染（详情内容多于列表的摘要）
-                    const yn_content = String(yn_item.yn_content || yn_item.yn_summary || '');
-                    document.getElementById('yn_nd_content').innerHTML =
-                        yn_content.split('\n').map(p => `<p class="yn_nd_para">${p}</p>`).join('');
-                    document.getElementById('yn_nd_note').textContent = '本文来自支付宝资讯（yn_news 表第 ' + yn_item.yn_id + ' 条），仅供课程项目演示。';
-
-                    // 相关推荐（同分类，接口返回 related）
-                    const yn_related = Array.isArray(yn_item.related) ? yn_item.related : [];
-                    if (yn_related.length) {
-                        document.getElementById('yn_nd_related_list').innerHTML = yn_related.map(r => `
-                            <div class="yn_nd_related_item" data-id="${r.yn_id}">
-                                <span class="yn_nd_related_cat">${r.yn_category}</span>
-                                <span class="yn_nd_related_text">${r.yn_title}</span>
-                                <i class="yn_nd_related_arrow">›</i>
-                            </div>
-                        `).join('');
-                        document.querySelectorAll('.yn_nd_related_item').forEach(el => {
-                            el.addEventListener('click', () => {
-                                window.location.href = 'news-detail.html?id=' + el.dataset.id;
-                            });
-                        });
-                    } else {
-                        document.getElementById('yn_nd_related').style.display = 'none';
-                    }
+                    if (res.code !== 0) throw new Error(res.message || '查询失败');
+                    yn_renderDetail(res.data);
                 })
                 .catch(err => {
-                    console.error('详情接口异常：', err);
-                    yn_showError();
+                    console.error('详情接口异常，使用内置降级数据：', err);
+                    const yn_item = yn_fallbackDetail(yn_id);
+                    if (yn_item) yn_renderDetail(yn_item); else yn_showError();
                 });
         }
 

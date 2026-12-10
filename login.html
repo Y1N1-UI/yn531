@@ -180,7 +180,10 @@
                         localStorage.setItem('yn_token', res.data.token);
                         localStorage.setItem('yn_user_phone', res.data.phone);
                         yn_showToast('登录成功');
-                        setTimeout(() => { window.location.href = 'index.html'; }, 800);
+                        // 从私密页面被拦到登录页时，登录后回到原页面（只接受站内 html 地址）
+                        const yn_redirect = new URLSearchParams(location.search).get('redirect') || '';
+                        const yn_safe = /^[\w\-.]+\.html(\?[^#]*)?$/.test(yn_redirect) ? yn_redirect : '';
+                        setTimeout(() => { window.location.href = yn_safe || 'index.html'; }, 800);
                     } else {
                         yn_showToast(res.message || '登录失败');
                         yn_pass.value = '';

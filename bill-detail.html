@@ -117,6 +117,7 @@
         <div class="yn_toast" id="yn_toast"></div>
     </div>
 
+
     <script>
         /* ========== 作者信息 ========== */
         /* 学号：24001010531  姓名：杨楠 */
@@ -129,14 +130,6 @@
             setTimeout(() => yn_toast.classList.remove('show'), 1500);
         }
 
-        /* 商户 -> 本地图标（全部本地素材，无外链） */
-        const yn_merchant_icons = {
-            '金玉廉零食驿站': 'images/yn_icon_shop.png',
-            '天猫校园东软店': 'images/yn_icon_shop.png',
-            '瑞幸咖啡': 'images/yn_icon_shop.png',
-            'U净': 'images/yn_icon_ujing.png',
-            '大连公交': 'images/yn_icon_travel.png'
-        };
 
         /* ========== JS效果1：实时时钟 ========== */
         function yn_updateClock() {
@@ -156,56 +149,71 @@
                     </div>`;
         }
 
-        /* ========== JS效果3：加载账单详情（GET /api/yn_bill/:id，URL 传参 ?id=） ========== */
+        /* ========== JS效果3：加载账单详情（GET /api/yn_bill/:id，需登录） ========== */
+        // 渲染账单详情（数据全部来自接口，页面不内置任何账单）
+        function yn_renderBill(yn_bill) {
+            // 商户图标由数据库 yn_icon 字段决定（后台改账单即可换图标），前端不再写死映射
+            document.getElementById('yn_bd_logo').src = yn_bill.yn_icon || 'images/yn_icon_bill.png';
+            document.getElementById('yn_bd_merchant').textContent = yn_bill.yn_merchant;
+
+            // 金额：支出显示负号，收入显示正号
+            const yn_amount = Number(yn_bill.yn_amount).toFixed(2);
+            const yn_amount_el = document.getElementById('yn_bd_amount');
+            yn_amount_el.textContent = (yn_bill.yn_direction === '收入' ? '+' : '-') + yn_amount;
+            if (yn_bill.yn_direction === '收入') yn_amount_el.classList.add('yn_bd_in');
+
+            document.getElementById('yn_bd_state').textContent = yn_bill.yn_status || '交易成功';
+
+            // 主明细（与截图一致：支付时间/付款方式/商品说明/收单机构/清算机构/收款方全称）
+            document.getElementById('yn_bd_rows').innerHTML =
+                yn_row('支付时间', (yn_bill.yn_pay_time || '').slice(0, 19)) +
+                yn_row('付款方式', yn_bill.yn_pay_method || '账户余额', true) +
+                yn_row('商品说明', yn_bill.yn_goods || yn_bill.yn_merchant) +
+                yn_row('收单机构', yn_bill.yn_acquirer) +
+                yn_row('清算机构', yn_bill.yn_clearing) +
+                yn_row('收款方全称', yn_bill.yn_payee_full);
+
+            // 更多明细（点击「更多」展开）
+            document.getElementById('yn_bd_extra').innerHTML =
+                yn_row('交易对象', yn_bill.yn_counterparty) +
+                yn_row('交易标签', yn_bill.yn_tags) +
+                yn_row('交易状态', yn_bill.yn_status || '交易成功');
+
+            // 账单管理：分类 + 推荐标签
+            document.getElementById('yn_bd_category').innerHTML =
+                (yn_bill.yn_category || '未分类') + '<i>›</i>';
+            const yn_tag = String(yn_bill.yn_tags || '').split('、')[0];
+            if (yn_tag) document.getElementById('yn_bd_tag').textContent = yn_tag;
+            if (yn_bill.yn_reward) {
+                document.querySelector('.yn_bd_manage_pill').setAttribute('data-tip', yn_bill.yn_reward);
+            }
+        }
         function yn_loadBill() {
             const yn_id = new URLSearchParams(location.search).get('id');
             if (!yn_id) { yn_showError(); return; }
 
-            fetch('/api/yn_bill/' + yn_id)
+            // 账单属私密数据：必须带 token，未登录 / 令牌失效回登录页（登录后自动回到本页）
+            const yn_token = localStorage.getItem('yn_token') || '';
+            if (!yn_token) {
+                window.location.href = 'login.html?redirect=' + encodeURIComponent('bill-detail.html?id=' + yn_id);
+                return;
+            }
+            fetch('/api/yn_bill/' + yn_id, { headers: { 'Authorization': 'Bearer ' + yn_token } })
                 .then(r => r.json())
                 .then(res => {
                     console.log('账单详情接口返回：', res);
-                    if (res.code !== 0 || !res.data) { yn_showError(); return; }
-                    const yn_bill = res.data;
-
-                    document.getElementById('yn_bd_logo').src =
-                        yn_merchant_icons[yn_bill.yn_merchant] || 'images/yn_icon_bill.png';
-                    document.getElementById('yn_bd_merchant').textContent = yn_bill.yn_merchant;
-
-                    // 金额：支出显示负号，收入显示正号
-                    const yn_amount = Number(yn_bill.yn_amount).toFixed(2);
-                    const yn_amount_el = document.getElementById('yn_bd_amount');
-                    yn_amount_el.textContent = (yn_bill.yn_direction === '收入' ? '+' : '-') + yn_amount;
-                    if (yn_bill.yn_direction === '收入') yn_amount_el.classList.add('yn_bd_in');
-
-                    document.getElementById('yn_bd_state').textContent = yn_bill.yn_status || '交易成功';
-
-                    // 主明细（与截图一致：支付时间/付款方式/商品说明/收单机构/清算机构/收款方全称）
-                    document.getElementById('yn_bd_rows').innerHTML =
-                        yn_row('支付时间', (yn_bill.yn_pay_time || '').slice(0, 19)) +
-                        yn_row('付款方式', yn_bill.yn_pay_method || '账户余额', true) +
-                        yn_row('商品说明', yn_bill.yn_goods || yn_bill.yn_merchant) +
-                        yn_row('收单机构', yn_bill.yn_acquirer) +
-                        yn_row('清算机构', yn_bill.yn_clearing) +
-                        yn_row('收款方全称', yn_bill.yn_payee_full);
-
-                    // 更多明细（点击「更多」展开）
-                    document.getElementById('yn_bd_extra').innerHTML =
-                        yn_row('交易对象', yn_bill.yn_counterparty) +
-                        yn_row('交易标签', yn_bill.yn_tags) +
-                        yn_row('交易状态', yn_bill.yn_status || '交易成功');
-
-                    // 账单管理：分类 + 推荐标签
-                    document.getElementById('yn_bd_category').innerHTML =
-                        (yn_bill.yn_category || '未分类') + '<i>›</i>';
-                    const yn_tag = String(yn_bill.yn_tags || '').split('、')[0];
-                    if (yn_tag) document.getElementById('yn_bd_tag').textContent = yn_tag;
-                    if (yn_bill.yn_reward) {
-                        document.querySelector('.yn_bd_manage_pill').setAttribute('data-tip', yn_bill.yn_reward);
+                    if (res.code === 401) {
+                        localStorage.removeItem('yn_token');
+                        window.location.href = 'login.html?redirect=' + encodeURIComponent('bill-detail.html?id=' + yn_id);
+                        return;
                     }
+                    if (res.code !== 0 || !res.data) throw new Error(res.message || '账单不存在');
+                    yn_renderBill(res.data);
                 })
                 .catch(err => {
+                    // 不再回退写死账单：接口失败直接展示错误态，避免出现"页面数字与数据库不一致"
                     console.error('账单详情接口异常：', err);
+                    yn_showToast(err.message || '账单加载失败');
                     yn_showError();
                 });
         }

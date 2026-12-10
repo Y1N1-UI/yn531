@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!-- 姓名：杨楠 | 学号：24001010531 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
 <html lang="zh-CN">
 <head>
@@ -39,7 +39,7 @@
                         <svg id="yn_eye_btn" class="yn_eye" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
                         <span class="yn_asset_chip">免费领保障</span>
                     </div>
-                    <div class="yn_asset_value" id="yn_total_asset">19.02</div>
+                    <div class="yn_asset_value" id="yn_total_asset">--</div>
                 </div>
                 <div class="yn_asset_col">
                     <div class="yn_asset_label">昨日收益</div>
@@ -183,7 +183,7 @@
         /* ========== 作者信息 ========== */
         /* 学号：24001010531  姓名：杨楠 */
 
-        /* ========== Mock模拟fetch接口 ========== */
+        /* ========== 理财图标配置（功能宫格为本地图标配置，非业务数据；总资产走 /api/yn_balance） ========== */
         // 接口1：获取理财应用列表
         function yn_fetchFinanceApps() {
             return new Promise((resolve) => {
@@ -204,13 +204,26 @@
             });
         }
 
-        // 接口2：获取资产数据
+        // 接口2：获取资产数据（真实接口 GET /api/yn_balance，总资产 = 当前登录用户的可用余额）
         function yn_fetchAssets() {
-            return new Promise((resolve) => {
-                setTimeout(() => {
-                    resolve({ total: 19.02, todayProfit: 0.00, familyInsurance: 2 });
-                }, 200);
-            });
+            const yn_token = localStorage.getItem('yn_token') || '';
+            if (!yn_token) {
+                // 未登录：不请求私密接口，总资产显示占位符（本页不强制跳转，登录后刷新即可见真实数字）
+                return Promise.resolve({ total: null, todayProfit: 0.00, familyInsurance: 2 });
+            }
+            return fetch('/api/yn_balance', { headers: { 'Authorization': 'Bearer ' + yn_token } })
+                .then(r => r.json())
+                .then(res => {
+                    console.log('资产接口返回：', res);
+                    if (res.code !== 0 || !res.data) {
+                        return { total: null, todayProfit: 0.00, familyInsurance: 2 };
+                    }
+                    return { total: Number(res.data.balance) || 0, todayProfit: 0.00, familyInsurance: 2 };
+                })
+                .catch(err => {
+                    console.error('资产接口异常：', err);
+                    return { total: null, todayProfit: 0.00, familyInsurance: 2 };
+                });
         }
 
         /* ========== 工具函数 ========== */
@@ -254,6 +267,13 @@
             yn_fetchAssets().then(data => {
                 console.log('资产数据接口返回：', data);
                 const yn_el = document.getElementById('yn_total_asset');
+                if (data.total === null || data.total === undefined) {
+                    yn_asset_total_text = '--';
+                    yn_el.textContent = '--';
+                    yn_showToast('登录后查看总资产');
+                    return;
+                }
+                yn_asset_total_text = Number(data.total).toFixed(2);
                 let yn_cur = 0;
                 const yn_target = data.total;
                 const yn_step = yn_target / 30;
@@ -268,13 +288,14 @@
             });
         }
 
-        /* ========== JS效果4：金额显隐切换 ========== */
+        /* ========== JS效果4：金额显隐切换（显示时用接口拿到的真实数字） ========== */
+        let yn_asset_total_text = '--';
         function yn_initEye() {
             let yn_hidden = false;
             document.getElementById('yn_eye_btn').addEventListener('click', () => {
                 yn_hidden = !yn_hidden;
                 const yn_el = document.getElementById('yn_total_asset');
-                yn_el.textContent = yn_hidden ? '****' : '19.02';
+                yn_el.textContent = yn_hidden ? '****' : yn_asset_total_text;
                 yn_showToast(yn_hidden ? '已隐藏总资产' : '已显示总资产');
             });
         }

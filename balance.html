@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<!-- 姓名：杨楠 | 学号：24001010531 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
+<!-- 姓名：杨楠 | 学号：24001010531 | 时间：2026-12-10 | 大模型：GLM-5.3-Flash -->
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -37,7 +37,7 @@
             <div class="yn_bal_label">可用余额(元)
                 <svg id="yn_eye_btn" class="yn_eye" viewBox="0 0 24 24" fill="none" stroke="#b0b6bf" stroke-width="2"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
             </div>
-            <div class="yn_bal_amount" id="yn_bal_amount">19.02</div>
+            <div class="yn_bal_amount" id="yn_bal_amount">--</div>
             <div class="yn_bal_btns">
                 <span class="yn_btn_withdraw" id="yn_withdraw_btn">提现</span>
                 <span class="yn_btn_recharge" id="yn_recharge_btn">充值</span>
@@ -77,8 +77,39 @@
         /* ========== 作者信息 ========== */
         /* 学号：24001010531  姓名：杨楠 */
 
-        /* ========== Mock模拟fetch接口 ========== */
-        // 接口1：获取功能入口
+        /* ========== 登录守卫 ========== */
+        // 余额属私密数据：本地没有 token 一律拦到登录页，登录成功后自动回到本页
+        function yn_requireLogin() {
+            const yn_token = localStorage.getItem('yn_token');
+            if (yn_token) return true;
+            document.getElementById('yn_bal_amount').textContent = '--';
+            document.getElementById('yn_detail_list').innerHTML = '';
+            yn_showToast('请先登录后查看余额');
+            setTimeout(() => {
+                window.location.href = 'login.html?redirect=' + encodeURIComponent('balance.html');
+            }, 600);
+            return false;
+        }
+
+        /* ========== 真实接口1：GET /api/yn_balance（余额 + 最近 3 笔变动明细，需登录） ========== */
+        function yn_fetchBalance() {
+            const yn_token = localStorage.getItem('yn_token') || '';
+            return fetch('/api/yn_balance', { headers: { 'Authorization': 'Bearer ' + yn_token } })
+                .then(r => r.json())
+                .then(res => {
+                    console.log('余额接口返回：', res);
+                    if (res.code === 401) {
+                        // 令牌失效：清掉本地登录态并重新登录
+                        localStorage.removeItem('yn_token');
+                        window.location.href = 'login.html?redirect=' + encodeURIComponent('balance.html');
+                        return null;
+                    }
+                    if (res.code !== 0 || !res.data) throw new Error(res.message || '余额查询失败');
+                    return res.data;
+                });
+        }
+
+        /* ========== 接口2：功能入口（图标配置，非业务数据，改动不影响余额与明细） ========== */
         function yn_fetchFuncList() {
             return new Promise((resolve) => {
                 setTimeout(() => {
@@ -88,19 +119,6 @@
                         { name: '亲情卡', icon: 'images/yn_icon_familycard.png' },
                         { name: '小荷包', icon: 'images/yn_icon_pocket.png' },
                         { name: '生活费', icon: 'images/yn_icon_allowance.png' }
-                    ]);
-                }, 200);
-            });
-        }
-
-        // 接口2：获取余额变动明细
-        function yn_fetchDetailList() {
-            return new Promise((resolve) => {
-                setTimeout(() => {
-                    resolve([
-                        { name: '金玉廉零食驿站', icon: 'images/yn_icon_shop.png', time: '2026-11-22 11:56:54', money: '-7.38', left: '余额 19.02元' },
-                        { name: 'UjingDevice', icon: 'images/yn_icon_ujing.png', time: '2026-11-21 17:00:51', money: '-4.00', left: '余额 26.40元' },
-                        { name: '天猫校园东软店', icon: 'images/yn_icon_shop.png', time: '2026-11-21 14:44:55', money: '-10.70', left: '余额 30.40元' }
                     ]);
                 }, 200);
             });
@@ -141,24 +159,45 @@
             });
         }
 
-        /* ========== JS效果3：渲染余额变动明细 ========== */
-        function yn_renderDetails() {
-            yn_fetchDetailList().then(data => {
-                console.log('余额明细接口返回：', data);
-                document.getElementById('yn_detail_list').innerHTML = data.map(item => `
-                    <div class="yn_detail_item">
-                        <img class="yn_detail_icon" src="${item.icon}" alt="${item.name}">
-                        <div class="yn_detail_info">
-                            <div class="yn_detail_name">${item.name}</div>
-                            <div class="yn_detail_time">${item.time}</div>
-                        </div>
-                        <div class="yn_detail_right">
-                            <span class="yn_detail_money">${item.money}</span>
-                            <span class="yn_detail_left">${item.left}</span>
-                        </div>
+        /* ========== JS效果3：渲染余额与变动明细（全部来自接口，页面不写死任何金额） ========== */
+        let yn_balance_text = '--';
+
+        function yn_renderBalance(data) {
+            yn_balance_text = data.balance_text || '--';
+            document.getElementById('yn_bal_amount').textContent = yn_balance_text;
+
+            const yn_list = data.details || [];
+            if (!yn_list.length) {
+                document.getElementById('yn_detail_list').innerHTML =
+                    '<div class="yn_detail_item"><div class="yn_detail_info"><div class="yn_detail_name">暂无变动明细</div></div></div>';
+                return;
+            }
+            document.getElementById('yn_detail_list').innerHTML = yn_list.map(item => `
+                <div class="yn_detail_item">
+                    <img class="yn_detail_icon" src="${item.icon}" alt="${item.name}">
+                    <div class="yn_detail_info">
+                        <div class="yn_detail_name">${item.name}</div>
+                        <div class="yn_detail_time">${item.pay_time}</div>
                     </div>
-                `).join('');
-            });
+                    <div class="yn_detail_right">
+                        <span class="yn_detail_money">${item.amount_text}</span>
+                        <span class="yn_detail_left">余额 ${item.balance_after_text}元</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 拉取失败时只显示占位符，不再回退写死金额（避免"页面数字与数据库不一致"的假象）
+        function yn_loadBalance() {
+            if (!yn_requireLogin()) return;
+            yn_fetchBalance()
+                .then(data => { if (data) yn_renderBalance(data); })
+                .catch(err => {
+                    console.error('余额接口异常：', err);
+                    document.getElementById('yn_bal_amount').textContent = '--';
+                    document.getElementById('yn_detail_list').innerHTML = '';
+                    yn_showToast(err.message || '余额加载失败');
+                });
         }
 
         /* ========== JS效果4：金额显隐切换 ========== */
@@ -166,7 +205,7 @@
             let yn_hidden = false;
             document.getElementById('yn_eye_btn').addEventListener('click', () => {
                 yn_hidden = !yn_hidden;
-                document.getElementById('yn_bal_amount').textContent = yn_hidden ? '****' : '19.02';
+                document.getElementById('yn_bal_amount').textContent = yn_hidden ? '****' : yn_balance_text;
             });
         }
 
@@ -186,7 +225,7 @@
 
         /* ========== 初始化 ========== */
         yn_renderFuncs();
-        yn_renderDetails();
+        yn_loadBalance();
         yn_initEye();
         yn_initButtons();
     </script>
