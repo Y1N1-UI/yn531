@@ -116,7 +116,7 @@
         var avatar = document.createElement('div');
         avatar.className = 'yn_ai_avatar';
         var img = document.createElement('img');
-        img.src = role === 'user' ? 'images/头像.png' : 'images/ai.png';
+        img.src = role === 'user' ? 'images/yn_img_avatar.png' : 'images/ai.png';
         img.alt = role === 'user' ? '我' : 'AI';
         avatar.appendChild(img);
 

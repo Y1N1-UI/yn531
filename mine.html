@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>24001010531 杨楠 - 支付宝我的页</title>
-    <link rel="icon" href="data:images/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231677ff'/><text x='50' y='65' font-size='40' text-anchor='middle' fill='white' font-weight='bold'>支</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="images/yn_favicon.svg">
     <link rel="stylesheet" href="css/yn_common.css">
     <link rel="stylesheet" href="css/mine.css">
 </head>
@@ -25,13 +25,13 @@
 
             <!-- 顶部右侧图标 -->
             <div class="yn_mine_top_icons">
-                <img src="images/客服.png" alt="客服" id="yn_service_btn">
-                <img src="images/设置.png" alt="设置" id="yn_setting_btn">
+                <img src="images/yn_icon_service.png" alt="客服" id="yn_service_btn">
+                <img src="images/yn_icon_setting.png" alt="设置" id="yn_setting_btn">
             </div>
 
             <!-- 用户信息 -->
             <div class="yn_profile_row" id="yn_profile_row">
-                <img class="yn_profile_avatar" src="images/头像1.png" alt="杨楠">
+                <img class="yn_profile_avatar" src="images/yn_img_avatar2.png" alt="杨楠">
                 <div class="yn_profile_info">
                     <div class="yn_profile_name">杨楠</div>
                     <div class="yn_profile_tags">
@@ -44,7 +44,7 @@
 
             <!-- 支付宝会员 -->
             <div class="yn_member_row" id="yn_member_row">
-                <img class="yn_member_icon" src="images/支付宝会员.png" alt="会员">
+                <img class="yn_member_icon" src="images/yn_icon_member.png" alt="会员">
                 <span class="yn_member_name">支付宝会员</span>
                 <span class="yn_member_level">V 大众会员</span>
                 <span class="yn_member_right">可兑300还款额度 <i class="yn_row_arrow yn_arrow_small"></i></span>
@@ -54,7 +54,7 @@
         <!-- 账单 -->
         <div class="yn_cell_card yn_first_card">
             <a class="yn_cell" id="yn_bill_cell">
-                <img class="yn_cell_icon" src="images/账单.png" alt="账单">
+                <img class="yn_cell_icon" src="images/yn_icon_bill.png" alt="账单">
                 <span class="yn_cell_name">账单</span>
                 <i class="yn_row_arrow"></i>
             </a>
@@ -71,19 +71,19 @@
             <div class="yn_grid_title">我的民生保障</div>
             <div class="yn_grid_row">
                 <div class="yn_grid_item" data-name="医保">
-                    <img class="yn_grid_icon yn_icon_blue" src="images/医保.png" alt="医保">
+                    <img class="yn_grid_icon yn_icon_blue" src="images/yn_icon_medical.png" alt="医保">
                     <span>医保</span>
                 </div>
                 <div class="yn_grid_item" data-name="社保">
-                    <img class="yn_grid_icon" src="images/社保.jpg" alt="社保">
+                    <img class="yn_grid_icon" src="images/yn_icon_socialsecurity.jpg" alt="社保">
                     <span>社保</span>
                 </div>
                 <div class="yn_grid_item" data-name="公积金">
-                    <img class="yn_grid_icon yn_icon_blue" src="images/公积金.png" alt="公积金">
+                    <img class="yn_grid_icon yn_icon_blue" src="images/yn_icon_fund.png" alt="公积金">
                     <span>公积金</span>
                 </div>
                 <div class="yn_grid_item" data-name="就业">
-                    <img class="yn_grid_icon yn_icon_blue" src="images/就业.png" alt="就业">
+                    <img class="yn_grid_icon yn_icon_blue" src="images/yn_icon_job.png" alt="就业">
                     <span>就业</span>
                 </div>
             </div>
@@ -94,19 +94,19 @@
             <div class="yn_grid_title">我的订单</div>
             <div class="yn_grid_row">
                 <div class="yn_grid_item" data-name="待付款">
-                    <img class="yn_grid_icon" src="images/订单待付款.png" alt="待付款">
+                    <img class="yn_grid_icon" src="images/yn_icon_order_unpaid.png" alt="待付款">
                     <span>待付款</span>
                 </div>
                 <div class="yn_grid_item" data-name="进行中/待使用">
-                    <img class="yn_grid_icon" src="images/订单进行中.png" alt="进行中">
+                    <img class="yn_grid_icon" src="images/yn_icon_order_processing.png" alt="进行中">
                     <span>进行中/待使用</span>
                 </div>
                 <div class="yn_grid_item" data-name="退款/售后">
-                    <img class="yn_grid_icon" src="images/订单退款.png" alt="退款">
+                    <img class="yn_grid_icon" src="images/yn_icon_order_refund.png" alt="退款">
                     <span>退款/售后</span>
                 </div>
                 <div class="yn_grid_item" data-name="全部订单">
-                    <img class="yn_grid_icon" src="images/订单全部.png" alt="全部订单">
+                    <img class="yn_grid_icon" src="images/yn_icon_order_all.png" alt="全部订单">
                     <span>全部订单</span>
                 </div>
             </div>
@@ -146,10 +146,10 @@
             return new Promise((resolve) => {
                 setTimeout(() => {
                     resolve([
-                        { name: '总资产', icon: 'images/总资产.png', link: 'balance.html' },
-                        { name: '余额', icon: 'images/转账.png', link: 'balance.html' },
-                        { name: '余额宝', icon: 'images/余额宝.png', tip: '周末也能连享收益', link: 'licai.html' },
-                        { name: '花呗', icon: 'images/花呗.png', link: '' }
+                        { name: '总资产', icon: 'images/yn_icon_asset.png', link: 'balance.html' },
+                        { name: '余额', icon: 'images/yn_icon_transfer.png', link: 'balance.html' },
+                        { name: '余额宝', icon: 'images/yn_icon_yuebao.png', tip: '周末也能连享收益', link: 'licai.html' },
+                        { name: '花呗', icon: 'images/yn_icon_huabei.png', link: '' }
                     ]);
                 }, 200);
             });
@@ -160,13 +160,13 @@
             return new Promise((resolve) => {
                 setTimeout(() => {
                     resolve([
-                        { name: '蚂蚁保', icon: 'images/蚂蚁保.png' },
-                        { name: '芝麻信用', icon: 'images/芝麻信用.png', tip: '芝麻分达636分' },
-                        { name: '股票', icon: 'images/股票.png', link: 'licai.html' },
-                        { name: '余利宝', icon: 'images/余利宝.png' },
-                        { name: '网商贷', icon: 'images/网商贷.png' },
-                        { name: '网商银行', icon: 'images/网商银行.png' },
-                        { name: '银行卡', icon: 'images/银行卡.png' }
+                        { name: '蚂蚁保', icon: 'images/yn_icon_insurance.png' },
+                        { name: '芝麻信用', icon: 'images/yn_icon_zhima.png', tip: '芝麻分达636分' },
+                        { name: '股票', icon: 'images/yn_icon_stock.png', link: 'licai.html' },
+                        { name: '余利宝', icon: 'images/yn_icon_yulibao.png' },
+                        { name: '网商贷', icon: 'images/yn_icon_loan.png' },
+                        { name: '网商银行', icon: 'images/yn_icon_mybank.png' },
+                        { name: '银行卡', icon: 'images/yn_icon_bankcard.png' }
                     ]);
                 }, 200);
             });

@@ -11,7 +11,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>资讯列表 - 支付宝</title>
-    <link rel="icon" href="data:images/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231677ff'/><text x='50' y='65' font-size='40' text-anchor='middle' fill='white' font-weight='bold'>支</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="images/yn_favicon.svg">
     <link rel="stylesheet" href="css/yn_common.css">
     <link rel="stylesheet" href="css/msg-service.css">
     <link rel="stylesheet" href="css/list.css">
@@ -31,7 +31,7 @@
         <!-- 页头：返回 + 标题 + 搜索栏 -->
         <div class="yn_list_header">
             <div class="yn_list_header_row">
-                <img class="yn_list_back" src="images/返回箭头1.png" alt="返回" id="yn_back_btn">
+                <img class="yn_list_back" src="images/yn_icon_arrow_back2.png" alt="返回" id="yn_back_btn">
                 <span class="yn_list_title" id="yn_list_title">资讯列表</span>
             </div>
             <!-- 搜索框（支持 keyword 参数进入搜索模式） -->
@@ -142,7 +142,7 @@
                     document.getElementById('yn_svc_list').innerHTML = yn_d.list.map(item => `
                         <div class="yn_svc_card yn_svc_link" data-id="${item.yn_id}">
                             <div class="yn_svc_head">
-                                <img class="yn_svc_icon" src="images/通知消息.png" alt="${item.yn_category}">
+                                <img class="yn_svc_icon" src="images/yn_icon_notice.png" alt="${item.yn_category}">
                                 <div class="yn_svc_from">
                                     <div class="yn_svc_name">${item.yn_category}<i class="yn_svc_sub">${item.yn_source}</i></div>
                                     <div class="yn_svc_time">${String(item.yn_publish_date).slice(0, 10)}</div>

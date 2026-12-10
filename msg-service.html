@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>24001010531 杨楠 - 支付宝服务消息页</title>
-    <link rel="icon" href="data:images/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231677ff'/><text x='50' y='65' font-size='40' text-anchor='middle' fill='white' font-weight='bold'>支</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="images/yn_favicon.svg">
     <link rel="stylesheet" href="css/yn_common.css">
     <link rel="stylesheet" href="css/msg-service.css">
 </head>
@@ -23,14 +23,14 @@
 
         <!-- 页头：返回 + 双Tab + 搜索/菜单 -->
         <div class="yn_svc_header">
-            <img class="yn_header_back" src="images/返回箭头1.png" alt="返回" id="yn_back_btn">
+            <img class="yn_header_back" src="images/yn_icon_arrow_back2.png" alt="返回" id="yn_back_btn">
             <div class="yn_svc_tabs" id="yn_svc_tabs">
                 <span class="yn_svc_tab active" data-tab="service">服务消息</span>
                 <span class="yn_svc_tab" data-tab="pay">支付消息</span>
             </div>
             <div class="yn_svc_tools">
-                <img src="images/搜索.png" alt="搜索" id="yn_search_btn">
-                <img src="images/三个横1.png" alt="菜单" id="yn_menu_btn">
+                <img src="images/yn_icon_search.png" alt="搜索" id="yn_search_btn">
+                <img src="images/yn_icon_menu2.png" alt="菜单" id="yn_menu_btn">
             </div>
         </div>
 
@@ -61,17 +61,17 @@
                     resolve([
                         {
                             type: 'coupon',
-                            icon: 'images/支付宝卡包.png',
+                            icon: 'images/yn_icon_cardbag2.png',
                             name: '支付宝卡包',
                             time: '16:47',
                             title: '爆红包等3张优惠券未使用',
-                            logo: 'images/闪购.png',
+                            logo: 'images/yn_icon_flashsale.png',
                             rows: [['优惠信息', '爆红包等'], ['到期时间', '2026-12-10 23:59:59']],
                             action: '查看详情'
                         },
                         {
                             type: 'simple',
-                            icon: 'images/活动截止.png',
+                            icon: 'images/yn_icon_deadline.png',
                             name: '活动通知',
                             sub: '推广',
                             time: '昨天 17:42',
@@ -80,7 +80,7 @@
                         },
                         {
                             type: 'simple',
-                            icon: 'images/支付宝卡包.png',
+                            icon: 'images/yn_icon_cardbag2.png',
                             name: '支付宝卡包',
                             time: '昨天 17:08',
                             title: '你有淘宝闪购红包今日到期',
@@ -89,7 +89,7 @@
                         },
                         {
                             type: 'express',
-                            icon: 'images/我的快递.png',
+                            icon: 'images/yn_icon_express.png',
                             name: '支付宝我的快递',
                             time: '星期五 14:28',
                             title: '快递已取件',
@@ -122,11 +122,11 @@
         /* ========== JS效果2：渲染消息卡片（真实接口 /api/yn_news 数据驱动） ========== */
         // 分类 -> 本地图标映射（缺省用通知图标）
         const yn_news_icons = {
-            '花呗': 'images/花呗.png',
-            'AI服务': 'images/客服.png',
-            '数字人民币': 'images/支付宝卡包.png',
-            '账户安全': 'images/用户保护中心.jpg',
-            '安全提醒': 'images/用户保护中心.jpg'
+            '花呗': 'images/yn_icon_huabei.png',
+            'AI服务': 'images/yn_icon_service.png',
+            '数字人民币': 'images/yn_icon_cardbag2.png',
+            '账户安全': 'images/yn_icon_protect_center.jpg',
+            '安全提醒': 'images/yn_icon_protect_center.jpg'
         };
         // 摘要截断（详情页展示全文，列表只展示摘要前 40 字 —— 详情内容多于列表）
         function yn_brief(yn_text) {
@@ -139,7 +139,7 @@
             document.getElementById('yn_svc_list').innerHTML = yn_rows.map(item => `
                 <div class="yn_svc_card yn_svc_link" data-id="${item.yn_id}">
                     <div class="yn_svc_head">
-                        <img class="yn_svc_icon" src="${yn_news_icons[item.yn_category] || 'images/通知消息.png'}" alt="${item.yn_category}">
+                        <img class="yn_svc_icon" src="${yn_news_icons[item.yn_category] || 'images/yn_icon_notice.png'}" alt="${item.yn_category}">
                         <div class="yn_svc_from">
                             <div class="yn_svc_name">${item.yn_category}<i class="yn_svc_sub">${item.yn_source}</i></div>
                             <div class="yn_svc_time">${String(item.yn_publish_date).slice(0, 10)}</div>

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>24001010531 杨楠 - 支付宝聊天页</title>
-    <link rel="icon" href="data:images/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231677ff'/><text x='50' y='65' font-size='40' text-anchor='middle' fill='white' font-weight='bold'>支</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="images/yn_favicon.svg">
     <link rel="stylesheet" href="css/yn_common.css">
     <link rel="stylesheet" href="css/chat.css">
 </head>
@@ -23,11 +23,11 @@
 
         <!-- 页头 -->
         <div class="yn_chat_header">
-            <img class="yn_header_back" src="images/返回箭头1.png" alt="返回" id="yn_back_btn">
+            <img class="yn_header_back" src="images/yn_icon_arrow_back2.png" alt="返回" id="yn_back_btn">
             <span class="yn_header_title">子涵</span>
             <div class="yn_chat_tools">
-                <img src="images/红包.png" alt="转账" id="yn_transfer_btn">
-                <img src="images/三个点.png" alt="更多" id="yn_more_btn">
+                <img src="images/yn_icon_redpacket.png" alt="转账" id="yn_transfer_btn">
+                <img src="images/yn_icon_dots.png" alt="更多" id="yn_more_btn">
             </div>
         </div>
 
@@ -46,8 +46,8 @@
 
             <!-- 代付消息气泡（整卡使用本地图片素材） -->
             <div class="yn_msg_row">
-                <img class="yn_msg_avatar" src="images/头像.png" alt="子涵">
-                <img class="yn_pay_img" src="images/转账1.png" alt="已为你付款 30.00 元">
+                <img class="yn_msg_avatar" src="images/yn_img_avatar.png" alt="子涵">
+                <img class="yn_pay_img" src="images/yn_icon_transfer2.png" alt="已为你付款 30.00 元">
             </div>
 
             <div class="yn_chat_system">对方已为你代付，<a href="#" id="yn_add_link">加对方为好友</a><a href="#">谢谢</a> <a href="#">ta</a></div>
@@ -60,35 +60,41 @@
         <div class="yn_chat_bottom">
             <div class="yn_chat_shortcuts">
                 <span class="yn_shortcut" id="yn_redpacket_btn">
-                    <img src="images/发红包.png" alt="发红包">发红包
+                    <img src="images/yn_icon_redpacket_send.png" alt="发红包">发红包
                 </span>
                 <span class="yn_shortcut" id="yn_transfer_shortcut">
-                    <img src="images/向TA转账.png" alt="转账">向TA转账
+                    <img src="images/yn_icon_transfer_to.png" alt="转账">向TA转账
                 </span>
             </div>
             <div class="yn_input_row">
-                <img class="yn_input_icon" src="images/语音.png" alt="语音" id="yn_voice_btn">
+                <img class="yn_input_icon" src="images/yn_icon_speech.png" alt="语音" id="yn_voice_btn">
                 <div class="yn_input_pill">
                     <input type="text" id="yn_chat_input" placeholder="发送消息...">
-                    <img class="yn_input_icon yn_input_small" src="images/表情.png" alt="表情" id="yn_emoji_btn">
-                    <img class="yn_input_icon yn_input_small" src="images/加号1.png" alt="更多" id="yn_plus_btn">
+                    <img class="yn_input_icon yn_input_small" src="images/yn_icon_emoji.png" alt="表情" id="yn_emoji_btn">
+                    <img class="yn_input_icon yn_input_small" src="images/yn_icon_plus.png" alt="更多" id="yn_plus_btn">
                 </div>
             </div>
             <!-- 展开面板 -->
             <div class="yn_panel">
                 <div class="yn_panel_item" data-name="照片">
-                    <img src="images/图片.png" alt="照片"><span>照片</span>
+                    <img src="images/yn_img_placeholder.png" alt="照片"><span>照片</span>
                 </div>
                 <div class="yn_panel_item" data-name="灵感回复">
-                    <img src="images/双四星.png" alt="灵感回复"><span>灵感回复</span>
+                    <img src="images/yn_icon_star4.png" alt="灵感回复"><span>灵感回复</span>
                 </div>
                 <div class="yn_panel_item" data-name="红包">
-                    <img src="images/红包1.png" alt="红包"><span>红包</span>
+                    <img src="images/yn_icon_redpacket2.png" alt="红包"><span>红包</span>
                 </div>
                 <div class="yn_panel_item" data-name="转账">
-                    <img src="images/转账2.png" alt="转账"><span>转账</span>
+                    <img src="images/yn_icon_transfer3.png" alt="转账"><span>转账</span>
                 </div>
             </div>
+        </div>
+
+        <!-- 页脚：项目与作者信息 -->
+        <div class="yn_page_footer">
+            <div class="yn_page_footer_line">高级网页设计I 三级项目 · 24001010531 杨楠</div>
+            <div class="yn_page_footer_line">课程作业演示页面，与支付宝官方无关</div>
         </div>
 
         <div class="yn_toast" id="yn_toast"></div>
@@ -125,7 +131,7 @@
             yn_item.className = 'yn_msg_row yn_msg_self';
             yn_item.innerHTML = `
                 <div class="yn_text_bubble">${yn_text}</div>
-                <img class="yn_msg_avatar" src="images/头像1.png" alt="我">
+                <img class="yn_msg_avatar" src="images/yn_img_avatar2.png" alt="我">
             `;
             document.getElementById('yn_msg_list').appendChild(yn_item);
             yn_input.value = '';
