@@ -73,7 +73,7 @@
                         </div>
                         <div class="yn_chart_card narrow">
                             <div class="yn_chart_title">服务消息发送方分布</div>
-                            <canvas id="yn_chart_newscat" height="260"></canvas>
+                            <canvas id="yn_chart_svc_sender" height="260"></canvas>
                         </div>
                     </div>
                     <div class="yn_chart_row" style="margin-top:16px;">
@@ -171,7 +171,7 @@
         var YN_API = '/api/yn_admin';
         var yn_token = localStorage.getItem('yn_admin_token') || '';
         var yn_admin_name = localStorage.getItem('yn_admin_name') || '';
-        var yn_state = { entity: 'news', page: 1, size: 8, pages: 1, editingId: 0 };
+        var yn_state = { entity: 'service', page: 1, size: 8, pages: 1, editingId: 0 };
 
         /* ---------- 实体字段配置（与后端校验规则一致） ---------- */
         var YN_ENTITIES = {
@@ -225,7 +225,11 @@
                     { name: 'yn_amount', label: '金额（元）', required: true, type: 'number' },
                     { name: 'yn_direction', label: '收支方向', required: true, type: 'select', options: ['支出', '收入'] },
                     { name: 'yn_category', label: '分类', required: true },
-                    { name: 'yn_tags', label: '标签（顿号分隔）' }
+                    { name: 'yn_tags', label: '标签（顿号分隔）' },
+                    { name: 'yn_order_title', label: '交易详情-服务名称（如 洗烘服务，可留空）' },
+                    { name: 'yn_order_addr', label: '交易详情-服务地址（可留空）' },
+                    { name: 'yn_order_qty', label: '交易详情-数量（如 共1件）' },
+                    { name: 'yn_order_status', label: '交易详情-订单状态（如 洗衣完成）' }
                 ],
                 rowHtml: function (r) {
                     return '<td>' + r.yn_id + '</td>' +
@@ -356,7 +360,7 @@
                 document.getElementById('yn_stat_income').textContent = d.income.toFixed(2);
                 document.getElementById('yn_stat_expense').textContent = d.expense.toFixed(2);
                 yn_drawTrend(d.trend_7d);
-                yn_drawNewsCat(d.service_by_sender);
+                yn_drawSvcSender(d.service_by_sender);
                 yn_drawCategory(d.expense_by_category);
             }).catch(function () { /* 401 已统一处理 */ });
         }
@@ -427,8 +431,8 @@
 
         /* 图表2：服务消息发送方分布（环形图） */
         var YN_PIE_COLORS = ['#1677ff', '#16a34a', '#f59e0b', '#8b5cf6', '#ff4d4f', '#0ea5e9'];
-        function yn_drawNewsCat(rows) {
-            var canvas = document.getElementById('yn_chart_newscat');
+        function yn_drawSvcSender(rows) {
+            var canvas = document.getElementById('yn_chart_svc_sender');
             var c = yn_setupCanvas(canvas, 260);
             var ctx = c.ctx, W = c.w, H = c.h;
             ctx.clearRect(0, 0, W, H);
@@ -566,9 +570,8 @@
         function yn_openEdit(entity, id) {
             yn_state.entity = entity;
             yn_state.editingId = id;
-            /* 从当前列表数据里找到这条记录回填（列表接口就是真实数据） */
-            var keyword = document.getElementById('yn_search_' + entity).value.trim();
-            yn_request('/' + YN_ENTITIES[entity].api + '?page=' + yn_state.page + '&size=50' + (keyword ? '&keyword=' + encodeURIComponent(keyword) : ''))
+            /* 按 id 精确取这一条记录回填（列表接口支持 ?id= 参数，不受当前页码影响） */
+            yn_request('/' + YN_ENTITIES[entity].api + '?id=' + id + '&page=1&size=1')
                 .then(function (res) {
                     var row = res.data.list.find(function (r) { return r.yn_id === id; });
                     if (!row) { alert('记录不存在'); return; }
@@ -625,6 +628,8 @@
                 }
                 console.log(isEdit ? '修改成功' : '新增成功');
                 document.getElementById('yn_modal_mask').classList.remove('show');
+                /* 新增的记录排在最前（第 1 页）：新增后跳回第 1 页，让用户立刻看到新记录 */
+                if (!isEdit) yn_state.page = 1;
                 yn_loadList(yn_state.entity);
             }).catch(function () { /* 401 已统一处理 */ });
         }

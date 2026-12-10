@@ -137,6 +137,90 @@
     to { opacity: 1; transform: translateY(0); }
 }
 
+/* ========== 交易详情订单卡（服务订单类账单，如 U净） ========== */
+.yn_bd_mer_arrow {
+    font-style: normal;
+    font-size: 14px;
+    color: #c0c4cc;
+    margin-left: 2px;
+}
+.yn_bd_order_label {
+    margin-top: 14px;
+    font-size: 13px;
+    color: #999;
+}
+.yn_bd_order {
+    margin-top: 8px;
+    background: #f5f6f8;
+    border-radius: 10px;
+    padding: 12px;
+}
+.yn_bd_order_head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #111;
+}
+.yn_bd_order_icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.yn_bd_order_name {
+    font-weight: 600;
+}
+.yn_bd_order_head i {
+    font-style: normal;
+    color: #c0c4cc;
+}
+.yn_bd_order_status {
+    margin-left: auto;
+    font-size: 13px;
+    color: #999;
+}
+.yn_bd_order_body {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 12px;
+}
+.yn_bd_order_machine {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.yn_bd_order_machine svg {
+    width: 26px;
+    height: 26px;
+}
+.yn_bd_order_info {
+    flex: 1;
+    min-width: 0;
+}
+.yn_bd_order_title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111;
+}
+.yn_bd_order_addr {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #999;
+    line-height: 1.5;
+}
+.yn_bd_order_qty {
+    font-size: 13px;
+    color: #999;
+    flex-shrink: 0;
+}
+
 /* ========== 账单管理卡片 ========== */
 .yn_bd_manage {
     padding: 16px;
