@@ -21,7 +21,7 @@ const yn_getGalleryList = async (req, res) => {
     res.json({ code: 0, message: '查询成功', data: rows });
   } catch (err) {
     console.error('查询图文列表失败：', err.message);
-    res.json({ code: 1, message: '查询失败：' + err.message, data: [] });
+    res.json({ code: 1, message: '查询失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: [] });
   }
 };
 
@@ -39,7 +39,7 @@ const yn_getGalleryDetail = async (req, res) => {
     res.json({ code: 0, message: '查询成功', data: rows[0] });
   } catch (err) {
     console.error('查询图文详情失败：', err.message);
-    res.json({ code: 1, message: '查询失败：' + err.message, data: null });
+    res.json({ code: 1, message: '查询失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 };
 

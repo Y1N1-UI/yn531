@@ -32,7 +32,7 @@ async function yn_user_auth(req, res, next) {
     next();
   } catch (err) {
     console.error('【用户鉴权】校验异常：', err.message);
-    res.json({ code: 1, message: '鉴权异常：' + err.message, data: null });
+    res.json({ code: 1, message: '鉴权异常：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 

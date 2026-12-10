@@ -207,7 +207,7 @@ async function yn_recognizeSpeech(req, res) {
     });
   } catch (err) {
     console.error('【语音助手】异常：', err.message);
-    res.json({ code: 1, message: '服务器异常：' + err.message, data: null });
+    res.json({ code: 1, message: '服务器异常：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 

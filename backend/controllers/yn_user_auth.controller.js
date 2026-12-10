@@ -78,7 +78,7 @@ async function yn_getCaptcha(req, res) {
     res.json({ code: 0, message: '验证码获取成功', data: { captcha_id: id, image: image, ttl: 300 } });
   } catch (err) {
     console.error('【用户注册】验证码异常：', err.message);
-    res.json({ code: 1, message: '验证码获取失败：' + err.message, data: null });
+    res.json({ code: 1, message: '验证码获取失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 
@@ -128,7 +128,7 @@ async function yn_register(req, res) {
     res.json({ code: 0, message: '注册成功', data: { phone: phone } });
   } catch (err) {
     console.error('【用户注册】异常：', err.message);
-    res.json({ code: 1, message: '注册失败：' + err.message, data: null });
+    res.json({ code: 1, message: '注册失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 
@@ -166,7 +166,7 @@ async function yn_login(req, res) {
     });
   } catch (err) {
     console.error('【用户登录】异常：', err.message);
-    res.json({ code: 1, message: '登录失败：' + err.message, data: null });
+    res.json({ code: 1, message: '登录失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 

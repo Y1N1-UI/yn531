@@ -75,10 +75,10 @@ async function yn_uploadKbFiles(req, res) {
       console.log('【知识库】解析完成：' + originalName + '，共 ' + chunks.length + ' 个分块');
       results.push({ filename: originalName, chunks: chunks.length, ok: true });
     } catch (err) {
-      console.error('【知识库】解析失败：' + originalName + '，' + err.message);
+      console.error('【知识库】解析失败：' + originalName + '，' + (err.message || '数据库连接失败，请检查 MySQL 服务'));
       await yn_pool.query(
         "INSERT INTO yn_kb_files (yn_filename, yn_filetype, yn_filesize, yn_chunk_count, yn_status, yn_source) VALUES (?, ?, ?, 0, ?, '上传')",
-        [originalName, ext.slice(1), file.size, '失败：' + err.message.slice(0, 85)]
+        [originalName, ext.slice(1), file.size, '失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务').slice(0, 85)]
       );
       try { fs.unlinkSync(file.path); } catch (e) { /* ignore */ }
       results.push({ filename: originalName, ok: false, error: err.message });
@@ -95,7 +95,7 @@ async function yn_getKbFiles(req, res) {
     res.json({ code: 0, message: '查询成功', data: rows });
   } catch (err) {
     console.error('【知识库】查询文件列表失败：', err.message);
-    res.json({ code: 1, message: '查询失败：' + err.message, data: [] });
+    res.json({ code: 1, message: '查询失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: [] });
   }
 }
 
@@ -120,7 +120,7 @@ async function yn_deleteKbFile(req, res) {
     res.json({ code: 0, message: '删除成功', data: null });
   } catch (err) {
     console.error('【知识库】删除失败：', err.message);
-    res.json({ code: 1, message: '删除失败：' + err.message, data: null });
+    res.json({ code: 1, message: '删除失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 
@@ -177,7 +177,7 @@ async function yn_kbAsk(req, res) {
     });
   } catch (err) {
     console.error('【知识库问答】异常：', err.message);
-    const tip = err.status === 429 ? '请求过于频繁，请稍后再试' : 'AI 接口调用失败：' + err.message;
+    const tip = err.status === 429 ? '请求过于频繁，请稍后再试' : 'AI 接口调用失败：' + (err.message || '上游服务调用异常，请稍后再试');
     res.json({ code: Number(err.code || 1), message: tip, data: null });
   }
 }

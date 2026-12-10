@@ -133,7 +133,7 @@ async function yn_recognizeImage(req, res) {
     });
   } catch (err) {
     console.error('【票据识别】异常：', err.message);
-    const tip = err.status === 429 ? '请求过于频繁，请稍后再试' : '票据识别失败：' + err.message;
+    const tip = err.status === 429 ? '请求过于频繁，请稍后再试' : '票据识别失败：' + (err.message || '上游服务调用异常，请稍后再试');
     res.json({ code: Number(err.code || 1), message: tip, data: null });
   }
 }

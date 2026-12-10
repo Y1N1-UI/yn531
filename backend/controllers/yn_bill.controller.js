@@ -65,7 +65,7 @@ async function yn_parseBill(req, res) {
     });
   } catch (err) {
     console.error('【账单分析】异常：', err.message);
-    const tip = err.status === 429 ? '请求过于频繁，请稍后再试' : '账单分析失败：' + err.message;
+    const tip = err.status === 429 ? '请求过于频繁，请稍后再试' : '账单分析失败：' + (err.message || '上游服务调用异常，请稍后再试');
     res.json({ code: Number(err.code || 1), message: tip, data: null });
   }
 }
@@ -80,7 +80,7 @@ async function yn_listBills(req, res) {
     res.json({ code: 0, message: '查询成功', data: rows });
   } catch (err) {
     console.error('【账单分析】查询记录失败：', err.message);
-    res.json({ code: 1, message: '查询失败：' + err.message, data: [] });
+    res.json({ code: 1, message: '查询失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: [] });
   }
 }
 

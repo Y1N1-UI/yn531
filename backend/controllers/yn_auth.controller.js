@@ -60,7 +60,7 @@ async function yn_adminLogin(req, res) {
     });
   } catch (err) {
     console.error('【后台登录】异常：', err.message);
-    res.json({ code: 1, message: '登录失败：' + err.message, data: null });
+    res.json({ code: 1, message: '登录失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 
@@ -103,7 +103,7 @@ async function yn_adminRegister(req, res) {
     res.json({ code: 0, message: '注册成功，请使用新账号登录', data: { username: username } });
   } catch (err) {
     console.error('【后台注册】异常：', err.message);
-    res.json({ code: 1, message: '注册失败：' + err.message, data: null });
+    res.json({ code: 1, message: '注册失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 
@@ -116,7 +116,7 @@ async function yn_adminLogout(req, res) {
     console.log('【后台登录】管理员已退出登录');
     res.json({ code: 0, message: '已退出登录', data: null });
   } catch (err) {
-    res.json({ code: 1, message: '退出失败：' + err.message, data: null });
+    res.json({ code: 1, message: '退出失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 

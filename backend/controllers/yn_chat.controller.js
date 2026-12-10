@@ -25,7 +25,7 @@ async function yn_listSessions(req, res) {
     res.json({ code: 0, message: '查询成功', data: rows });
   } catch (err) {
     console.error('【会话】查询失败：', err.message);
-    res.json({ code: 1, message: '查询失败：' + err.message, data: [] });
+    res.json({ code: 1, message: '查询失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: [] });
   }
 }
 
@@ -37,7 +37,7 @@ async function yn_createSession(req, res) {
     res.json({ code: 0, message: '创建成功', data: row });
   } catch (err) {
     console.error('【会话】创建失败：', err.message);
-    res.json({ code: 1, message: '创建失败：' + err.message, data: null });
+    res.json({ code: 1, message: '创建失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 

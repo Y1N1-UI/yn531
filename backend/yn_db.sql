@@ -222,15 +222,16 @@ CREATE TABLE yn_bill_records (
   yn_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='智能账单记录表';
 
+-- 账单日期使用相对当天（CURDATE）的偏移，保证"近 7 日"图表演示时永远有数据
 INSERT INTO yn_bill_records (yn_raw_text, yn_date, yn_merchant, yn_amount, yn_direction, yn_category, yn_tags, yn_confidence, yn_need_review, yn_provider) VALUES
-('昨天中午在星巴克买了杯拿铁 32 元', '2026-12-01', '星巴克', 32.00, '支出', '餐饮', '咖啡、线下', 0.95, 0, 'siliconflow'),
-('晚上打车回家 28.6 元', '2026-12-01', '网约车', 28.60, '支出', '交通', '打车', 0.92, 0, 'siliconflow'),
-('今天发工资 8500 元', '2026-12-02', '公司', 8500.00, '收入', '工资', '工资', 0.96, 0, 'siliconflow'),
-('盒马买菜 156.8 元', '2026-12-02', '盒马鲜生', 156.80, '支出', '购物', '生鲜', 0.90, 0, 'siliconflow'),
-('交电费 89.5 元', '2026-12-02', '国家电网', 89.50, '支出', '居住', '水电', 0.88, 0, 'siliconflow'),
-('看电影两张票 78 元', '2026-12-03', '电影院', 78.00, '支出', '娱乐', '电影', 0.90, 0, 'siliconflow'),
-('药房买感冒药 45 元', '2026-12-03', 'XX大药房', 45.00, '支出', '医疗', '药品', 0.85, 0, 'siliconflow'),
-('给妈妈转账 200 元', '2026-12-04', '妈妈', 200.00, '支出', '人情', '转账', 0.93, 0, 'siliconflow');
+('昨天中午在星巴克买了杯拿铁 32 元', CURDATE() - INTERVAL 6 DAY, '星巴克', 32.00, '支出', '餐饮', '咖啡、线下', 0.95, 0, 'siliconflow'),
+('晚上打车回家 28.6 元', CURDATE() - INTERVAL 6 DAY, '网约车', 28.60, '支出', '交通', '打车', 0.92, 0, 'siliconflow'),
+('今天发工资 8500 元', CURDATE() - INTERVAL 5 DAY, '公司', 8500.00, '收入', '工资', '工资', 0.96, 0, 'siliconflow'),
+('盒马买菜 156.8 元', CURDATE() - INTERVAL 5 DAY, '盒马鲜生', 156.80, '支出', '购物', '生鲜', 0.90, 0, 'siliconflow'),
+('交电费 89.5 元', CURDATE() - INTERVAL 4 DAY, '国家电网', 89.50, '支出', '居住', '水电', 0.88, 0, 'siliconflow'),
+('看电影两张票 78 元', CURDATE() - INTERVAL 3 DAY, '电影院', 78.00, '支出', '娱乐', '电影', 0.90, 0, 'siliconflow'),
+('药房买感冒药 45 元', CURDATE() - INTERVAL 2 DAY, 'XX大药房', 45.00, '支出', '医疗', '药品', 0.85, 0, 'siliconflow'),
+('给妈妈转账 200 元', CURDATE() - INTERVAL 1 DAY, '妈妈', 200.00, '支出', '人情', '转账', 0.93, 0, 'siliconflow');
 
 -- ---------------------------------------------------------------------
 -- 7. 语音助手日志表

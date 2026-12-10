@@ -18,7 +18,7 @@ const yn_getNewsCategories = async (req, res) => {
     res.json({ code: 0, message: '查询成功', data: rows });
   } catch (err) {
     console.error('查询资讯分类失败：', err.message);
-    res.json({ code: 1, message: '查询失败：' + err.message, data: [] });
+    res.json({ code: 1, message: '查询失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: [] });
   }
 };
 
@@ -61,7 +61,7 @@ const yn_getNewsList = async (req, res) => {
     });
   } catch (err) {
     console.error('查询新闻列表失败：', err.message);
-    res.json({ code: 1, message: '查询失败：' + err.message, data: { list: [], total: 0, page: 1, size: 6, pages: 1 } });
+    res.json({ code: 1, message: '查询失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: { list: [], total: 0, page: 1, size: 6, pages: 1 } });
   }
 };
 
@@ -93,7 +93,7 @@ const yn_getNewsDetail = async (req, res) => {
     res.json({ code: 0, message: '查询成功', data: Object.assign(rows[0], { related: related }) });
   } catch (err) {
     console.error('查询新闻详情失败：', err.message);
-    res.json({ code: 1, message: '查询失败：' + err.message, data: null });
+    res.json({ code: 1, message: '查询失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 };
 

@@ -34,7 +34,7 @@ const yn_testConnection = async (req, res) => {
     });
   } catch (err) {
     console.error('数据库连接失败：', err.message);
-    res.json({ code: 1, message: '数据库连接失败：' + err.message, data: {} });
+    res.json({ code: 1, message: '数据库连接失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: {} });
   }
 };
 
@@ -52,7 +52,7 @@ const yn_health = async (req, res) => {
     });
   } catch (err) {
     console.error('数据库健康检查失败：', err.message);
-    res.json({ code: 1, message: '数据库连接失败：' + err.message, data: {} });
+    res.json({ code: 1, message: '数据库连接失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: {} });
   }
 };
 

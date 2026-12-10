@@ -139,7 +139,7 @@ async function yn_adminList(req, res) {
     });
   } catch (err) {
     console.error('【后台管理】查询异常：', err.message);
-    res.json({ code: 1, message: '查询失败：' + err.message, data: null });
+    res.json({ code: 1, message: '查询失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 
@@ -159,7 +159,7 @@ async function yn_adminCreate(req, res) {
     res.json({ code: 0, message: '新增成功', data: { yn_id: ins.insertId } });
   } catch (err) {
     console.error('【后台管理】新增异常：', err.message);
-    res.json({ code: 1, message: '新增失败：' + err.message, data: null });
+    res.json({ code: 1, message: '新增失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 
@@ -182,7 +182,7 @@ async function yn_adminUpdate(req, res) {
     res.json({ code: upd.affectedRows ? 0 : 4004, message: upd.affectedRows ? '修改成功' : '记录不存在', data: null });
   } catch (err) {
     console.error('【后台管理】修改异常：', err.message);
-    res.json({ code: 1, message: '修改失败：' + err.message, data: null });
+    res.json({ code: 1, message: '修改失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 
@@ -198,7 +198,7 @@ async function yn_adminDelete(req, res) {
     res.json({ code: del.affectedRows ? 0 : 4004, message: del.affectedRows ? '删除成功' : '记录不存在', data: null });
   } catch (err) {
     console.error('【后台管理】删除异常：', err.message);
-    res.json({ code: 1, message: '删除失败：' + err.message, data: null });
+    res.json({ code: 1, message: '删除失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 
@@ -250,7 +250,7 @@ async function yn_adminStats(req, res) {
     });
   } catch (err) {
     console.error('【后台管理】统计异常：', err.message);
-    res.json({ code: 1, message: '统计失败：' + err.message, data: null });
+    res.json({ code: 1, message: '统计失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
   }
 }
 
