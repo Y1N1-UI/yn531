@@ -116,7 +116,7 @@
         var avatar = document.createElement('div');
         avatar.className = 'yn_ai_avatar';
         var img = document.createElement('img');
-        img.src = role === 'user' ? 'images/yn_img_avatar.png' : 'images/ai.png';
+        img.src = role === 'user' ? 'images/yn_img_avatar.png' : 'images/yn_icon_star4.png';
         img.alt = role === 'user' ? '我' : 'AI';
         avatar.appendChild(img);
 
@@ -148,7 +148,7 @@
         var avatar = document.createElement('div');
         avatar.className = 'yn_ai_avatar';
         var img = document.createElement('img');
-        img.src = 'images/ai.png';
+        img.src = 'images/yn_icon_star4.png';
         img.alt = 'AI';
         avatar.appendChild(img);
 
