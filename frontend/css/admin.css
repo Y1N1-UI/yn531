@@ -547,16 +547,3 @@ input, select {
     color: #fff;
 }
 .yn_confirm_btn:hover { background: #3d8bff; }
-
-
-/* 后台页脚：项目与作者信息 */
-.yn_admin_footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 24px 22px;
-    margin-top: 8px;
-    border-top: 1px solid #eef1f5;
-    color: #9aa3ad;
-    font-size: 12px;
-}
