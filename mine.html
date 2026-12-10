@@ -261,7 +261,7 @@
                         console.log('当前用户接口返回：', res);
                         if (res.code === 0) {
                             yn_logged_in = true;
-                            yn_name_el.textContent = '支付宝用户';
+                            yn_name_el.textContent = res.data.nickname || '支付宝用户';
                             yn_chip_el.textContent = res.data.phone_masked;
                         } else {
                             // token 失效：清理并显示未登录
