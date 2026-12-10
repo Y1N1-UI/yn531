@@ -344,6 +344,16 @@
             yn_fetchRecommendList(tab).then(data => {
                 console.log('推荐内容接口返回：', data);
                 const yn_container = document.getElementById('yn_recommend_content');
+                // 接口不可用（后端关闭 / 离线静态访问）：推荐来自图文表，不写死兜底，只提示模式
+                if (!data.length) {
+                    yn_container.innerHTML = `
+                        <div class="yn_rec_hint">
+                            推荐内容需要后端接口，当前为离线静态模式<br>
+                            <span>启动后端 node app.js 后刷新即可看到推荐</span>
+                        </div>
+                    `;
+                    return;
+                }
                 yn_container.innerHTML = data.map(item => `
                     <div class="yn_rec_card">
                         <img class="yn_rec_img" src="${item.img}" alt="推荐内容">
