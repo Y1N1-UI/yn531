@@ -117,6 +117,21 @@
     border-radius: 50%;
     flex-shrink: 0;
 }
+/* 通知消息：蓝色圆形白铃铛（与截图一致） */
+.yn_session_bell {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #5c9bff, #1677ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.yn_session_bell svg {
+    width: 24px;
+    height: 24px;
+}
 .yn_session_body {
     flex: 1;
     min-width: 0;

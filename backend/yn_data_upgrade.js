@@ -40,9 +40,17 @@ async function yn_main() {
     await yn_addColumn('yn_gallery', 'yn_hot',
       "yn_hot INT NOT NULL DEFAULT 0 COMMENT '热度（首页推荐显示）' AFTER yn_author");
 
-    // ---------- 2. 用户余额 ----------
-    await yn_pool.query("UPDATE yn_users SET yn_balance = 19.02 WHERE yn_phone = '13050455845'");
-    console.log('已设置演示账号 13050455845 的余额为 19.02');
+    // ---------- 2. 演示账号：密码 / 昵称 / 余额与 yn_db.sql 种子保持一致 ----------
+    // sha256('yn531salt' + 'yn123456')
+    const yn_demo_hash = '617cea4da8ec96dc0e1747d533171c56bbb946c68d7be9f91261eafd16530761';
+    await yn_pool.query(
+      "INSERT INTO yn_users (yn_phone, yn_password_hash, yn_salt, yn_nickname, yn_balance) " +
+      "VALUES ('13050455845', ?, 'yn531salt', '杨楠', 19.02) " +
+      "ON DUPLICATE KEY UPDATE yn_password_hash = VALUES(yn_password_hash), yn_salt = VALUES(yn_salt), " +
+      "yn_nickname = VALUES(yn_nickname), yn_balance = VALUES(yn_balance)",
+      [yn_demo_hash]
+    );
+    console.log('已同步演示账号 13050455845：密码 yn123456 / 昵称杨楠 / 余额 19.02');
 
     // ---------- 3. 支付消息商家图标 ----------
     const yn_icons = [

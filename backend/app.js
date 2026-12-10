@@ -15,7 +15,6 @@ const cors = require('cors');
 
 const yn_indexRoutes = require('./routes/yn_index.routes');
 const yn_databaseRoutes = require('./routes/yn_database.routes');
-const yn_newsRoutes = require('./routes/yn_news.routes');
 const yn_galleryRoutes = require('./routes/yn_gallery.routes');
 const yn_chatRoutes = require('./routes/yn_chat.routes');
 const yn_kbRoutes = require('./routes/yn_kb.routes');
@@ -42,7 +41,6 @@ yn_app.use(express.static(path.join(__dirname, '..', 'frontend')));
 // 所有业务接口统一以 /api 为前缀
 yn_app.use('/api', yn_indexRoutes);
 yn_app.use('/api', yn_databaseRoutes);
-yn_app.use('/api', yn_newsRoutes);
 yn_app.use('/api', yn_galleryRoutes);
 yn_app.use('/api', yn_chatRoutes);
 yn_app.use('/api', yn_kbRoutes);

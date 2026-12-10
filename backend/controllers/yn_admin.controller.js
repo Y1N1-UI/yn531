@@ -46,19 +46,6 @@ const yn_entities = {
       yn_balance: { label: '可用余额（元）', type: 'number', min: 0, default: 0 }
     }
   },
-  news: {
-    table: 'yn_news',
-    label: '资讯',
-    keyword_fields: ['yn_title', 'yn_summary', 'yn_source'],
-    order: 'yn_publish_date DESC, yn_id DESC',
-    fields: {
-      yn_title: { label: '标题', required: true, max: 200 },
-      yn_summary: { label: '摘要', required: true, max: 500 },
-      yn_source: { label: '来源', required: true, max: 100 },
-      yn_publish_date: { label: '发布日期', required: true, type: 'date' },
-      yn_category: { label: '分类', required: true, max: 50 }
-    }
-  },
   gallery: {
     table: 'yn_gallery',
     label: '生活图文',
@@ -84,7 +71,11 @@ const yn_entities = {
       yn_amount: { label: '金额', required: true, type: 'number', min: 0 },
       yn_direction: { label: '收支方向', required: true, enum: ['收入', '支出'] },
       yn_category: { label: '分类', required: true, max: 20 },
-      yn_tags: { label: '标签', max: 120, default: '' }
+      yn_tags: { label: '标签', max: 120, default: '' },
+      yn_order_title: { label: '交易详情-服务名称（如 洗烘服务）', max: 80, default: '' },
+      yn_order_addr: { label: '交易详情-服务地址', max: 200, default: '' },
+      yn_order_qty: { label: '交易详情-数量（如 共1件）', max: 20, default: '' },
+      yn_order_status: { label: '交易详情-订单状态（如 洗衣完成）', max: 30, default: '' }
     }
   }
 };
@@ -145,9 +136,14 @@ async function yn_adminList(req, res) {
     const size = Math.min(Math.max(Number(req.query.size || 8), 1), 50);
     const keyword = String(req.query.keyword || '').trim();
     const direction = String(req.query.direction || '').trim(); // 账单可按 收入/支出 过滤
+    const idFilter = Number(req.query.id || 0);                 // 精确按 id 取一条（编辑弹窗回填用）
 
     const where = [];
     const params = [];
+    if (idFilter) {
+      where.push('yn_id = ?');
+      params.push(idFilter);
+    }
     if (keyword) {
       const likes = entity.keyword_fields.map(f => f + ' LIKE ?');
       entity.keyword_fields.forEach(() => params.push('%' + keyword + '%'));

@@ -74,7 +74,8 @@ async function yn_parseBill(req, res) {
 const YN_BILL_FIELDS = `yn_id, yn_date, yn_merchant, yn_icon, yn_amount, yn_direction, yn_category, yn_tags,
   yn_confidence, yn_need_review, yn_provider, yn_created_at,
   DATE_FORMAT(yn_pay_time, '%Y-%m-%d %H:%i:%s') AS yn_pay_time,
-  yn_pay_method, yn_goods, yn_acquirer, yn_clearing, yn_payee_full, yn_counterparty, yn_status, yn_reward`;
+  yn_pay_method, yn_goods, yn_acquirer, yn_clearing, yn_payee_full, yn_counterparty, yn_status, yn_reward,
+  yn_order_title, yn_order_addr, yn_order_qty, yn_order_status`;
 
 async function yn_listBills(req, res) {
   try {

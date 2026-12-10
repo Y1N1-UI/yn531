@@ -198,15 +198,11 @@
                     <a class="yn_cell" data-link="${item.link}" data-name="${item.name}">
                         <img class="yn_cell_icon" src="${item.icon}" alt="${item.name}">
                         <span class="yn_cell_name">${item.name}</span>
-                        ${item.name === '总资产' || item.name === '余额'
-                            ? '<span class="yn_cell_value" data-role="balance">未登录</span>'
-                            : ''}
                         ${item.tip ? `<span class="yn_cell_tip">${item.tip}</span>` : ''}
                         <i class="yn_row_arrow"></i>
                     </a>
                 `).join('');
                 bindCells();
-                yn_loadBalanceNumbers();
             });
         }
 
@@ -225,44 +221,7 @@
             });
         }
 
-        /* ========== JS效果4：资产数字（余额属私密数据，登录后才显示真实数字） ========== */
-        // 未登录：cells 显示「未登录」；登录后调 GET /api/yn_balance 显示真实余额；接口不可用显示 --
-        function yn_loadBalanceNumbers() {
-            const yn_els = document.querySelectorAll('#yn_asset_card [data-role="balance"]');
-            const yn_tk = localStorage.getItem('yn_token') || '';
-            if (!yn_tk) {
-                yn_els.forEach(el => {
-                    el.textContent = '未登录';
-                    el.classList.add('yn_cell_value_guest');
-                });
-                return;
-            }
-            fetch('/api/yn_balance', { headers: { 'Authorization': 'Bearer ' + yn_tk } })
-                .then(r => r.json())
-                .then(res => {
-                    console.log('我的页余额接口返回：', res);
-                    if (res.code === 401) {
-                        localStorage.removeItem('yn_token');
-                        yn_els.forEach(el => { el.textContent = '未登录'; el.classList.add('yn_cell_value_guest'); });
-                        return;
-                    }
-                    if (res.code !== 0 || !res.data) throw new Error(res.message || '余额查询失败');
-                    yn_els.forEach(el => {
-                        el.textContent = '¥' + res.data.balance_text;
-                        el.classList.remove('yn_cell_value_guest');
-                    });
-                })
-                .catch(err => {
-                    // 后端关闭 / 无网络：私密数字不做写死兜底
-                    console.error('我的页余额接口异常：', err);
-                    yn_els.forEach(el => {
-                        el.textContent = '--';
-                        el.classList.add('yn_cell_value_guest');
-                    });
-                });
-        }
-
-        /* ========== JS效果5：点击交互 ========== */
+        /* ========== JS效果4：点击交互 ========== */
         function bindCells() {
             document.querySelectorAll('#yn_asset_card .yn_cell').forEach(cell => {
                 cell.addEventListener('click', () => {
