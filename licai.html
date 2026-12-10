@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <!-- 姓名：杨楠 | 学号：24001010531 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
 <html lang="zh-CN">
 <head>
@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>24001010531 杨楠 - 支付宝理财页</title>
     <link rel="icon" href="data:images/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231677ff'/><text x='50' y='65' font-size='40' text-anchor='middle' fill='white' font-weight='bold'>支</text></svg>">
-    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/yn_common.css">
     <link rel="stylesheet" href="css/licai.css">
 </head>
 <body>
@@ -60,14 +60,98 @@
                 <div class="yn_app_row" id="yn_app_row2"></div>
             </div>
 
-            <!-- 股票卡片（直接使用本地截图素材） -->
+            <!-- 股票卡片（纯 CSS + 图标绘制，不使用截图素材） -->
             <div class="yn_stock_card" id="yn_stock_card">
-                <img class="yn_card_img" src="images/股票1.png" alt="股票">
+                <div class="yn_stock_head">
+                    <span class="yn_stock_logo">A</span>
+                    <span class="yn_stock_title">股票</span>
+                    <span class="yn_stock_sub">蚂蚁官方股票频道</span>
+                    <span class="yn_stock_open"><b>1</b>分钟开户 ›</span>
+                </div>
+                <div class="yn_stock_gift">
+                    <div class="yn_gift_left">
+                        <div class="yn_gift_name">新客礼包</div>
+                        <div class="yn_gift_coin">6.88<i>%</i></div>
+                        <div class="yn_gift_link">专享券商理财 ›</div>
+                    </div>
+                    <div class="yn_gift_right">
+                        <div class="yn_gift_name yn_gift_center">股票开户</div>
+                        <div class="yn_gift_steps">
+                            <span class="yn_step_line"></span>
+                            <span class="yn_step">看行情</span>
+                            <span class="yn_step yn_step_act">极速申请</span>
+                            <span class="yn_step">开户成功</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="yn_stock_market">
+                    <div class="yn_market_col">
+                        <div class="yn_index_num">3600.62 <em>-0.50%</em></div>
+                        <div class="yn_col_label">创指 ›</div>
+                    </div>
+                    <div class="yn_market_col">
+                        <div class="yn_col_label">今日成交</div>
+                        <div class="yn_deal_num">1.57 万亿</div>
+                    </div>
+                    <div class="yn_market_col">
+                        <div class="yn_temp_row"><span class="yn_temp_icon"></span>市场温度</div>
+                        <div class="yn_temp_num">36℃ <em>微凉</em></div>
+                    </div>
+                </div>
+                <div class="yn_stock_rank">
+                    <div class="yn_rank_item">
+                        <div class="yn_rank_name"><i class="yn_rank_no yn_no1">1</i>凌赫**</div>
+                        <div class="yn_rank_profit">+100.00元</div>
+                        <div class="yn_rank_stock">中金黄金</div>
+                    </div>
+                    <div class="yn_rank_item">
+                        <div class="yn_rank_name"><i class="yn_rank_no yn_no2">2</i>翊然**</div>
+                        <div class="yn_rank_profit">+100.00元</div>
+                        <div class="yn_rank_stock">深南电路</div>
+                    </div>
+                    <div class="yn_rank_item">
+                        <div class="yn_rank_name"><i class="yn_rank_no yn_no3">3</i>不乖**</div>
+                        <div class="yn_rank_profit">+100.00元</div>
+                        <div class="yn_rank_stock">歌尔股份</div>
+                    </div>
+                </div>
+                <div class="yn_stock_foot">
+                    <span class="yn_foot_coin"></span>
+                    <span class="yn_foot_text">我的体验金 <b>1000.00</b> 元</span>
+                    <span class="yn_foot_link">立即领取 ›</span>
+                </div>
             </div>
 
-            <!-- 安稳理财卡片（直接使用本地截图素材） -->
+            <!-- 安稳理财卡片（纯 CSS 绘制，不使用截图素材） -->
             <div class="yn_stable_card" id="yn_stable_card">
-                <img class="yn_card_img" src="images/安稳理财.png" alt="安稳理财">
+                <div class="yn_stable_head">
+                    <span class="yn_stable_title">安稳理财</span>
+                    <span class="yn_stable_slogan">追求又稳又赚</span>
+                    <span class="yn_stable_more">›</span>
+                </div>
+                <div class="yn_prod">
+                    <div class="yn_prod_name">保稳盈｜新华养老盈佳C... <i class="yn_tag">大牌保司出品</i><i class="yn_tag">收益稳定</i></div>
+                    <div class="yn_prod_row">
+                        <div class="yn_prod_rate"><b>+4.00</b><i>%</i><small>上年结算年化收益</small></div>
+                        <div class="yn_prod_desc"><b>账户100%正收益</b><small>建议持有｜储蓄型保险</small></div>
+                    </div>
+                </div>
+                <div class="yn_hot_banner"><b>热销好品</b><span>连续四年结算利率4%+</span></div>
+                <div class="yn_prod">
+                    <div class="yn_prod_name">保稳盈｜新华养老盈佳C... <i class="yn_tag">追求赚更高</i><i class="yn_tag">定期保本正收益</i></div>
+                    <div class="yn_prod_row">
+                        <div class="yn_prod_rate"><b>+3.60</b><i>%</i><small>预估年化收益率</small></div>
+                        <div class="yn_prod_desc"><b>账户100%正收益</b><small>建议持有｜储蓄型保险</small></div>
+                    </div>
+                </div>
+                <div class="yn_prod">
+                    <div class="yn_prod_name">太平稳盈宝三年保本3号 <i class="yn_tag">收益名列前茅</i><i class="yn_tag">央企出品</i></div>
+                    <div class="yn_prod_row">
+                        <div class="yn_prod_rate"><b>7.20%~9.90%</b><i>3年</i><small>3年累计参考收益水平</small></div>
+                        <div class="yn_prod_desc"><b>&nbsp;</b><small>建议持有｜储蓄型保险</small></div>
+                    </div>
+                </div>
+                <div class="yn_hot_banner"><b>热销好品</b><span>同类产品银行热销超千亿</span></div>
             </div>
         </div>
 
@@ -76,19 +160,19 @@
         <!-- 底部导航 -->
         <div class="yn_bottom_nav">
             <a class="yn_nav_item" href="index.html">
-                <img src="images/首页.png" alt="首页"><span>首页</span>
+                <i class="iconfont icon-shouye yn_nav_icon"></i><span>首页</span>
             </a>
             <a class="yn_nav_item active" href="licai.html">
-                <img src="images/理财1.png" alt="理财"><span>理财</span>
+                <i class="iconfont icon-licai yn_nav_icon"></i><span>理财</span>
             </a>
             <a class="yn_nav_item" href="video.html">
-                <img src="images/视频.png" alt="视频"><span>视频</span>
+                <i class="iconfont icon-shipin yn_nav_icon"></i><span>视频</span>
             </a>
             <a class="yn_nav_item" href="message.html">
-                <img src="images/消息.png" alt="消息"><span>消息</span>
+                <i class="iconfont icon-xiaoxi yn_nav_icon"></i><span>消息</span>
             </a>
             <a class="yn_nav_item" href="mine.html">
-                <img src="images/我的.png" alt="我的"><span>我的</span>
+                <i class="iconfont icon-wode yn_nav_icon"></i><span>我的</span>
             </a>
         </div>
 

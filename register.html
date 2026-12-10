@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <!--
   文件：register.html（支付宝注册页）
   姓名：杨楠 | 学号：24001010531
@@ -9,7 +9,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>注册 - 支付宝</title>
-    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/yn_common.css">
     <link rel="stylesheet" href="css/login.css">
 </head>
 <body>
@@ -94,7 +94,7 @@
                     yn_captcha_id = res.data.captcha_id;
                     document.getElementById('yn_captcha_img').src = res.data.image;
                 } else {
-                    yn_showToast(res.msg || '验证码获取失败');
+                    yn_showToast(res.message || '验证码获取失败');
                 }
             }).catch(err => {
                 console.error('验证码接口异常：', err);
@@ -164,7 +164,7 @@
                         yn_showToast('注册成功');
                         setTimeout(() => { window.location.href = 'login.html'; }, 800);
                     } else {
-                        yn_showToast(res.msg || '注册失败');
+                        yn_showToast(res.message || '注册失败');
                         // 验证码一次性使用，失败后刷新换新的
                         yn_loadCaptcha();
                         yn_captcha.value = '';

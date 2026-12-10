@@ -263,3 +263,15 @@
 .yn_news_meta .yn_svc_arrow {
     margin-left: auto;
 }
+
+/* 搜索栏「搜索」按钮（跳转列表页） */
+.yn_svc_search_go {
+    color: #fff;
+    background: var(--yn-blue);
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 15px;
+    padding: 5px 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+}

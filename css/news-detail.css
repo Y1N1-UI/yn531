@@ -89,3 +89,63 @@
 .yn_nd_spacer {
     height: 20px;
 }
+
+/* ========== 正文段落（多段，2026-12-10 新增 yn_content 正文渲染） ========== */
+.yn_nd_content .yn_nd_para {
+    margin-bottom: 14px;
+}
+.yn_nd_content .yn_nd_para:last-child {
+    margin-bottom: 0;
+}
+
+/* ========== 相关推荐（详情内容多于列表：同分类资讯跳转） ========== */
+.yn_nd_related {
+    margin: 16px 20px 0;
+    background: #f7f8fa;
+    border-radius: 14px;
+    padding: 14px 14px 6px;
+}
+.yn_nd_related_title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #262626;
+    margin-bottom: 8px;
+}
+.yn_nd_related_item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 0;
+    border-top: 1px solid #eceef1;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+.yn_nd_related_item:first-of-type {
+    border-top: none;
+}
+.yn_nd_related_item:active {
+    opacity: 0.65;
+}
+.yn_nd_related_cat {
+    flex-shrink: 0;
+    font-size: 11px;
+    color: var(--yn-blue);
+    background: #e8f1ff;
+    border-radius: 8px;
+    padding: 2px 8px;
+}
+.yn_nd_related_text {
+    flex: 1;
+    font-size: 13px;
+    color: #333;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.yn_nd_related_arrow {
+    flex-shrink: 0;
+    color: #b0b6bf;
+    font-size: 16px;
+}
