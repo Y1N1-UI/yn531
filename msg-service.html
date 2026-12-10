@@ -8,6 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="images/yn_favicon.svg">
     <link rel="stylesheet" href="css/yn_common.css">
     <link rel="stylesheet" href="css/msg-service.css">
+    <link rel="stylesheet" href="css/pay-message.css">
 </head>
 <body>
     <div class="yn_phone_container yn_scroll_page">
@@ -199,6 +200,102 @@
                 });
         }
 
+        /* ========== 支付消息 Tab：真实账单接口 GET /api/yn_bill/list?type=pay 驱动 ========== */
+        // 商户 -> 本地图标（全部本地素材，无外链）
+        const yn_pay_icons = {
+            '金玉廉零食驿站': 'images/yn_icon_shop.png',
+            '天猫校园东软店': 'images/yn_icon_shop.png',
+            '瑞幸咖啡': 'images/yn_icon_shop.png',
+            'U净': 'images/yn_icon_ujing.png',
+            '大连公交': 'images/yn_icon_travel.png'
+        };
+
+        // 支付时间 "2026-11-22 11:56:54" -> "11月22日 11:56"
+        function yn_pay_time_text(yn_text) {
+            const yn_m = String(yn_text || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+            if (!yn_m) return String(yn_text || '').slice(0, 10);
+            return Number(yn_m[2]) + '月' + Number(yn_m[3]) + '日 ' + yn_m[4] + ':' + yn_m[5];
+        }
+
+        // 渲染支付消息卡片（商户/时间 + 付款成功 + 金额 + 查看详情 + 付款方式/交易对象 + 支付奖励）
+        function yn_renderPayCards(yn_rows) {
+            if (!Array.isArray(yn_rows) || !yn_rows.length) {
+                document.getElementById('yn_svc_list').innerHTML = '';
+                document.getElementById('yn_svc_empty').textContent = '暂无支付消息';
+                document.getElementById('yn_svc_empty').style.display = 'block';
+                return;
+            }
+            document.getElementById('yn_svc_empty').style.display = 'none';
+            document.getElementById('yn_svc_list').innerHTML = yn_rows.map(item => `
+                <div class="yn_pay_card" data-id="${item.yn_id}">
+                    <div class="yn_pay_head">
+                        <img class="yn_pay_icon" src="${yn_pay_icons[item.yn_merchant] || 'images/yn_icon_bill.png'}" alt="${item.yn_merchant}">
+                        <div class="yn_pay_from">
+                            <div class="yn_pay_name">${item.yn_merchant}</div>
+                            <div class="yn_pay_time">${yn_pay_time_text(item.yn_pay_time)}</div>
+                        </div>
+                        <span class="yn_pay_dots" data-name="更多"><i></i><i></i><i></i></span>
+                    </div>
+                    <div class="yn_pay_state">${item.yn_direction === '收入' ? '收款成功' : '付款成功'}</div>
+                    <div class="yn_pay_amount">
+                        <span class="yn_pay_cur">¥</span><span class="yn_pay_num">${Number(item.yn_amount).toFixed(2)}</span>
+                    </div>
+                    <div class="yn_pay_more_link">查看详情<i>›</i></div>
+                    <div class="yn_pay_rows">
+                        <div class="yn_pay_row">
+                            <span class="yn_pay_key">付款方式</span>
+                            <span class="yn_pay_val">${item.yn_pay_method || '账户余额'}</span>
+                        </div>
+                        ${item.yn_counterparty ? `<div class="yn_pay_row">
+                            <span class="yn_pay_key">交易对象</span>
+                            <span class="yn_pay_val">${item.yn_counterparty}</span>
+                        </div>` : ''}
+                    </div>
+                    ${item.yn_reward ? `<div class="yn_pay_reward_row">
+                        <span class="yn_pay_key">本次奖励</span>
+                        <span class="yn_pay_reward_tag">红包</span>
+                        <span class="yn_pay_reward_text">${item.yn_reward}</span>
+                        <span class="yn_pay_reward_btn">去看看</span>
+                    </div>` : ''}
+                    <div class="yn_pay_foot">
+                        <span>支付奖励</span>
+                        <span class="yn_pay_pill">${item.yn_reward ? '领3元签到现金' : '领红包'}<i>›</i></span>
+                    </div>
+                </div>
+            `).join('');
+
+            // 点击卡片 / 查看详情 -> 账单详情页（URL 传参 ?id=）
+            document.querySelectorAll('.yn_pay_card').forEach(card => {
+                card.addEventListener('click', () => {
+                    window.location.href = 'bill-detail.html?id=' + card.dataset.id;
+                });
+            });
+            document.querySelectorAll('.yn_pay_dots').forEach(dots => {
+                dots.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    yn_showToast(dots.dataset.name);
+                });
+            });
+        }
+
+        // 拉取支付消息（与账单详情同一条数据链 yn_bill_records）
+        function yn_renderPayMessages() {
+            fetch('/api/yn_bill/list?type=pay&limit=20')
+                .then(r => r.json())
+                .then(res => {
+                    console.log('支付消息接口返回：', res);
+                    if (res.code === 0 && Array.isArray(res.data)) {
+                        yn_renderPayCards(res.data);
+                    } else {
+                        yn_renderPayCards([]);
+                    }
+                })
+                .catch(err => {
+                    console.error('支付消息接口异常：', err);
+                    yn_renderPayCards([]);
+                });
+        }
+
         // 兜底渲染（后端未启动时使用原写死数据，保证页面不空白）
         function yn_renderMock() {
             yn_fetchServiceMessages().then(data => {
@@ -247,7 +344,17 @@
             });
         }
 
-        /* ========== JS效果3：Tab切换（两个 Tab 共用同一条资讯数据链） ========== */
+        /* ========== JS效果3：Tab切换（服务消息＝资讯数据链，支付消息＝账单数据链） ========== */
+        let yn_current_tab = 'service';
+
+        function yn_renderCurrentTab() {
+            if (yn_current_tab === 'pay') {
+                yn_renderPayMessages();
+            } else {
+                yn_renderMessages();
+            }
+        }
+
         function yn_initTabs() {
             document.querySelectorAll('.yn_svc_tab').forEach(tab => {
                 tab.addEventListener('click', () => {
@@ -256,8 +363,9 @@
                     tab.classList.add('active');
                     document.getElementById('yn_svc_list').style.display = 'block';
                     document.getElementById('yn_svc_empty').style.display = 'none';
+                    yn_current_tab = tab.dataset.tab;
                     console.log('切换到：', tab.textContent);
-                    yn_renderMessages();
+                    yn_renderCurrentTab();
                 });
             });
         }
@@ -279,7 +387,7 @@
             document.getElementById('yn_svc_empty').textContent = '暂无支付消息';
             document.getElementById('yn_svc_empty').style.display = 'none';
             document.getElementById('yn_svc_list').style.display = 'block';
-            yn_renderMessages();
+            yn_renderCurrentTab();
         }
 
         function yn_initHeader() {
@@ -307,9 +415,16 @@
         }
 
         /* ========== 初始化 ========== */
-        yn_renderMessages();
+        // 支持 ?tab=pay 直接打开「支付消息」Tab（账单详情页返回时使用）
+        if (new URLSearchParams(location.search).get('tab') === 'pay') {
+            yn_current_tab = 'pay';
+            document.querySelectorAll('.yn_svc_tab').forEach(t => {
+                t.classList.toggle('active', t.dataset.tab === 'pay');
+            });
+        }
         yn_initTabs();
         yn_initHeader();
+        yn_renderCurrentTab();
     </script>
 </body>
 </html>

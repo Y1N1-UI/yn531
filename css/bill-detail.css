@@ -1,0 +1,298 @@
+/*
+ * 姓名：杨楠 | 学号：24001010531 | 时间：2026-12-10 | 大模型：GLM-5.3-Flash
+ * 说明：账单详情页样式（bill-detail.html 专用，一比一还原手机截图）
+ */
+
+/* ========== 页面底色与状态栏 ========== */
+.yn_bd_page {
+    background: #f7f8fa;
+}
+.yn_bd_status {
+    color: #111;
+}
+
+/* ========== 页头：返回 + 标题 + 全部账单 ========== */
+.yn_bd_header {
+    display: flex;
+    align-items: center;
+    padding: 6px 14px 10px;
+    flex-shrink: 0;
+}
+.yn_bd_back {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+}
+.yn_bd_title {
+    flex: 1;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 600;
+    color: #111;
+    margin-left: 22px;
+}
+.yn_bd_all {
+    font-size: 14px;
+    color: #666;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* ========== 卡片通用 ========== */
+.yn_bd_card {
+    background: #fff;
+    border-radius: 12px;
+    margin: 0 10px 10px;
+    padding: 20px 16px 6px;
+}
+.yn_bd_logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    margin: 2px auto 0;
+    object-fit: cover;
+    display: block;
+}
+.yn_bd_merchant {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 17px;
+    color: #111;
+    line-height: 1.4;
+}
+.yn_bd_amount {
+    margin-top: 6px;
+    text-align: center;
+    font-size: 34px;
+    font-weight: 500;
+    color: #111;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+}
+.yn_bd_amount.yn_bd_in {
+    color: #ff6a3d;
+}
+.yn_bd_state {
+    margin-top: 2px;
+    text-align: center;
+    font-size: 14px;
+    color: #999;
+}
+
+/* ========== 明细行 ========== */
+.yn_bd_rows {
+    margin-top: 16px;
+}
+.yn_bd_row {
+    display: flex;
+    align-items: flex-start;
+    padding: 7px 0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+.yn_bd_key {
+    width: 82px;
+    color: #999;
+    flex-shrink: 0;
+}
+.yn_bd_val {
+    flex: 1;
+    min-width: 0;
+    color: #111;
+    word-break: break-all;
+}
+.yn_bd_val_link {
+    color: #111;
+}
+.yn_bd_val_link i {
+    font-style: normal;
+    margin-left: 2px;
+    color: #c0c4cc;
+}
+.yn_bd_more {
+    padding: 6px 0 12px;
+    text-align: center;
+    font-size: 13px;
+    color: #999;
+    cursor: pointer;
+}
+.yn_bd_more i {
+    font-style: normal;
+    display: inline-block;
+    margin-left: 3px;
+    transition: transform 0.25s ease;
+}
+.yn_bd_more.open i {
+    transform: rotate(180deg);
+}
+.yn_bd_extra {
+    display: none;
+}
+.yn_bd_extra.show {
+    display: block;
+    animation: yn_bd_fade 0.3s ease;
+}
+@keyframes yn_bd_fade {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== 账单管理卡片 ========== */
+.yn_bd_manage {
+    padding: 16px;
+}
+.yn_bd_manage_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+.yn_bd_manage_title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111;
+}
+.yn_bd_manage_pill {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: #eaf4ff;
+    color: #1677ff;
+    font-size: 13px;
+    line-height: 18px;
+}
+.yn_bd_manage_pill i {
+    font-style: normal;
+    color: #7fb2ff;
+}
+
+/* 管理项 */
+.yn_bd_item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 0;
+    font-size: 15px;
+    color: #111;
+    border-bottom: 1px solid #f5f6f8;
+}
+.yn_bd_item:last-child {
+    border-bottom: none;
+}
+.yn_bd_item_val {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 14px;
+    color: #999;
+}
+.yn_bd_item_val.tip {
+    color: #1677ff;
+}
+.yn_bd_item_val i {
+    font-style: normal;
+    color: #c0c4cc;
+}
+
+/* 为您推荐 */
+.yn_bd_recommend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+    padding: 12px 12px;
+    border-radius: 10px;
+    background: #f5f6f8;
+    font-size: 14px;
+    color: #111;
+}
+.yn_bd_tags {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.yn_bd_tag {
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 13px;
+    color: #333;
+}
+.yn_bd_tag_add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 1px solid #d8dde5;
+    color: #999;
+    font-size: 14px;
+    line-height: 1;
+}
+
+/* 计入收支开关 */
+.yn_bd_switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    border-radius: 13px;
+    background: #1677ff;
+    cursor: pointer;
+    transition: background 0.25s ease;
+}
+.yn_bd_switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 22px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    transition: left 0.25s ease;
+}
+.yn_bd_switch.off {
+    background: #dcdfe6;
+}
+.yn_bd_switch.off::after {
+    left: 2px;
+}
+
+/* ========== 底部操作条 ========== */
+.yn_bd_bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid #f0f0f0;
+    flex-shrink: 0;
+}
+.yn_bd_bottom_btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #111;
+    cursor: pointer;
+}
+.yn_bd_bottom_btn svg {
+    width: 18px;
+    height: 18px;
+}
+.yn_bd_bottom_btn.blue {
+    color: #1677ff;
+}
+
+/* ========== 不存在 / 加载失败 ========== */
+.yn_bd_error {
+    display: none;
+    margin: 60px 16px;
+    text-align: center;
+    font-size: 14px;
+    color: #999;
+}
