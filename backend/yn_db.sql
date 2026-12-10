@@ -211,6 +211,15 @@ CREATE TABLE yn_bill_records (
   yn_id INT AUTO_INCREMENT PRIMARY KEY COMMENT '记录ID',
   yn_raw_text VARCHAR(500) COMMENT '原始自然语言',
   yn_date DATE NOT NULL COMMENT '交易日期',
+  yn_pay_time DATETIME NULL COMMENT '支付时间（支付消息/账单详情）',
+  yn_pay_method VARCHAR(32) NOT NULL DEFAULT '' COMMENT '付款方式',
+  yn_goods VARCHAR(80) NOT NULL DEFAULT '' COMMENT '商品说明',
+  yn_acquirer VARCHAR(64) NOT NULL DEFAULT '' COMMENT '收单机构',
+  yn_clearing VARCHAR(64) NOT NULL DEFAULT '' COMMENT '清算机构',
+  yn_payee_full VARCHAR(128) NOT NULL DEFAULT '' COMMENT '收款方全称',
+  yn_counterparty VARCHAR(64) NOT NULL DEFAULT '' COMMENT '交易对象',
+  yn_status VARCHAR(16) NOT NULL DEFAULT '交易成功' COMMENT '交易状态',
+  yn_reward VARCHAR(64) NOT NULL DEFAULT '' COMMENT '支付奖励文案',
   yn_merchant VARCHAR(80) NOT NULL COMMENT '商家',
   yn_amount DECIMAL(10,2) NOT NULL COMMENT '金额',
   yn_direction VARCHAR(10) NOT NULL COMMENT '支出/收入',
@@ -232,6 +241,21 @@ INSERT INTO yn_bill_records (yn_raw_text, yn_date, yn_merchant, yn_amount, yn_di
 ('看电影两张票 78 元', CURDATE() - INTERVAL 3 DAY, '电影院', 78.00, '支出', '娱乐', '电影', 0.90, 0, 'siliconflow'),
 ('药房买感冒药 45 元', CURDATE() - INTERVAL 2 DAY, 'XX大药房', 45.00, '支出', '医疗', '药品', 0.85, 0, 'siliconflow'),
 ('给妈妈转账 200 元', CURDATE() - INTERVAL 1 DAY, '妈妈', 200.00, '支出', '人情', '转账', 0.93, 0, 'siliconflow');
+
+-- 支付消息 / 账单详情样例（服务消息页「支付消息」Tab → 账单详情页，按支付时间倒序展示）
+INSERT INTO yn_bill_records (yn_raw_text, yn_date, yn_pay_time, yn_merchant, yn_amount, yn_direction, yn_category, yn_tags,
+  yn_pay_method, yn_goods, yn_acquirer, yn_clearing, yn_payee_full, yn_counterparty, yn_status, yn_reward,
+  yn_confidence, yn_need_review, yn_provider) VALUES
+('支付消息：金玉廉零食驿站付款成功 7.38 元', '2026-11-22', '2026-11-22 11:56:54', '金玉廉零食驿站', 7.38, '支出', '餐饮美食', '零食、线下',
+  '账户余额', '零食驿站', '乐刷支付科技有限公司', '中国银联股份有限公司', '大连市高新园区新新园金玉廉零食超市(个体工商户)', '', '交易成功', '你有最高10元红包待领取', 1.00, 0, 'siliconflow'),
+('支付消息：U净自助洗衣付款成功 4.00 元', '2026-11-21', '2026-11-21 17:00:00', 'U净', 4.00, '支出', '生活服务', '洗衣、扫码',
+  '账户余额(个人余额)', 'U净自助洗衣', '乐刷支付科技有限公司', '中国银联股份有限公司', '大连优净科技有限公司', 'UjingDevice', '交易成功', '2.5元玩赚签到金，攒满可提现', 1.00, 0, 'siliconflow'),
+('支付消息：天猫校园东软店付款成功 10.70 元', '2026-11-21', '2026-11-21 14:44:55', '天猫校园东软店', 10.70, '支出', '运动户外', '校园、线下',
+  '账户余额', '天猫校园东软店', '乐刷支付科技有限公司', '中国银联股份有限公司', '高新区鼎晟唯佳商贸行（个体工商户）', '', '交易成功', '领3元签到现金', 1.00, 0, 'siliconflow'),
+('支付消息：大连公交乘车 1.80 元', '2026-11-20', '2026-11-20 08:12:30', '大连公交', 1.80, '支出', '交通出行', '公交、出行',
+  '账户余额', '公交乘车', '大连公交客运集团有限公司', '中国银联股份有限公司', '大连公交客运集团有限公司', '', '交易成功', '本月乘车 8 次，绿色出行 1.2kg', 1.00, 0, 'siliconflow'),
+('支付消息：瑞幸咖啡付款成功 15.90 元', '2026-11-19', '2026-11-19 09:05:10', '瑞幸咖啡', 15.90, '支出', '餐饮美食', '咖啡、线下',
+  '花呗', '瑞幸咖啡(高新万达店)', '瑞幸咖啡(中国)有限公司', '网联清算有限公司', '瑞幸咖啡(中国)有限公司大连高新万达店', '', '交易成功', '本周已省 6.5 元', 1.00, 0, 'siliconflow');
 
 -- ---------------------------------------------------------------------
 -- 7. 语音助手日志表

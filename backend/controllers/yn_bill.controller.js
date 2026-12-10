@@ -70,11 +70,26 @@ async function yn_parseBill(req, res) {
   }
 }
 
+/* 支付消息 / 账单详情统一查询字段（支付时间格式化为字符串，避免时区换算误差） */
+const YN_BILL_FIELDS = `yn_id, yn_date, yn_merchant, yn_amount, yn_direction, yn_category, yn_tags,
+  yn_confidence, yn_need_review, yn_provider, yn_created_at,
+  DATE_FORMAT(yn_pay_time, '%Y-%m-%d %H:%i:%s') AS yn_pay_time,
+  yn_pay_method, yn_goods, yn_acquirer, yn_clearing, yn_payee_full, yn_counterparty, yn_status, yn_reward`;
+
 async function yn_listBills(req, res) {
   try {
     const limit = Math.min(Number(req.query.limit || 20), 100);
+    // type=pay：只返回支付消息（有支付时间的记录），按支付时间倒序，供服务消息页「支付消息」Tab 使用
+    if (req.query.type === 'pay') {
+      const [payRows] = await yn_pool.query(
+        `SELECT ${YN_BILL_FIELDS} FROM yn_bill_records
+         WHERE yn_pay_time IS NOT NULL ORDER BY yn_pay_time DESC, yn_id DESC LIMIT ?`,
+        [limit]
+      );
+      return res.json({ code: 0, message: '查询成功', data: payRows });
+    }
     const [rows] = await yn_pool.query(
-      'SELECT yn_id, yn_date, yn_merchant, yn_amount, yn_direction, yn_category, yn_tags, yn_confidence, yn_need_review, yn_provider, yn_created_at FROM yn_bill_records ORDER BY yn_id DESC LIMIT ?',
+      `SELECT ${YN_BILL_FIELDS} FROM yn_bill_records ORDER BY yn_id DESC LIMIT ?`,
       [limit]
     );
     res.json({ code: 0, message: '查询成功', data: rows });
@@ -84,4 +99,21 @@ async function yn_listBills(req, res) {
   }
 }
 
-module.exports = { yn_parseBill, yn_listBills };
+/* GET /api/yn_bill/:id —— 单条账单详情（支付消息「查看详情」跳转的账单详情页使用） */
+async function yn_getBill(req, res) {
+  try {
+    const yn_id = Number(req.params.id);
+    if (!yn_id || yn_id < 1) return res.json({ code: 4001, message: '账单 ID 不合法', data: null });
+    const [rows] = await yn_pool.query(
+      `SELECT ${YN_BILL_FIELDS} FROM yn_bill_records WHERE yn_id = ? LIMIT 1`,
+      [yn_id]
+    );
+    if (!rows.length) return res.json({ code: 4004, message: '账单不存在', data: null });
+    res.json({ code: 0, message: '查询成功', data: rows[0] });
+  } catch (err) {
+    console.error('【账单详情】查询失败：', err.message);
+    res.json({ code: 1, message: '查询失败：' + (err.message || '数据库连接失败，请检查 MySQL 服务'), data: null });
+  }
+}
+
+module.exports = { yn_parseBill, yn_listBills, yn_getBill };

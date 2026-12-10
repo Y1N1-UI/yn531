@@ -6,7 +6,7 @@
 
 ## 一、项目概况
 
-移动端"支付宝 App"页面还原 + 完整前后端：原生 HTML/CSS/JavaScript 实现 15 个前台页面（含首页、列表页、详情页、登录、注册、个人中心），
+移动端"支付宝 App"页面还原 + 完整前后端：原生 HTML/CSS/JavaScript 实现 16 个前台页面（含首页、列表页、详情页、登录、注册、个人中心），
 Node.js + Express 提供 RESTful 接口与静态托管，MySQL 8.0 存储 13 张业务表数据，并接入大模型实现 AI 管家（多轮对话、SSE 流式输出、RAG 帮助中心、账单结构化解析、票据识别、语音意图识别）。
 后台管理系统独立为 `admin.html`，管理资讯、生活图文、账单记录三个实体，具备增删改查、搜索、分页、鉴权拦截与 Canvas 仪表盘。
 
@@ -38,6 +38,7 @@ MySQL 8.0（yn_db，13 张表）        大模型服务（硅基流动 / 七牛�
 │   ├── index.html                 # 首页（一级）：轮播、tab 选项卡、推荐列表、悬浮页脚入口
 │   ├── list.html                  # 资讯栏目列表（二级）：分类 tab + 分页 + 关键词搜索
 │   ├── news-detail.html           # 资讯详情（三级）：URL 传参 ?id= 取详情 + 相关推荐
+│   ├── bill-detail.html           # 账单详情（三级）：支付消息「查看详情」进入，?id= 传参，数据取自 yn_bill_records
 │   ├── login.html / register.html # 登录页 / 注册页（真实接口 + 密码校验 + 图形验证码）
 │   ├── mine.html                  # 个人中心（我的）：登录态读取 /api/yn_auth/me
 │   ├── msg-service.html           # 服务消息：资讯列表 + 搜索（与列表页同一数据链）
@@ -48,7 +49,7 @@ MySQL 8.0（yn_db，13 张表）        大模型服务（硅基流动 / 七牛�
 │   ├── settings.html              # 设置页（退出登录清除 token）
 │   ├── ai.html                    # AI 管家：对话 + 账单 / 知识库 / 票据 / 语音四个工具面板
 │   ├── admin.html                 # 后台管理：登录 + 仪表盘 + 三实体管理（单独计页）
-│   ├── css/                       # yn_common.css 公共样式 + 各页面独立样式
+│   ├── css/                       # yn_common.css 公共样式 + 各页面独立样式（含 pay-message.css / bill-detail.css）
 │   ├── js/ai.js                   # AI 管家脚本（SSE 流式对话、工具面板）；其余页面脚本内联
 │   ├── images/                    # 全部图片素材（统一 yn_icon_ / yn_img_ 英文命名，本地）
 │   └── fonts/                     # iconfont 字体图标（iconfont.css / .ttf / .woff / .woff2）
@@ -101,6 +102,7 @@ MySQL 8.0（yn_db，13 张表）        大模型服务（硅基流动 / 七牛�
 | 资讯 | `GET /api/yn_news/:id` | 详情（正文 + 同分类相关推荐 3 条） |
 | 资讯 | `GET /api/yn_news/categories` | 分类列表（各分类条数） |
 | 图文 | `GET /api/yn_gallery` / `GET /api/yn_gallery/:id` | 生活图文列表（支持 keyword）/ 详情 |
+| 账单 | `GET /api/yn_bill/list?type=pay` / `GET /api/yn_bill/:id` | 支付消息列表（按支付时间倒序）/ 账单详情（支付消息「查看详情」） |
 | 用户 | `POST /api/yn_auth/register`、`POST /api/yn_auth/login`、`GET /api/yn_auth/me`、`GET /api/yn_auth/captcha` | 注册 / 登录 / 登录态 / 图形验证码 |
 | 后台 | `POST /api/yn_admin/login`、`/register`、`/logout`、`GET /me`、`GET /stats` | 管理员登录注册、仪表盘统计（真实数据） |
 | 后台 | `GET/POST /api/yn_admin/:entity`、`PUT/DELETE /api/yn_admin/:entity/:id` | 三实体（news / gallery / bill）增删改查 + 搜索 + 分页，均需 token |
@@ -111,8 +113,8 @@ MySQL 8.0（yn_db，13 张表）        大模型服务（硅基流动 / 七牛�
 
 | 要求 | 实现 |
 | --- | --- |
-| 前台 ≥ 8 页，含首页 / 列表 / 详情 / 登录 / 注册 / 个人中心 | 15 个前台页面（见目录结构） |
-| JSON 驱动 + URL 传参 | 列表页 `list.html` → `news-detail.html?id=`，详情页用 `URLSearchParams` 取 id 再调详情接口 |
+| 前台 ≥ 8 页，含首页 / 列表 / 详情 / 登录 / 注册 / 个人中心 | 16 个前台页面（见目录结构） |
+| JSON 驱动 + URL 传参 | 三条链路都用 `?id=` 传参：`list.html` → `news-detail.html?id=`、`msg-service.html?tab=pay` 支付消息 → `bill-detail.html?id=`，详情页用 `URLSearchParams` 取 id 再调详情接口 |
 | JS 效果 ≥ 6 个 | 轮播、tab 选项卡、分类筛选、分页、关键词搜索、实时时钟、悬浮入口面板、表单校验、localStorage 登录态、Canvas 绘制、SSE 流式渲染 |
 | 动画 ≥ 3 处（≥ 2 种） | CSS `transition`（卡片/按钮）、`@keyframes`（7 组）、`canvas` + `requestAnimationFrame`（收支趋势、后台三图表） |
 | 接口 ≥ 5 个（含列表、详情、搜索） | 30+ 个，见上表 |
