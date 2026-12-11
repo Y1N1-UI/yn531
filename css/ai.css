@@ -62,7 +62,7 @@ html, body {
 }
 
 .yn_ai_status_right {
-    display: flex;
+    display: none;
     align-items: center;
     gap: 6px;
 }
@@ -600,6 +600,9 @@ html, body {
     font-size: 12px;
     font-weight: 600;
     padding: 2px 8px 4px;
+}
+.yn_ai_panel_status span:last-child {
+    display: none;
 }
 
 .yn_ai_panel_head {
