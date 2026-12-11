@@ -76,17 +76,10 @@ img {
     z-index: 30;
 }
 .yn_island {
-    position: absolute;
-    left: 50%;
-    top: 8px;
-    transform: translateX(-50%);
-    width: 118px;
-    height: 30px;
-    background: #000;
-    border-radius: 16px;
+    display: none;
 }
 .yn_status_right {
-    display: flex;
+    display: none;
     align-items: center;
     gap: 5px;
     font-size: 13px;
