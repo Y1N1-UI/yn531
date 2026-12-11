@@ -28,7 +28,7 @@
         <img class="yn_auth_back" src="images/yn_icon_arrow_back2.png" alt="返回" id="yn_back_btn">
 
         <!-- 支付宝大 Logo（SVG 代码绘制，保持原样） -->
-        <div class="yn_auth_logo yn_logo_mid">
+        <header class="yn_auth_logo yn_logo_mid">
             <svg viewBox="0 0 120 120">
                 <defs>
                     <linearGradient id="yn_logo_grad2" x1="0" y1="0" x2="1" y2="1">
@@ -38,12 +38,12 @@
                 </defs>
                 <text x="60" y="86" text-anchor="middle" font-size="88" font-weight="800" fill="url(#yn_logo_grad2)" font-family="'PingFang SC','Microsoft YaHei',sans-serif">支</text>
             </svg>
-        </div>
+        </header>
 
         <div class="yn_welcome">你好，欢迎注册支付宝</div>
 
-        <!-- 底部注册区 -->
-        <div class="yn_auth_bottom yn_reg_bottom">
+        <!-- 主体注册区 -->
+        <main class="yn_auth_bottom yn_reg_bottom">
             <!-- 手机号输入框 -->
             <div class="yn_reg_input_wrap">
                 <span class="yn_reg_prefix" id="yn_prefix">+86 <i class="yn_prefix_arrow"></i></span>
@@ -72,10 +72,10 @@
             <span class="yn_auth_btn yn_btn_disabled" id="yn_reg_btn">立即注册</span>
 
             <!-- 页脚 -->
-            <div class="yn_auth_footer yn_footer_single">
+            <footer class="yn_auth_footer yn_footer_single">
                 <a id="yn_find_btn">找回账号</a>
-            </div>
-        </div>
+            </footer>
+        </main>
 
         <div class="yn_toast" id="yn_toast"></div>
     </div>
@@ -115,8 +115,8 @@
         function yn_showToast(text) {
             const yn_toast = document.getElementById('yn_toast');
             yn_toast.textContent = text;
-            yn_toast.classList.add('show');
-            setTimeout(() => yn_toast.classList.remove('show'), 1500);
+            yn_toast.classList.add('yn_show');
+            setTimeout(() => yn_toast.classList.remove('yn_show'), 1500);
         }
         // 校验手机号：1开头的11位数字
         function yn_isValidPhone(yn_val) {

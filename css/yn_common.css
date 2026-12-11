@@ -139,14 +139,14 @@ img {
     line-height: 25px;
     color: #666;
 }
-.yn_nav_item.active .yn_nav_icon {
+.yn_nav_item.yn_active .yn_nav_icon {
     color: var(--yn-blue);
 }
 .yn_nav_item span {
     font-size: 11px;
     color: #333;
 }
-.yn_nav_item.active span {
+.yn_nav_item.yn_active span {
     color: var(--yn-blue);
     font-weight: 600;
 }
@@ -173,7 +173,7 @@ img {
     max-width: 80%;
     text-align: center;
 }
-.yn_toast.show {
+.yn_toast.yn_show {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
@@ -212,7 +212,7 @@ img {
     padding: 6px 0;
     min-width: 96px;
 }
-.yn_float_panel.open {
+.yn_float_panel.yn_open {
     display: flex;
 }
 .yn_float_panel a {

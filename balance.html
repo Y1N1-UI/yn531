@@ -128,8 +128,8 @@
         function yn_showToast(text) {
             const yn_toast = document.getElementById('yn_toast');
             yn_toast.textContent = text;
-            yn_toast.classList.add('show');
-            setTimeout(() => yn_toast.classList.remove('show'), 1500);
+            yn_toast.classList.add('yn_show');
+            setTimeout(() => yn_toast.classList.remove('yn_show'), 1500);
         }
 
         /* ========== JS效果1：实时时钟 ========== */
@@ -152,7 +152,7 @@
                         <img src="${item.icon}" alt="${item.name}">
                         <span>${item.name}</span>
                     </div>
-                `).join('') + '</div><div class="yn_func_dots"><i class="on"></i><i></i></div>';
+                `).join('') + '</div><div class="yn_func_dots"><i class="yn_on"></i><i></i></div>';
                 document.querySelectorAll('.yn_func_item').forEach(item => {
                     item.addEventListener('click', () => yn_showToast(item.dataset.name));
                 });
@@ -228,6 +228,19 @@
         yn_loadBalance();
         yn_initEye();
         yn_initButtons();
+
+        /* 退出登录防残留：从往返缓存（bfcache）恢复或重新切回本页时，
+           重新走登录守卫并刷新余额，避免已退出的账号仍看到旧的余额与明细 */
+        window.addEventListener('pageshow', (yn_e) => {
+            if (yn_e.persisted) {
+                yn_loadBalance();
+            }
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                yn_loadBalance();
+            }
+        });
     </script>
 </body>
 </html>

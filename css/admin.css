@@ -129,7 +129,7 @@ input, select {
     text-decoration: underline;
 }
 /* 通用隐藏类（注册模式切换使用） */
-.hidden {
+.yn_hidden {
     display: none !important;
 }
 
@@ -138,7 +138,7 @@ input, select {
     display: none;
     min-height: 100vh;
 }
-.yn_admin_frame.show {
+.yn_admin_frame.yn_show {
     display: block;
 }
 .yn_admin_header {
@@ -217,7 +217,7 @@ input, select {
 .yn_side_item:hover {
     background: #f5f8ff;
 }
-.yn_side_item.active {
+.yn_side_item.yn_active {
     background: #e8f1ff;
     color: var(--yn-admin-blue);
     font-weight: 600;
@@ -252,10 +252,10 @@ input, select {
     color: var(--yn-admin-sub);
     font-size: 13px;
 }
-.yn_stat_card.blue .yn_num { color: var(--yn-admin-blue); }
-.yn_stat_card.green .yn_num { color: #16a34a; }
-.yn_stat_card.red .yn_num { color: #ff4d4f; }
-.yn_stat_card.orange .yn_num { color: #f59e0b; }
+.yn_stat_card.yn_blue .yn_num { color: var(--yn-admin-blue); }
+.yn_stat_card.yn_green .yn_num { color: #16a34a; }
+.yn_stat_card.yn_red .yn_num { color: #ff4d4f; }
+.yn_stat_card.yn_orange .yn_num { color: #f59e0b; }
 
 .yn_chart_row {
     display: flex;
@@ -268,11 +268,11 @@ input, select {
     padding: 18px 20px 14px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
-.yn_chart_card.wide {
+.yn_chart_card.yn_wide {
     flex: 1.6;
     min-width: 420px;
 }
-.yn_chart_card.narrow {
+.yn_chart_card.yn_narrow {
     flex: 1;
     min-width: 300px;
 }
@@ -293,7 +293,7 @@ input, select {
     padding: 18px 20px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
-.yn_panel.hidden {
+.yn_panel.yn_hidden {
     display: none;
 }
 .yn_panel_title {
@@ -447,7 +447,7 @@ input, select {
     transition: all 0.2s;
 }
 .yn_page_btn:hover:not(:disabled) { border-color: var(--yn-admin-blue); color: var(--yn-admin-blue); }
-.yn_page_btn.active {
+.yn_page_btn.yn_active {
     background: var(--yn-admin-blue);
     border-color: var(--yn-admin-blue);
     color: #fff;
@@ -470,7 +470,7 @@ input, select {
     overflow-y: auto;
     padding: 60px 20px;
 }
-.yn_modal_mask.show {
+.yn_modal_mask.yn_show {
     display: flex;
 }
 .yn_modal {

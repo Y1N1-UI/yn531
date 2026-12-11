@@ -47,7 +47,7 @@
         </div>
 
         <!-- 支付宝大 Logo（SVG 代码绘制，保持原样） -->
-        <div class="yn_auth_logo">
+        <header class="yn_auth_logo">
             <svg viewBox="0 0 120 120">
                 <defs>
                     <linearGradient id="yn_logo_grad" x1="0" y1="0" x2="1" y2="1">
@@ -57,10 +57,10 @@
                 </defs>
                 <text x="60" y="86" text-anchor="middle" font-size="88" font-weight="800" fill="url(#yn_logo_grad)" font-family="'PingFang SC','Microsoft YaHei',sans-serif">支</text>
             </svg>
-        </div>
+        </header>
 
-        <!-- 底部登录区 -->
-        <div class="yn_auth_bottom yn_login_bottom">
+        <!-- 主体登录区 -->
+        <main class="yn_auth_bottom yn_login_bottom">
             <!-- 手机号输入行（可直接输入任意已注册手机号；有本地记录时自动回填） -->
             <div class="yn_login_account" id="yn_login_account">
                 <img class="yn_account_logo" src="images/yn_icon_zhi.jpg" alt="账号">
@@ -104,10 +104,10 @@
             </div>
 
             <!-- 页脚 -->
-            <div class="yn_auth_footer">
+            <footer class="yn_auth_footer">
                 <a href="register.html">注册账号</a><i>|</i><a id="yn_problem_btn">遇到问题</a>
-            </div>
-        </div>
+            </footer>
+        </main>
 
         <div class="yn_toast" id="yn_toast"></div>
     </div>
@@ -130,8 +130,8 @@
         function yn_showToast(text) {
             const yn_toast = document.getElementById('yn_toast');
             yn_toast.textContent = text;
-            yn_toast.classList.add('show');
-            setTimeout(() => yn_toast.classList.remove('show'), 1500);
+            yn_toast.classList.add('yn_show');
+            setTimeout(() => yn_toast.classList.remove('yn_show'), 1500);
         }
         // 从输入框读取手机号（只保留数字，最多 11 位）
         function yn_getPhone() {

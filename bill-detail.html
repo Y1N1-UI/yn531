@@ -83,7 +83,7 @@
                 </div>
                 <div class="yn_bd_item">
                     <span>备注</span>
-                    <span class="yn_bd_item_val tip" data-tip="添加备注">添加<i>›</i></span>
+                    <span class="yn_bd_item_val yn_tip" data-tip="添加备注">添加<i>›</i></span>
                 </div>
             </div>
 
@@ -102,7 +102,7 @@
                 </svg>
                 查看往来记录
             </span>
-            <span class="yn_bd_bottom_btn blue" data-tip="对此订单有疑问">
+            <span class="yn_bd_bottom_btn yn_blue" data-tip="对此订单有疑问">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                     <circle cx="12" cy="12" r="8.5"></circle>
                     <path d="M12 8.2v4.2M12 15.6h.01"></path>
@@ -123,8 +123,8 @@
         function yn_showToast(text) {
             const yn_toast = document.getElementById('yn_toast');
             yn_toast.textContent = text;
-            yn_toast.classList.add('show');
-            setTimeout(() => yn_toast.classList.remove('show'), 1500);
+            yn_toast.classList.add('yn_show');
+            setTimeout(() => yn_toast.classList.remove('yn_show'), 1500);
         }
 
 
@@ -274,14 +274,14 @@
             const yn_more = document.getElementById('yn_bd_more');
             yn_more.addEventListener('click', () => {
                 const yn_extra = document.getElementById('yn_bd_extra');
-                const yn_open = yn_extra.classList.toggle('show');
-                yn_more.classList.toggle('open', yn_open);
+                const yn_open = yn_extra.classList.toggle('yn_show');
+                yn_more.classList.toggle('yn_open', yn_open);
                 yn_more.innerHTML = (yn_open ? '收起' : '更多') + '<i>⌄</i>';
             });
 
             const yn_switch = document.getElementById('yn_bd_switch');
             yn_switch.addEventListener('click', () => {
-                const yn_off = yn_switch.classList.toggle('off');
+                const yn_off = yn_switch.classList.toggle('yn_off');
                 yn_showToast(yn_off ? '已不计入收支统计' : '已计入收支统计');
             });
 

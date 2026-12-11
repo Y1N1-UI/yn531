@@ -66,7 +66,7 @@
             <a class="yn_nav_item" href="video.html">
                 <i class="iconfont icon-shipin yn_nav_icon"></i><span>视频</span>
             </a>
-            <a class="yn_nav_item active" href="message.html">
+            <a class="yn_nav_item yn_active" href="message.html">
                 <i class="iconfont icon-xiaoxi yn_nav_icon"></i><span>消息</span>
             </a>
             <a class="yn_nav_item" href="mine.html">
@@ -132,8 +132,8 @@
         function yn_showToast(text) {
             const yn_toast = document.getElementById('yn_toast');
             yn_toast.textContent = text;
-            yn_toast.classList.add('show');
-            setTimeout(() => yn_toast.classList.remove('show'), 1500);
+            yn_toast.classList.add('yn_show');
+            setTimeout(() => yn_toast.classList.remove('yn_show'), 1500);
         }
 
         /* ========== JS效果1：实时时钟 ========== */

@@ -23,17 +23,17 @@
         </div>
 
         <!-- 页头：返回 + 双Tab + 搜索/菜单 -->
-        <div class="yn_svc_header">
+        <header class="yn_svc_header">
             <img class="yn_header_back" src="images/yn_icon_arrow_back2.png" alt="返回" id="yn_back_btn">
             <div class="yn_svc_tabs" id="yn_svc_tabs">
-                <span class="yn_svc_tab active" data-tab="service">服务消息</span>
+                <span class="yn_svc_tab yn_active" data-tab="service">服务消息</span>
                 <span class="yn_svc_tab" data-tab="pay">支付消息</span>
             </div>
             <div class="yn_svc_tools">
                 <img src="images/yn_icon_search.png" alt="搜索" id="yn_search_btn">
                 <img src="images/yn_icon_menu2.png" alt="菜单" id="yn_menu_btn">
             </div>
-        </div>
+        </header>
 
         <!-- 搜索栏：在当前 Tab 的消息里按关键词过滤（服务消息走接口 keyword 参数） -->
         <div class="yn_svc_searchbar" id="yn_svc_searchbar" style="display:none">
@@ -50,8 +50,11 @@
         </div>
 
         <!-- 消息卡片列表（由JS渲染） -->
-        <div id="yn_svc_list"></div>
+        <main id="yn_svc_list"></main>
         <div class="yn_svc_empty" id="yn_svc_empty" style="display:none">暂无消息</div>
+
+        <!-- 页脚 -->
+        <footer class="yn_page_footer">支付宝 · 服务消息</footer>
 
         <div class="yn_bottom_spacer yn_spacer_small"></div>
         <div class="yn_toast" id="yn_toast"></div>
@@ -65,8 +68,8 @@
         function yn_showToast(text) {
             const yn_toast = document.getElementById('yn_toast');
             yn_toast.textContent = text;
-            yn_toast.classList.add('show');
-            setTimeout(() => yn_toast.classList.remove('show'), 1500);
+            yn_toast.classList.add('yn_show');
+            setTimeout(() => yn_toast.classList.remove('yn_show'), 1500);
         }
 
         function yn_token() {
@@ -306,8 +309,8 @@
             document.querySelectorAll('.yn_svc_tab').forEach(tab => {
                 tab.addEventListener('click', () => {
                     if (yn_search_mode) yn_exitSearch();
-                    document.querySelectorAll('.yn_svc_tab').forEach(t => t.classList.remove('active'));
-                    tab.classList.add('active');
+                    document.querySelectorAll('.yn_svc_tab').forEach(t => t.classList.remove('yn_active'));
+                    tab.classList.add('yn_active');
                     yn_current_tab = tab.dataset.tab;
                     console.log('切换到：', tab.textContent);
                     yn_renderCurrentTab();
@@ -369,7 +372,7 @@
         if (new URLSearchParams(location.search).get('tab') === 'pay') {
             yn_current_tab = 'pay';
             document.querySelectorAll('.yn_svc_tab').forEach(t => {
-                t.classList.toggle('active', t.dataset.tab === 'pay');
+                t.classList.toggle('yn_active', t.dataset.tab === 'pay');
             });
         }
         yn_initTabs();

@@ -191,7 +191,7 @@
     border-radius: 2px;
     background: #d8dde4;
 }
-.yn_dot.active {
+.yn_dot.yn_active {
     background: #9aa6b5;
 }
 
@@ -324,7 +324,7 @@
     align-items: center;
     gap: 4px;
 }
-.yn_tab_item.active {
+.yn_tab_item.yn_active {
     font-size: 17px;
     font-weight: 800;
     color: #111;

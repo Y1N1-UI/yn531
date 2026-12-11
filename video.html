@@ -26,18 +26,18 @@
                 </div>
             </div>
 
-            <!-- 顶部导航：返回 + 菜单 + 频道tabs -->
-            <div class="yn_video_top">
+            <!-- 页头：返回 + 菜单 + 频道tabs -->
+            <header class="yn_video_top">
                 <img class="yn_top_icon" src="images/yn_icon_arrow_back.png" alt="返回" id="yn_back_btn">
                 <img class="yn_top_icon" src="images/yn_icon_menu.png" alt="菜单" id="yn_menu_btn">
                 <div class="yn_channel_tabs" id="yn_channel_tabs">
                     <span class="yn_channel" data-tab="follow">关注</span>
                     <span class="yn_channel" data-tab="live">直播</span>
                     <span class="yn_channel" data-tab="short">短剧</span>
-                    <span class="yn_channel active" data-tab="find">发现</span>
+                    <span class="yn_channel yn_active" data-tab="find">发现</span>
                 </div>
                 <span class="yn_top_placeholder"></span>
-            </div>
+            </header>
 
             <!-- 右侧悬浮：领红包（本地图片素材） -->
             <div class="yn_red_packet" id="yn_red_packet">
@@ -68,8 +68,8 @@
                 </div>
             </div>
 
-            <!-- 底部作者信息 -->
-            <div class="yn_video_info">
+            <!-- 页脚：底部作者信息 -->
+            <footer class="yn_video_info">
                 <div class="yn_author_row">
                     <img class="yn_author_avatar" src="images/yn_img_avatar_video.png" alt="李美玲">
                     <span class="yn_author_name">李美玲</span>
@@ -79,21 +79,21 @@
                     狗狗这一瞬间太会了，直接把人可爱到...<span class="yn_expand" id="yn_expand_btn">展开</span>
                 </div>
                 <div class="yn_ai_note">内容由AI生成</div>
-            </div>
+            </footer>
         </div>
 
         <!-- 播放进度条（贴底边） -->
         <div class="yn_video_progress"><i></i></div>
 
         <!-- 底部导航（黑色覆盖样式，同截图） -->
-        <div class="yn_bottom_nav yn_nav_black">
+        <nav class="yn_bottom_nav yn_nav_black">
             <a class="yn_nav_item" href="index.html">
                 <i class="iconfont icon-shouye yn_nav_icon"></i><span>首页</span>
             </a>
             <a class="yn_nav_item" href="licai.html">
                 <i class="iconfont icon-licai yn_nav_icon"></i><span>理财</span>
             </a>
-            <a class="yn_nav_item active" href="video.html">
+            <a class="yn_nav_item yn_active" href="video.html">
                 <i class="iconfont icon-shipin yn_nav_icon"></i><span>视频</span>
             </a>
             <a class="yn_nav_item" href="message.html">
@@ -102,7 +102,7 @@
             <a class="yn_nav_item" href="mine.html">
                 <i class="iconfont icon-wode yn_nav_icon"></i><span>我的</span>
             </a>
-        </div>
+        </nav>
 
         <div class="yn_toast" id="yn_toast"></div>
     </div>
@@ -115,8 +115,8 @@
         function yn_showToast(text) {
             const yn_toast = document.getElementById('yn_toast');
             yn_toast.textContent = text;
-            yn_toast.classList.add('show');
-            setTimeout(() => yn_toast.classList.remove('show'), 1500);
+            yn_toast.classList.add('yn_show');
+            setTimeout(() => yn_toast.classList.remove('yn_show'), 1500);
         }
 
         /* ========== JS效果1：实时时钟 ========== */
@@ -133,8 +133,8 @@
         function yn_initTabs() {
             document.querySelectorAll('.yn_channel').forEach(tab => {
                 tab.addEventListener('click', () => {
-                    document.querySelectorAll('.yn_channel').forEach(t => t.classList.remove('active'));
-                    tab.classList.add('active');
+                    document.querySelectorAll('.yn_channel').forEach(t => t.classList.remove('yn_active'));
+                    tab.classList.add('yn_active');
                     console.log('切换频道：', tab.dataset.tab);
                     yn_showToast('切换到「' + tab.textContent + '」');
                 });
@@ -144,13 +144,13 @@
         /* ========== JS效果3：点赞/喜欢 动画 + 计数 ========== */
         function yn_initActions() {
             document.querySelectorAll('.yn_action').forEach(item => {
-                item.addEventListener('click', function handler() {
+                item.addEventListener('click', function yn_handler() {
                     const yn_count = item.querySelector('.yn_count');
                     const yn_num = parseInt(yn_count.dataset.count, 10);
-                    if (item.classList.toggle('liked')) {
+                    if (item.classList.toggle('yn_liked')) {
                         yn_count.textContent = yn_num + 1;
-                        yn_count.classList.add('bump');
-                        setTimeout(() => yn_count.classList.remove('bump'), 300);
+                        yn_count.classList.add('yn_bump');
+                        setTimeout(() => yn_count.classList.remove('yn_bump'), 300);
                         yn_showToast(item.dataset.name + '成功');
                     } else {
                         yn_count.textContent = yn_num;
@@ -163,7 +163,7 @@
         function yn_initFollow() {
             const yn_btn = document.getElementById('yn_follow_btn');
             yn_btn.addEventListener('click', () => {
-                if (yn_btn.classList.toggle('followed')) {
+                if (yn_btn.classList.toggle('yn_followed')) {
                     yn_btn.textContent = '已关注';
                     yn_showToast('已关注 李美玲');
                 } else {
