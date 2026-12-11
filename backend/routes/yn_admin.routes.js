@@ -18,7 +18,7 @@ yn_router.post('/yn_admin/logout', yn_auth, yn_adminLogout);
 yn_router.get('/yn_admin/me', yn_auth, yn_adminMe);
 yn_router.get('/yn_admin/stats', yn_auth, yn_adminStats);
 
-// ---- 三实体通用 CRUD（news / gallery / bill） ----
+// ---- 四实体通用 CRUD（service / gallery / bill / user） ----
 yn_router.get('/yn_admin/:entity', yn_auth, yn_adminList);
 yn_router.post('/yn_admin/:entity', yn_auth, yn_adminCreate);
 yn_router.put('/yn_admin/:entity/:id', yn_auth, yn_adminUpdate);

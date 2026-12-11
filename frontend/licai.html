@@ -162,7 +162,7 @@
             <a class="yn_nav_item" href="index.html">
                 <i class="iconfont icon-shouye yn_nav_icon"></i><span>首页</span>
             </a>
-            <a class="yn_nav_item active" href="licai.html">
+            <a class="yn_nav_item yn_active" href="licai.html">
                 <i class="iconfont icon-licai yn_nav_icon"></i><span>理财</span>
             </a>
             <a class="yn_nav_item" href="video.html">
@@ -235,8 +235,8 @@
         function yn_showToast(text) {
             const yn_toast = document.getElementById('yn_toast');
             yn_toast.textContent = text;
-            yn_toast.classList.add('show');
-            setTimeout(() => yn_toast.classList.remove('show'), 1500);
+            yn_toast.classList.add('yn_show');
+            setTimeout(() => yn_toast.classList.remove('yn_show'), 1500);
         }
 
         /* ========== JS效果1：实时时钟 ========== */
@@ -327,6 +327,19 @@
         yn_initEye();
         yn_initAssetLogin();
         yn_initCards();
+
+        /* 退出登录防残留：从往返缓存（bfcache）恢复或重新切回本页时，
+           重新校验登录态并刷新资产，避免已退出的账号仍看到旧的总资产数字 */
+        window.addEventListener('pageshow', (yn_e) => {
+            if (yn_e.persisted) {
+                yn_animateAssets();
+            }
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                yn_animateAssets();
+            }
+        });
     </script>
 </body>
 </html>

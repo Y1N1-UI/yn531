@@ -86,7 +86,7 @@
     cursor: pointer;
     transition: all 0.25s ease;
 }
-.yn_friend_add.done {
+.yn_friend_add.yn_done {
     background: var(--yn-blue);
     color: #fff;
 }

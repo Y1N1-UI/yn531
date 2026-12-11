@@ -65,12 +65,12 @@
     padding: 4px 0;
     position: relative;
 }
-.yn_channel.active {
+.yn_channel.yn_active {
     color: #fff;
     font-size: 17px;
     font-weight: 800;
 }
-.yn_channel.active::after {
+.yn_channel.yn_active::after {
     content: '';
     position: absolute;
     left: 50%;
@@ -124,11 +124,11 @@
     height: 34px;
     transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.yn_action.liked img {
+.yn_action.yn_liked img {
     filter: none;
     transform: scale(1.18);
 }
-.yn_action.liked .yn_count {
+.yn_action.yn_liked .yn_count {
     color: #ff5b8a;
 }
 .yn_count {
@@ -137,7 +137,7 @@
     font-weight: 600;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
-.yn_count.bump {
+.yn_count.yn_bump {
     animation: yn_bump 0.3s ease;
 }
 @keyframes yn_bump {
@@ -182,7 +182,7 @@
     cursor: pointer;
     transition: all 0.25s ease;
 }
-.yn_follow_btn.followed {
+.yn_follow_btn.yn_followed {
     background: rgba(255, 255, 255, 0.28);
 }
 .yn_caption {
@@ -243,10 +243,10 @@
     color: rgba(255, 255, 255, 0.82);
 }
 /* 选中项：蓝色图标与蓝色文字 */
-.yn_nav_black .yn_nav_item.active .yn_nav_icon {
+.yn_nav_black .yn_nav_item.yn_active .yn_nav_icon {
     color: var(--yn-blue);
 }
-.yn_nav_black .yn_nav_item.active span {
+.yn_nav_black .yn_nav_item.yn_active span {
     color: var(--yn-blue);
     font-weight: 700;
 }

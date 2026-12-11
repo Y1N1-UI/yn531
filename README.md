@@ -7,12 +7,12 @@
 ## 一、项目概况
 
 移动端"支付宝 App"页面还原 + 完整前后端：原生 HTML/CSS/JavaScript 实现 14 个前台页面（含首页、消息页、支付消息列表、账单详情、登录、注册、个人中心），
-Node.js + Express 提供 RESTful 接口与静态托管，MySQL 8.0 存储 14 张业务表数据，并接入大模型实现 AI 管家（多轮对话、SSE 流式输出、RAG 帮助中心、账单结构化解析、票据识别、语音意图识别）。
+Node.js + Express 提供 RESTful 接口与静态托管，MySQL 8.0 存储 13 张业务表数据，并接入大模型实现 AI 管家（多轮对话、SSE 流式输出、RAG 帮助中心、账单结构化解析、票据识别、语音意图识别）。
 后台管理系统独立为 `admin.html`，管理服务消息、生活图文、账单记录、用户余额四个实体，具备增删改查、搜索、分页、鉴权拦截与 Canvas 仪表盘。
 
 - 前端：原生 HTML5 + CSS3（Flex/Grid）+ ES6 JavaScript，无 Vue/React/jQuery/Bootstrap，无任何 CDN 在线资源
 - 后端：Node.js 18+ / Express 5 / mysql2 / multer，统一响应 `{ code, message, data }`
-- 数据库：MySQL 8.0，库名 `yn_db`，14 张表
+- 数据库：MySQL 8.0，库名 `yn_db`，13 张表
 - 大模型：硅基流动 `deepseek-ai/DeepSeek-V4-Flash`（主）+ 七牛 `qwen/qwen3.8-flash-next`（备用，页面可切换）
 
 ## 二、技术架构
@@ -22,7 +22,7 @@ Node.js + Express 提供 RESTful 接口与静态托管，MySQL 8.0 存储 14 张
    ↓ fetch / SSE
 Express（backend/app.js，/api 统一前缀，内网端口 8540）
    ↓ mysql2 连接池                     ↓ HTTPS
-MySQL 8.0（yn_db，14 张表）        大模型服务（硅基流动 / 七牛）
+MySQL 8.0（yn_db，13 张表）        大模型服务（硅基流动 / 七牛）
 ```
 
 - 前后端分离：页面只负责结构与样式，数据全部通过 `/api` 接口以 JSON 获取后渲染

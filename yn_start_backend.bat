@@ -1,5 +1,9 @@
 @echo off
 chcp 65001 >nul
+rem =====================================================================
+rem 姓名：杨楠 | 学号：24001010531 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+rem 说明：启动后台 API 服务（Express 内网端口 8540）
+rem =====================================================================
 title Alipay AI Demo - Backend (Port 8540)
 cd /d "%~dp0backend"
 if not exist node_modules (

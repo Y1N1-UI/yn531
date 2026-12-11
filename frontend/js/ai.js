@@ -64,9 +64,9 @@
     /* ================= 工具函数 ================= */
     function yn_toast(text) {
         yn_el.toast.textContent = text;
-        yn_el.toast.classList.add('show');
+        yn_el.toast.classList.add('yn_show');
         clearTimeout(yn_el.toast._timer);
-        yn_el.toast._timer = setTimeout(function () { yn_el.toast.classList.remove('show'); }, 1800);
+        yn_el.toast._timer = setTimeout(function () { yn_el.toast.classList.remove('yn_show'); }, 1800);
     }
 
     function yn_escapeHtml(s) {
@@ -111,7 +111,7 @@
     function yn_addMessage(role, text) {
         yn_hideWelcome();
         var wrap = document.createElement('div');
-        wrap.className = 'yn_ai_msg ' + role;
+        wrap.className = 'yn_ai_msg yn_' + role;
 
         var avatar = document.createElement('div');
         avatar.className = 'yn_ai_avatar';
@@ -142,7 +142,7 @@
     function yn_addTyping() {
         yn_hideWelcome();
         var wrap = document.createElement('div');
-        wrap.className = 'yn_ai_msg assistant';
+        wrap.className = 'yn_ai_msg yn_assistant';
         wrap.id = 'yn_ai_typing_msg';
 
         var avatar = document.createElement('div');
@@ -172,7 +172,7 @@
     function yn_setSending(flag) {
         yn_state.sending = flag;
         yn_el.send.textContent = flag ? '停止' : '发送';
-        yn_el.send.classList.toggle('stop', flag);
+        yn_el.send.classList.toggle('yn_stop', flag);
     }
 
     function yn_createSession() {
@@ -295,7 +295,7 @@
             var buffer = '';
             var started = false;
 
-            function pump() {
+            function yn_pump() {
                 return reader.read().then(function (r) {
                     if (r.done) {
                         yn_setSending(false);
@@ -319,10 +319,10 @@
                         }
                         yn_handleEvent(obj, bubble);
                     }
-                    return pump();
+                    return yn_pump();
                 });
             }
-            return pump();
+            return yn_pump();
         }).catch(function (err) {
             if (err.name === 'AbortError') {
                 if (!yn_state.stream.text) {
@@ -340,24 +340,24 @@
 
     /* ================= 工具面板 ================= */
     function yn_openToolbox() {
-        yn_el.toolbox.classList.add('show');
-        yn_el.mask.classList.add('show');
+        yn_el.toolbox.classList.add('yn_show');
+        yn_el.mask.classList.add('yn_show');
     }
 
     function yn_closeToolbox() {
-        yn_el.toolbox.classList.remove('show');
-        yn_el.mask.classList.remove('show');
+        yn_el.toolbox.classList.remove('yn_show');
+        yn_el.mask.classList.remove('yn_show');
     }
 
     function yn_openPanel(name) {
         yn_closeToolbox();
         var p = yn_getEl('yn_ai_panel_' + name);
-        if (p) p.classList.add('show');
+        if (p) p.classList.add('yn_show');
     }
 
     function yn_closePanel(name) {
         var p = yn_getEl('yn_ai_panel_' + name);
-        if (p) p.classList.remove('show');
+        if (p) p.classList.remove('yn_show');
     }
 
     /* ================= 智能账单 ================= */
@@ -376,16 +376,16 @@
                 '<div class="yn_ai_bill_icon">' + (isIncome ? '💰' : '🧾') + '</div>' +
                 '<div class="yn_ai_bill_info"><div class="yn_ai_bill_merchant">' + yn_escapeHtml(r.merchant) + '</div>' +
                 '<div class="yn_ai_bill_meta">' + yn_escapeHtml(r.date) + ' · ' + yn_escapeHtml(r.category) + '</div></div>' +
-                '<div class="yn_ai_bill_amount ' + (isIncome ? 'income' : 'expense') + '">' +
+                '<div class="yn_ai_bill_amount ' + (isIncome ? 'yn_income' : 'yn_expense') + '">' +
                 (isIncome ? '+' : '-') + Number(r.amount).toFixed(2) + '</div></div>';
         }).join('');
 
         yn_el.billResult.innerHTML =
             '<div class="yn_ai_card_title">分析结果 <span class="yn_ai_card_tip">第 ' + d.attempts + ' 次通过校验</span></div>' +
             '<div class="yn_ai_total_row">' +
-            '<div class="yn_ai_total_item"><div class="num income">' + Number(d.total_income).toFixed(2) + '</div><div class="label">收入(元)</div></div>' +
-            '<div class="yn_ai_total_item"><div class="num expense">' + Number(d.total_expense).toFixed(2) + '</div><div class="label">支出(元)</div></div>' +
-            '<div class="yn_ai_total_item"><div class="num">' + (d.records || []).length + '</div><div class="label">笔数</div></div>' +
+            '<div class="yn_ai_total_item"><div class="yn_num yn_income">' + Number(d.total_income).toFixed(2) + '</div><div class="yn_label">收入(元)</div></div>' +
+            '<div class="yn_ai_total_item"><div class="yn_num yn_expense">' + Number(d.total_expense).toFixed(2) + '</div><div class="yn_label">支出(元)</div></div>' +
+            '<div class="yn_ai_total_item"><div class="yn_num">' + (d.records || []).length + '</div><div class="yn_label">笔数</div></div>' +
             '</div>' + rows +
             (d.summary ? '<div class="yn_ai_card_tip" style="margin-top:8px;">' + yn_escapeHtml(d.summary) + '</div>' : '') +
             '<span class="yn_ai_collapse_btn" id="yn_ai_bill_json_btn">查看完整 JSON ›</span>' +
@@ -448,7 +448,7 @@
                 '<div class="yn_ai_kb_file_name">' + yn_escapeHtml(f.yn_filename) + '</div>' +
                 '<div class="yn_ai_kb_file_meta">' + yn_escapeHtml(f.yn_filetype || '') + ' · ' + yn_fmtSize(Number(f.yn_filesize)) +
                 (failed ? '' : ' · ' + Number(f.yn_chunk_count || 0) + ' 个分块') + '</div></div>' +
-                '<span class="yn_ai_kb_file_status' + (failed ? ' failed' : '') + '">' + yn_escapeHtml(f.yn_status || '') + '</span>' +
+                '<span class="yn_ai_kb_file_status' + (failed ? ' yn_failed' : '') + '">' + yn_escapeHtml(f.yn_status || '') + '</span>' +
                 '<button class="yn_ai_kb_file_del" data-id="' + f.yn_id + '">删除</button>' +
                 '</div>';
         }).join('');
@@ -584,7 +584,7 @@
                     '<div class="yn_ai_bill_row"><div class="yn_ai_bill_icon">🏪</div><div class="yn_ai_bill_info">' +
                     '<div class="yn_ai_bill_merchant">' + yn_escapeHtml(d.merchant) + '</div>' +
                     '<div class="yn_ai_bill_meta">' + yn_escapeHtml(d.date || '日期未识别') + ' · ' + yn_escapeHtml(d.category) + '</div></div>' +
-                    '<div class="yn_ai_bill_amount expense">' + Number(d.amount || 0).toFixed(2) + '</div></div>' +
+                    '<div class="yn_ai_bill_amount yn_expense">' + Number(d.amount || 0).toFixed(2) + '</div></div>' +
                     '<div class="yn_ai_card_tip" style="margin-top:6px;">' + yn_escapeHtml(d.description || '') + '</div>' +
                     '<div class="yn_ai_sources"><span class="yn_ai_source_tag">置信度 ' + Number(d.confidence || 0).toFixed(2) + '</span>' +
                     (d.need_review ? '<span class="yn_ai_source_tag" style="color:#b45309;background:#fff4e5;border-color:#ffe0b2;">建议人工复核</span>' : '') + '</div>' +
@@ -622,7 +622,7 @@
             yn_state.recorder.onstop = function () {
                 var raw = new Blob(chunks, { type: yn_state.recorder.mimeType || 'audio/webm' });
                 yn_state.recording = false;
-                yn_el.recordBtn.classList.remove('recording');
+                yn_el.recordBtn.classList.remove('yn_recording');
                 yn_el.recordBtn.textContent = '🎤';
                 stream_.getTracks().forEach(function (t) { t.stop(); });
                 clearInterval(yn_state.recordTimer);
@@ -644,7 +644,7 @@
             }, 1000);
             yn_state.recorder.start();
             yn_state.recording = true;
-            yn_el.recordBtn.classList.add('recording');
+            yn_el.recordBtn.classList.add('yn_recording');
             yn_el.recordBtn.textContent = '⏹';
         }).catch(function () {
             yn_toast('麦克风权限被拒绝，可改用“选择音频文件”');
@@ -758,8 +758,8 @@
 
         document.querySelectorAll('.yn_ai_provider_btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
-                document.querySelectorAll('.yn_ai_provider_btn').forEach(function (b) { b.classList.remove('active'); });
-                btn.classList.add('active');
+                document.querySelectorAll('.yn_ai_provider_btn').forEach(function (b) { b.classList.remove('yn_active'); });
+                btn.classList.add('yn_active');
                 yn_state.provider = btn.dataset.provider;
                 yn_toast('已切换服务商：' + (yn_state.provider === 'qiniu' ? '七牛 Qwen' : '硅基流动 DeepSeek'));
             });

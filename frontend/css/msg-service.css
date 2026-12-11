@@ -33,11 +33,11 @@
     cursor: pointer;
     position: relative;
 }
-.yn_svc_tab.active {
+.yn_svc_tab.yn_active {
     color: #111;
     font-weight: 800;
 }
-.yn_svc_tab.active::after {
+.yn_svc_tab.yn_active::after {
     content: '';
     position: absolute;
     left: 50%;

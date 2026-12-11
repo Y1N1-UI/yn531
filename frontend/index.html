@@ -66,7 +66,7 @@
                 <div class="yn_app_row" id="yn_app_row2"></div>
             </div>
             <div class="yn_page_dots">
-                <span class="yn_dot active"></span>
+                <span class="yn_dot yn_active"></span>
                 <span class="yn_dot"></span>
             </div>
         </div>
@@ -79,7 +79,7 @@
                 </div>
                 <div class="yn_common_list" id="yn_common_list"></div>
                 <div class="yn_page_dots yn_common_dots">
-                    <span class="yn_dot active"></span>
+                    <span class="yn_dot yn_active"></span>
                     <span class="yn_dot"></span>
                 </div>
         </div>
@@ -96,7 +96,7 @@
         <!-- 为你推荐（圆角卡片） -->
         <div class="yn_section_card yn_recommend_wrap">
             <div class="yn_recommend_tabs" id="yn_recommend_tabs">
-                <div class="yn_tab_item active" data-tab="recommend">为你推荐</div>
+                <div class="yn_tab_item yn_active" data-tab="recommend">为你推荐</div>
                 <div class="yn_tab_item" data-tab="flash">闪购<span class="yn_tab_badge">外卖</span></div>
                 <div class="yn_tab_item" data-tab="seckill">秒杀<span class="yn_tab_badge">商品</span></div>
             </div>
@@ -108,6 +108,9 @@
             <div class="yn_float_panel" id="yn_float_panel">
                 <a href="ai.html">AI管家</a>
                 <a href="msg-service.html?from=index">服务消息</a>
+                <a href="balance.html">余额</a>
+                <a href="chat.html">聊天</a>
+                <a href="settings.html">设置</a>
                 <a href="login.html">登录</a>
                 <a href="register.html">注册</a>
                 <a href="admin.html">后台管理</a>
@@ -119,7 +122,7 @@
 
         <!-- 底部导航 -->
         <div class="yn_bottom_nav">
-            <a class="yn_nav_item active" href="index.html">
+            <a class="yn_nav_item yn_active" href="index.html">
                 <i class="iconfont icon-shouye yn_nav_icon"></i><span>推荐</span>
             </a>
             <a class="yn_nav_item" href="licai.html">
@@ -243,8 +246,8 @@
         function yn_showToast(text) {
             const yn_toast = document.getElementById('yn_toast');
             yn_toast.textContent = text;
-            yn_toast.classList.add('show');
-            setTimeout(() => yn_toast.classList.remove('show'), 1500);
+            yn_toast.classList.add('yn_show');
+            setTimeout(() => yn_toast.classList.remove('yn_show'), 1500);
         }
 
         /* ========== JS效果1：实时时钟 ========== */
@@ -370,8 +373,8 @@
             const yn_tabs = document.querySelectorAll('.yn_tab_item');
             yn_tabs.forEach(tab => {
                 tab.addEventListener('click', () => {
-                    yn_tabs.forEach(t => t.classList.remove('active'));
-                    tab.classList.add('active');
+                    yn_tabs.forEach(t => t.classList.remove('yn_active'));
+                    tab.classList.add('yn_active');
                     yn_renderRecommend(tab.dataset.tab);
                 });
             });
@@ -395,10 +398,10 @@
             const yn_panel = document.getElementById('yn_float_panel');
             yn_btn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                yn_panel.classList.toggle('open');
+                yn_panel.classList.toggle('yn_open');
             });
             document.addEventListener('click', (e) => {
-                if (!yn_panel.contains(e.target)) yn_panel.classList.remove('open');
+                if (!yn_panel.contains(e.target)) yn_panel.classList.remove('yn_open');
             });
         }
 

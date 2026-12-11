@@ -27,7 +27,7 @@
                 <input type="password" id="yn_reg_confirm" placeholder="请再次输入密码" autocomplete="new-password">
             </div>
             <button class="yn_login_btn" id="yn_login_btn">登 录</button>
-            <button class="yn_login_btn hidden" id="yn_reg_btn">注 册</button>
+            <button class="yn_login_btn yn_hidden" id="yn_reg_btn">注 册</button>
             <div class="yn_login_error" id="yn_login_error"></div>
             <div class="yn_login_hint" id="yn_login_hint">演示账号：admin　密码：admin123</div>
             <a class="yn_login_switch" id="yn_login_switch">没有账号？注册管理员</a>
@@ -49,7 +49,7 @@
         <div class="yn_admin_body">
             <!-- 侧边导航 -->
             <aside class="yn_admin_side">
-                <button class="yn_side_item active" data-view="dashboard">📊 仪表盘</button>
+                <button class="yn_side_item yn_active" data-view="dashboard">📊 仪表盘</button>
                 <button class="yn_side_item" data-view="service">✉️ 服务消息管理</button>
                 <button class="yn_side_item" data-view="gallery">🖼️ 生活图文管理</button>
                 <button class="yn_side_item" data-view="bill">💰 账单管理</button>
@@ -61,17 +61,17 @@
                 <!-- 仪表盘 -->
                 <section class="yn_panel" id="yn_view_dashboard">
                     <div class="yn_stat_row">
-                        <div class="yn_stat_card blue"><div class="yn_label">服务消息总数</div><div class="yn_num" id="yn_stat_service">-</div></div>
-                        <div class="yn_stat_card orange"><div class="yn_label">生活图文总数</div><div class="yn_num" id="yn_stat_gallery">-</div></div>
-                        <div class="yn_stat_card green"><div class="yn_label">账单总收入（元）</div><div class="yn_num" id="yn_stat_income">-</div></div>
-                        <div class="yn_stat_card red"><div class="yn_label">账单总支出（元）</div><div class="yn_num" id="yn_stat_expense">-</div></div>
+                        <div class="yn_stat_card yn_blue"><div class="yn_label">服务消息总数</div><div class="yn_num" id="yn_stat_service">-</div></div>
+                        <div class="yn_stat_card yn_orange"><div class="yn_label">生活图文总数</div><div class="yn_num" id="yn_stat_gallery">-</div></div>
+                        <div class="yn_stat_card yn_green"><div class="yn_label">账单总收入（元）</div><div class="yn_num" id="yn_stat_income">-</div></div>
+                        <div class="yn_stat_card yn_red"><div class="yn_label">账单总支出（元）</div><div class="yn_num" id="yn_stat_expense">-</div></div>
                     </div>
                     <div class="yn_chart_row">
-                        <div class="yn_chart_card wide">
+                        <div class="yn_chart_card yn_wide">
                             <div class="yn_chart_title">近 7 日收支趋势</div>
                             <canvas id="yn_chart_trend" height="260"></canvas>
                         </div>
-                        <div class="yn_chart_card narrow">
+                        <div class="yn_chart_card yn_narrow">
                             <div class="yn_chart_title">服务消息发送方分布</div>
                             <canvas id="yn_chart_svc_sender" height="260"></canvas>
                         </div>
@@ -85,7 +85,7 @@
                 </section>
 
                 <!-- 服务消息管理 -->
-                <section class="yn_panel hidden" id="yn_view_service">
+                <section class="yn_panel yn_hidden" id="yn_view_service">
                     <div class="yn_panel_title">服务消息管理（yn_service_msg）</div>
                     <div class="yn_toolbar">
                         <input class="yn_search_input" id="yn_search_service" placeholder="搜索发送方 / 标题 / 标签内容">
@@ -100,7 +100,7 @@
                 </section>
 
                 <!-- 生活图文管理 -->
-                <section class="yn_panel hidden" id="yn_view_gallery">
+                <section class="yn_panel yn_hidden" id="yn_view_gallery">
                     <div class="yn_panel_title">生活图文管理（yn_gallery）</div>
                     <div class="yn_toolbar">
                         <input class="yn_search_input" id="yn_search_gallery" placeholder="搜索标题 / 描述">
@@ -115,7 +115,7 @@
                 </section>
 
                 <!-- 账单管理 -->
-                <section class="yn_panel hidden" id="yn_view_bill">
+                <section class="yn_panel yn_hidden" id="yn_view_bill">
                     <div class="yn_panel_title">账单管理（yn_bill_records）</div>
                     <div class="yn_toolbar">
                         <input class="yn_search_input" id="yn_search_bill" placeholder="搜索商家 / 分类 / 标签">
@@ -135,7 +135,7 @@
                 </section>
 
                 <!-- 用户余额管理（余额是前台余额页/我的页/理财页的唯一数据源） -->
-                <section class="yn_panel hidden" id="yn_view_user">
+                <section class="yn_panel yn_hidden" id="yn_view_user">
                     <div class="yn_panel_title">用户余额管理（yn_users）：改完余额，前台刷新即可见</div>
                     <div class="yn_toolbar">
                         <input class="yn_search_input" id="yn_search_user" placeholder="搜索手机号 / 昵称">
@@ -284,13 +284,13 @@
             yn_token = '';
             localStorage.removeItem('yn_admin_token');
             document.getElementById('yn_login_mask').style.display = 'flex';
-            document.getElementById('yn_admin_frame').classList.remove('show');
+            document.getElementById('yn_admin_frame').classList.remove('yn_show');
             document.getElementById('yn_login_error').textContent = tip || '';
         }
 
         function yn_showMain() {
             document.getElementById('yn_login_mask').style.display = 'none';
-            document.getElementById('yn_admin_frame').classList.add('show');
+            document.getElementById('yn_admin_frame').classList.add('yn_show');
             document.getElementById('yn_admin_user').textContent = yn_admin_name || 'admin';
         }
 
@@ -337,10 +337,10 @@
         /* ---------- 侧边导航切换 ---------- */
         function yn_switchView(view) {
             document.querySelectorAll('.yn_side_item').forEach(function (el) {
-                el.classList.toggle('active', el.dataset.view === view);
+                el.classList.toggle('yn_active', el.dataset.view === view);
             });
             ['dashboard', 'service', 'gallery', 'bill', 'user'].forEach(function (v) {
-                document.getElementById('yn_view_' + v).classList.toggle('hidden', v !== view);
+                document.getElementById('yn_view_' + v).classList.toggle('yn_hidden', v !== view);
             });
             if (view === 'dashboard') {
                 yn_loadStats();
@@ -401,27 +401,27 @@
             }
 
             var step = (W - padL - padR) / Math.max(days.length - 1, 1);
-            function px(i) { return padL + step * i; }
-            function py(v) { return padT + (H - padT - padB) * (1 - v / maxV); }
+            function yn_px(i) { return padL + step * i; }
+            function yn_py(v) { return padT + (H - padT - padB) * (1 - v / maxV); }
 
             /* X轴日期 */
             ctx.textAlign = 'center';
-            days.forEach(function (r, i) { ctx.fillStyle = '#8c8c8c'; ctx.fillText(r.day, px(i), H - 12); });
+            days.forEach(function (r, i) { ctx.fillStyle = '#8c8c8c'; ctx.fillText(r.day, yn_px(i), H - 12); });
 
-            function drawLine(key, color) {
+            function yn_drawLine(key, color) {
                 ctx.strokeStyle = color;
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                days.forEach(function (r, i) { i ? ctx.lineTo(px(i), py(r[key])) : ctx.moveTo(px(i), py(r[key])); });
+                days.forEach(function (r, i) { i ? ctx.lineTo(yn_px(i), yn_py(r[key])) : ctx.moveTo(yn_px(i), yn_py(r[key])); });
                 ctx.stroke();
                 days.forEach(function (r, i) {
                     ctx.fillStyle = '#fff';
-                    ctx.beginPath(); ctx.arc(px(i), py(r[key]), 3.5, 0, 7); ctx.fill();
+                    ctx.beginPath(); ctx.arc(yn_px(i), yn_py(r[key]), 3.5, 0, 7); ctx.fill();
                     ctx.strokeStyle = color; ctx.stroke();
                 });
             }
-            drawLine('income', '#16a34a');
-            drawLine('expense', '#ff4d4f');
+            yn_drawLine('income', '#16a34a');
+            yn_drawLine('expense', '#ff4d4f');
 
             /* 图例 */
             ctx.textAlign = 'left';
@@ -547,7 +547,7 @@
             var start = Math.max(1, Math.min(d.page - 3, yn_state.pages - 6));
             var end = Math.min(yn_state.pages, start + 6);
             for (var p = start; p <= end; p++) {
-                html += '<button class="yn_page_btn ' + (p === d.page ? 'active' : '') + '" onclick="yn_goto(\'' + entity + '\',' + p + ')">' + p + '</button>';
+                html += '<button class="yn_page_btn ' + (p === d.page ? 'yn_active' : '') + '" onclick="yn_goto(\'' + entity + '\',' + p + ')">' + p + '</button>';
             }
             html += '<button class="yn_page_btn" ' + (d.page >= yn_state.pages ? 'disabled' : '') + ' onclick="yn_goto(\'' + entity + '\',' + (d.page + 1) + ')">下一页</button>';
             box.innerHTML = html;
@@ -600,7 +600,7 @@
                 return '<div class="yn_modal_field"><label>' + f.label + req + '</label>' + ctrl + '</div>';
             }).join('');
             document.getElementById('yn_modal_error').textContent = '';
-            document.getElementById('yn_modal_mask').classList.add('show');
+            document.getElementById('yn_modal_mask').classList.add('yn_show');
         }
 
         function yn_saveModal() {
@@ -627,7 +627,7 @@
                     return;
                 }
                 console.log(isEdit ? '修改成功' : '新增成功');
-                document.getElementById('yn_modal_mask').classList.remove('show');
+                document.getElementById('yn_modal_mask').classList.remove('yn_show');
                 /* 新增的记录排在最前（第 1 页）：新增后跳回第 1 页，让用户立刻看到新记录 */
                 if (!isEdit) yn_state.page = 1;
                 yn_loadList(yn_state.entity);
@@ -649,8 +649,8 @@
         function yn_setRegMode(reg) {
             yn_reg_mode = reg;
             document.getElementById('yn_reg_confirm_field').style.display = reg ? 'block' : 'none';
-            document.getElementById('yn_login_btn').classList.toggle('hidden', reg);
-            document.getElementById('yn_reg_btn').classList.toggle('hidden', !reg);
+            document.getElementById('yn_login_btn').classList.toggle('yn_hidden', reg);
+            document.getElementById('yn_reg_btn').classList.toggle('yn_hidden', !reg);
             document.getElementById('yn_login_hint').style.display = reg ? 'none' : 'block';
             document.getElementById('yn_login_switch').textContent = reg ? '已有账号？返回登录' : '没有账号？注册管理员';
             document.getElementById('yn_login_error').textContent = '';
@@ -709,12 +709,12 @@
             yn_state.page = 1; yn_loadList('bill');
         });
         document.getElementById('yn_modal_cancel').addEventListener('click', function () {
-            document.getElementById('yn_modal_mask').classList.remove('show');
+            document.getElementById('yn_modal_mask').classList.remove('yn_show');
         });
         document.getElementById('yn_modal_save').addEventListener('click', yn_saveModal);
         /* 点击遮罩关闭弹窗 */
         document.getElementById('yn_modal_mask').addEventListener('click', function (e) {
-            if (e.target === this) this.classList.remove('show');
+            if (e.target === this) this.classList.remove('yn_show');
         });
         /* 窗口尺寸变化时重绘图表 */
         window.addEventListener('resize', function () {

@@ -128,7 +128,7 @@
             <a class="yn_nav_item" href="message.html">
                 <i class="iconfont icon-xiaoxi yn_nav_icon"></i><span>消息</span>
             </a>
-            <a class="yn_nav_item active" href="mine.html">
+            <a class="yn_nav_item yn_active" href="mine.html">
                 <i class="iconfont icon-wode yn_nav_icon"></i><span>我的</span>
             </a>
         </div>
@@ -176,8 +176,8 @@
         function yn_showToast(text) {
             const yn_toast = document.getElementById('yn_toast');
             yn_toast.textContent = text;
-            yn_toast.classList.add('show');
-            setTimeout(() => yn_toast.classList.remove('show'), 1500);
+            yn_toast.classList.add('yn_show');
+            setTimeout(() => yn_toast.classList.remove('yn_show'), 1500);
         }
 
         /* ========== JS效果1：实时时钟 ========== */
@@ -202,7 +202,7 @@
                         <i class="yn_row_arrow"></i>
                     </a>
                 `).join('');
-                bindCells();
+                yn_bindCells();
             });
         }
 
@@ -217,12 +217,12 @@
                         ${item.tip ? '<i class="yn_grid_tip">' + item.tip + '</i>' : ''}
                     </div>
                 `).join('');
-                bindGrid();
+                yn_bindGrid();
             });
         }
 
         /* ========== JS效果4：点击交互 ========== */
-        function bindCells() {
+        function yn_bindCells() {
             document.querySelectorAll('#yn_asset_card .yn_cell').forEach(cell => {
                 cell.addEventListener('click', () => {
                     if (cell.dataset.link) window.location.href = cell.dataset.link;
@@ -230,7 +230,7 @@
                 });
             });
         }
-        function bindGrid() {
+        function yn_bindGrid() {
             document.querySelectorAll('#yn_grid_card .yn_grid_item').forEach(item => {
                 item.addEventListener('click', () => {
                     if (item.dataset.link) window.location.href = item.dataset.link;
@@ -279,6 +279,18 @@
                     });
             }
             yn_loadProfile();
+            /* 登录态防残留：从往返缓存（bfcache）恢复或重新切回本页时重新拉取用户信息，
+               修复瞬时请求失败导致一直显示「未登录」的问题 */
+            window.addEventListener('pageshow', (yn_e) => {
+                if (yn_e.persisted) {
+                    yn_loadProfile();
+                }
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    yn_loadProfile();
+                }
+            });
             document.getElementById('yn_profile_row').addEventListener('click', () => {
                 if (!yn_logged_in) { window.location.href = 'login.html'; }
                 else { yn_showToast('个人信息'); }

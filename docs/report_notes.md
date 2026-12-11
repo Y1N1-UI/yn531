@@ -8,10 +8,10 @@
 在原有移动端支付宝 App 页面（首页、理财、视频）基础上增加 **AI 管家入口**，形成完整 LLM 应用：
 
 - **AI 入口**：首页蓝色「AI 管家」横幅；理财页左上 AI 头像；视频页顶栏 AI 图标。三处均进入 `ai.html`。
-- **表现层**：原生 HTML/CSS/JS，无第三方库与 CDN，保留原 `yang_` 页面体系；AI 页新增 `ai.css`、`ai.js`。
-- **中间层**：Node.js + Express，端口 8531，统一 `/api` 前缀与 `{code,msg,data}` 响应；Key 只在 `backend/.env`。
+- **表现层**：原生 HTML/CSS/JS，无第三方库与 CDN，页面体系统一使用 `yn_` 前缀；AI 页新增 `ai.css`、`ai.js`。
+- **中间层**：Node.js + Express，后端内网端口 8540（浏览器统一入口 `http://localhost:8531`，由 `yn_server.js` 托管静态资源并反向代理 `/api`），统一 `/api` 前缀与 `{code,msg,data}` 响应；Key 只在 `backend/.env`。
 - **模型**：硅基流动 `deepseek-ai/DeepSeek-V4-Flash`（主）、七牛 `qwen/qwen3.8-flash-next`（切换对比）；票据 `Qwen/Qwen3-VL-8B-Instruct`；语音 `FunAudioLLM/SenseVoiceSmall`（七牛 `qwen3.8-omni-flash` 兜底）。
-- **数据层**：MySQL 8.0，库 `yn_db`，9 张表，每表 8 条以上测试数据。
+- **数据层**：MySQL 8.0，库 `yn_db`，13 张表，每表 8 条以上测试数据。
 
 ## 二、项目功能概述
 

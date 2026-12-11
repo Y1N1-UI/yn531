@@ -122,13 +122,13 @@
     margin-left: 3px;
     transition: transform 0.25s ease;
 }
-.yn_bd_more.open i {
+.yn_bd_more.yn_open i {
     transform: rotate(180deg);
 }
 .yn_bd_extra {
     display: none;
 }
-.yn_bd_extra.show {
+.yn_bd_extra.yn_show {
     display: block;
     animation: yn_bd_fade 0.3s ease;
 }
@@ -272,7 +272,7 @@
     font-size: 14px;
     color: #999;
 }
-.yn_bd_item_val.tip {
+.yn_bd_item_val.yn_tip {
     color: #1677ff;
 }
 .yn_bd_item_val i {
@@ -339,10 +339,10 @@
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
     transition: left 0.25s ease;
 }
-.yn_bd_switch.off {
+.yn_bd_switch.yn_off {
     background: #dcdfe6;
 }
-.yn_bd_switch.off::after {
+.yn_bd_switch.yn_off::after {
     left: 2px;
 }
 
@@ -368,7 +368,7 @@
     width: 18px;
     height: 18px;
 }
-.yn_bd_bottom_btn.blue {
+.yn_bd_bottom_btn.yn_blue {
     color: #1677ff;
 }
 

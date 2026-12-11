@@ -102,8 +102,8 @@
         function yn_showToast(text) {
             const yn_toast = document.getElementById('yn_toast');
             yn_toast.textContent = text;
-            yn_toast.classList.add('show');
-            setTimeout(() => yn_toast.classList.remove('show'), 1500);
+            yn_toast.classList.add('yn_show');
+            setTimeout(() => yn_toast.classList.remove('yn_show'), 1500);
         }
 
         /* ========== JS效果1：实时时钟 ========== */
@@ -158,7 +158,7 @@
         function yn_initFriend() {
             document.getElementById('yn_add_friend').addEventListener('click', function () {
                 this.textContent = '已添加';
-                this.classList.add('done');
+                this.classList.add('yn_done');
                 yn_showToast('已添加子涵为好友');
             });
             document.getElementById('yn_add_link').addEventListener('click', (e) => {

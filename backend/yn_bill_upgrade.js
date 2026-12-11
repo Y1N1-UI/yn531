@@ -1,4 +1,5 @@
 /*
+ * 姓名：杨楠 | 学号：24001010531 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
  * 一次性脚本：为 yn_bill_records 增加支付消息/账单详情所需字段，并写入 5 条真实支付消息样例
  * 用法：node yn_bill_upgrade.js（在 backend 目录，使用 .env 中的数据库配置）
  */
