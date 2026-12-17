@@ -108,7 +108,7 @@
                         <button class="yn_add_btn" onclick="yn_openCreate('gallery')">+ 新增图文</button>
                     </div>
                     <table class="yn_data_table">
-                        <thead><tr><th>ID</th><th>图片</th><th>标题</th><th>描述</th><th>操作</th></tr></thead>
+                        <thead><tr><th>ID</th><th>图片</th><th>标题</th><th>描述</th><th>序号</th><th>操作</th></tr></thead>
                         <tbody id="yn_tbody_gallery"></tbody>
                     </table>
                     <div class="yn_pager" id="yn_pager_gallery"></div>
@@ -128,7 +128,7 @@
                         <button class="yn_add_btn" onclick="yn_openCreate('bill')">+ 新增账单</button>
                     </div>
                     <table class="yn_data_table">
-                        <thead><tr><th>ID</th><th>日期</th><th>商家</th><th>金额</th><th>方向</th><th>分类</th><th>标签</th><th>操作</th></tr></thead>
+                        <thead><tr><th>ID</th><th>日期</th><th>商家</th><th>金额</th><th>方向</th><th>分类</th><th>标签</th><th>序号</th><th>操作</th></tr></thead>
                         <tbody id="yn_tbody_bill"></tbody>
                     </table>
                     <div class="yn_pager" id="yn_pager_bill"></div>
@@ -142,7 +142,7 @@
                         <button class="yn_search_btn" onclick="yn_loadList('user')">搜索</button>
                     </div>
                     <table class="yn_data_table">
-                        <thead><tr><th>ID</th><th>手机号</th><th>昵称</th><th>可用余额（元）</th><th>操作</th></tr></thead>
+                        <thead><tr><th>ID</th><th>手机号</th><th>昵称</th><th>可用余额（元）</th><th>序号</th><th>操作</th></tr></thead>
                         <tbody id="yn_tbody_user"></tbody>
                     </table>
                     <div class="yn_pager" id="yn_pager_user"></div>
@@ -172,6 +172,9 @@
         var yn_token = localStorage.getItem('yn_admin_token') || '';
         var yn_admin_name = localStorage.getItem('yn_admin_name') || '';
         var yn_state = { entity: 'service', page: 1, size: 8, pages: 1, editingId: 0 };
+
+        /* 图片类字段：改为「选择本地图片上传」，不再手填路径 */
+        var YN_IMAGE_FIELDS = { yn_icon: 1, yn_logo: 1, yn_image: 1 };
 
         /* ---------- 实体字段配置（与后端校验规则一致） ---------- */
         var YN_ENTITIES = {
@@ -207,19 +210,22 @@
                     { name: 'yn_desc', label: '描述', required: true, type: 'textarea' },
                     { name: 'yn_image', label: '图片地址', required: true, placeholder: '本地路径，如 images/yn_img_recommend1.jpg' },
                     { name: 'yn_author', label: '作者（首页推荐显示）' },
-                    { name: 'yn_hot', label: '热度（首页推荐显示）', type: 'number' }
+                    { name: 'yn_hot', label: '热度（首页推荐显示）', type: 'number' },
+                    { name: 'yn_sort', label: '序号（大的在前，前台优先显示）', type: 'number' }
                 ],
                 rowHtml: function (r) {
                     return '<td>' + r.yn_id + '</td>' +
                         '<td><img class="yn_thumb" src="' + yn_esc(r.yn_image) + '" onerror="this.style.opacity=0.3"></td>' +
                         '<td class="yn_cell_title">' + yn_esc(r.yn_title) + '</td>' +
-                        '<td class="yn_cell_title" style="max-width:260px;">' + yn_esc(r.yn_desc) + '</td>';
+                        '<td class="yn_cell_title" style="max-width:260px;">' + yn_esc(r.yn_desc) + '</td>' +
+                        '<td>' + (r.yn_sort || 0) + '</td>';
                 }
             },
             bill: {
                 title: '账单', api: 'bill',
                 fields: [
                     { name: 'yn_date', label: '交易日期', required: true, type: 'date' },
+                    { name: 'yn_sort', label: '序号（大的在前，前台优先显示）', type: 'number' },
                     { name: 'yn_merchant', label: '商家', required: true },
                     { name: 'yn_icon', label: '商家图标', placeholder: 'images/yn_icon_shop.png' },
                     { name: 'yn_amount', label: '金额（元）', required: true, type: 'number' },
@@ -238,7 +244,8 @@
                         '<td class="' + (r.yn_direction === '收入' ? 'yn_amount_in' : 'yn_amount_out') + '">¥' + r.yn_amount + '</td>' +
                         '<td><span class="' + (r.yn_direction === '收入' ? 'yn_tag_income' : 'yn_tag_expense') + '">' + yn_esc(r.yn_direction) + '</span></td>' +
                         '<td>' + yn_esc(r.yn_category) + '</td>' +
-                        '<td>' + yn_esc(r.yn_tags || '-') + '</td>';
+                        '<td>' + yn_esc(r.yn_tags || '-') + '</td>' +
+                        '<td>' + (r.yn_sort || 0) + '</td>';
                 }
             },
             user: {
@@ -246,13 +253,15 @@
                 fields: [
                     { name: 'yn_phone', label: '手机号（可改，勿与他人重复）' },
                     { name: 'yn_nickname', label: '昵称' },
-                    { name: 'yn_balance', label: '可用余额（元）', type: 'number' }
+                    { name: 'yn_balance', label: '可用余额（元）', type: 'number' },
+                    { name: 'yn_sort', label: '序号（大的在前）', type: 'number' }
                 ],
                 rowHtml: function (r) {
                     return '<td>' + r.yn_id + '</td>' +
                         '<td>' + yn_esc(r.yn_phone) + '</td>' +
                         '<td>' + yn_esc(r.yn_nickname || '-') + '</td>' +
-                        '<td class="yn_amount_in">¥' + Number(r.yn_balance || 0).toFixed(2) + '</td>';
+                        '<td class="yn_amount_in">¥' + Number(r.yn_balance || 0).toFixed(2) + '</td>' +
+                        '<td>' + (r.yn_sort || 0) + '</td>';
                 }
             }
         };
@@ -587,7 +596,18 @@
                 if (f.type === 'date') val = String(val).slice(0, 10);
                 var req = f.required ? '<i>*</i>' : '';
                 var ctrl;
-                if (f.type === 'textarea') {
+                if (YN_IMAGE_FIELDS[f.name]) {
+                    /* 图片字段：选择本地图片 → 上传 → 自动回填路径，不再手输入 */
+                    ctrl = '<div class="yn_upload_box">' +
+                        '<img id="yn_preview_' + f.name + '" class="yn_upload_preview" src="' + yn_esc(val) + '"' +
+                        ' onerror="this.style.opacity=0.15">' +
+                        '<input type="file" id="yn_file_' + f.name + '" accept="image/png,image/jpeg,image/gif,image/webp">' +
+                        '<input type="hidden" id="yn_f_' + f.name + '" value="' + yn_esc(val) + '">' +
+                        '</div>' +
+                        '<div class="yn_upload_tip" id="yn_tip_' + f.name + '">' +
+                        (val ? '当前：' + yn_esc(val) + '；可选择新图片替换' : '选择本地图片上传，支持 png / jpg / gif / webp，不超过 5MB') +
+                        '</div>';
+                } else if (f.type === 'textarea') {
                     ctrl = '<textarea id="yn_f_' + f.name + '" placeholder="' + (f.placeholder || '') + '">' + yn_esc(val) + '</textarea>';
                 } else if (f.type === 'select') {
                     ctrl = '<select id="yn_f_' + f.name + '">' + f.options.map(function (o) {
@@ -599,8 +619,59 @@
                 }
                 return '<div class="yn_modal_field"><label>' + f.label + req + '</label>' + ctrl + '</div>';
             }).join('');
+            yn_bindImageFields(cfg);
             document.getElementById('yn_modal_error').textContent = '';
             document.getElementById('yn_modal_mask').classList.add('yn_show');
+        }
+
+        /* 图片字段：选中文件后上传到后端，成功则回填路径并刷新预览 */
+        function yn_bindImageFields(cfg) {
+            cfg.fields.forEach(function (f) {
+                if (!YN_IMAGE_FIELDS[f.name]) return;
+                var fileEl = document.getElementById('yn_file_' + f.name);
+                if (!fileEl) return;
+                fileEl.addEventListener('change', function () {
+                    var file = fileEl.files && fileEl.files[0];
+                    if (!file) return;
+                    var errEl = document.getElementById('yn_modal_error');
+                    var tipEl = document.getElementById('yn_tip_' + f.name);
+                    if (file.size > 5 * 1024 * 1024) {
+                        errEl.textContent = '图片不能超过 5MB';
+                        fileEl.value = '';
+                        return;
+                    }
+                    errEl.textContent = '';
+                    var fd = new FormData();
+                    fd.append('file', file);
+                    fileEl.disabled = true;
+                    tipEl.textContent = '上传中…';
+                    fetch(YN_API + '/upload', {
+                        method: 'POST',
+                        headers: { 'Authorization': 'Bearer ' + yn_token },
+                        body: fd
+                    }).then(function (r) { return r.json(); }).then(function (res) {
+                        console.log('后台上传图片返回：', res);
+                        if (res.code === 401) { yn_showLogin('登录已过期，请重新登录'); return; }
+                        if (res.code !== 0) {
+                            errEl.textContent = res.message || '图片上传失败';
+                            tipEl.textContent = '';
+                            return;
+                        }
+                        document.getElementById('yn_f_' + f.name).value = res.data.url;
+                        var preview = document.getElementById('yn_preview_' + f.name);
+                        preview.src = res.data.url;
+                        preview.style.opacity = 1;
+                        tipEl.textContent = '已上传：' + res.data.url;
+                    }).catch(function (err) {
+                        console.error('图片上传异常：', err);
+                        errEl.textContent = '图片上传失败，请确认后端已启动';
+                        tipEl.textContent = '';
+                    }).then(function () {
+                        fileEl.disabled = false;
+                        fileEl.value = '';
+                    });
+                });
+            });
         }
 
         function yn_saveModal() {
