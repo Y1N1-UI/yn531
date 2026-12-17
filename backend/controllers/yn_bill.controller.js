@@ -84,13 +84,13 @@ async function yn_listBills(req, res) {
     if (req.query.type === 'pay') {
       const [payRows] = await yn_pool.query(
         `SELECT ${YN_BILL_FIELDS} FROM yn_bill_records
-         WHERE yn_pay_time IS NOT NULL ORDER BY yn_pay_time DESC, yn_id DESC LIMIT ?`,
+         WHERE yn_pay_time IS NOT NULL ORDER BY yn_sort DESC, yn_pay_time DESC, yn_id DESC LIMIT ?`,
         [limit]
       );
       return res.json({ code: 0, message: '查询成功', data: payRows });
     }
     const [rows] = await yn_pool.query(
-      `SELECT ${YN_BILL_FIELDS} FROM yn_bill_records ORDER BY yn_id DESC LIMIT ?`,
+      `SELECT ${YN_BILL_FIELDS} FROM yn_bill_records ORDER BY yn_sort DESC, yn_id DESC LIMIT ?`,
       [limit]
     );
     res.json({ code: 0, message: '查询成功', data: rows });

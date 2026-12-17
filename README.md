@@ -149,3 +149,9 @@ MySQL 8.0（yn_db，13 张表）        大模型服务（硅基流动 / 七牛�
 
 源码包已排除 `node_modules/`、`.git/`、`backend/.env`（含密钥）、运行日志与临时目录，仅保留可运行源码与文档；
 依赖与密钥请按"四、本地运行步骤"用 `npm install` 与 `.env.example` 重新生成。
+
+## 九、发布链接
+
+- 在线访问（GitHub Pages）：https://y1n1-ui.github.io/yn531/
+- GitHub 仓库（公开，完整源码）：https://github.com/Y1N1-UI/yn531
+- Gitee 仓库（公开，master 分支）：https://gitee.com/yang--nan/yang

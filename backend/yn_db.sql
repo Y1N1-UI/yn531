@@ -37,6 +37,7 @@ CREATE TABLE yn_gallery (
   yn_image VARCHAR(500) NOT NULL COMMENT '图片地址',
   yn_author VARCHAR(50) NOT NULL DEFAULT '支付宝生活' COMMENT '作者（首页推荐显示）',
   yn_hot INT NOT NULL DEFAULT 0 COMMENT '热度（首页推荐显示）',
+  yn_sort INT NOT NULL DEFAULT 0 COMMENT '序号（大的在前）',
   yn_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='生活服务图文表';
 
@@ -192,6 +193,7 @@ CREATE TABLE yn_bill_records (
   yn_id INT AUTO_INCREMENT PRIMARY KEY COMMENT '记录ID',
   yn_raw_text VARCHAR(500) COMMENT '原始自然语言',
   yn_date DATE NOT NULL COMMENT '交易日期',
+  yn_sort INT NOT NULL DEFAULT 0 COMMENT '序号（大的在前）',
   yn_pay_time DATETIME NULL COMMENT '支付时间（支付消息/账单详情）',
   yn_pay_method VARCHAR(32) NOT NULL DEFAULT '' COMMENT '付款方式',
   yn_goods VARCHAR(80) NOT NULL DEFAULT '' COMMENT '商品说明',
@@ -305,6 +307,7 @@ CREATE TABLE yn_users (
   yn_salt VARCHAR(32) NOT NULL COMMENT '盐值',
   yn_nickname VARCHAR(50) NOT NULL DEFAULT '' COMMENT '昵称',
   yn_balance DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT '可用余额(元)：余额页只读本字段',
+  yn_sort INT NOT NULL DEFAULT 0 COMMENT '序号（大的在前）',
   yn_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='前台用户表';
 

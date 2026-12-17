@@ -39,33 +39,36 @@ const yn_entities = {
     label: '用户余额',
     noCreate: true,
     keyword_fields: ['yn_phone', 'yn_nickname'],
-    order: 'yn_id ASC',
+    order: 'yn_sort DESC, yn_id ASC',
     fields: {
       yn_phone: { label: '手机号', max: 11 },
       yn_nickname: { label: '昵称', max: 50, default: '' },
-      yn_balance: { label: '可用余额（元）', type: 'number', min: 0, default: 0 }
+      yn_balance: { label: '可用余额（元）', type: 'number', min: 0, default: 0 },
+      yn_sort: { label: '序号（大的在前）', type: 'number', min: 0, default: 0 }
     }
   },
   gallery: {
     table: 'yn_gallery',
     label: '生活图文',
     keyword_fields: ['yn_title', 'yn_desc'],
-    order: 'yn_id DESC',
+    order: 'yn_sort DESC, yn_id DESC',
     fields: {
       yn_title: { label: '标题', required: true, max: 200 },
       yn_desc: { label: '描述', required: true, max: 500 },
       yn_image: { label: '图片地址', required: true, max: 500 },
       yn_author: { label: '作者', max: 50, default: '支付宝生活' },
-      yn_hot: { label: '热度', type: 'number', min: 0, default: 0 }
+      yn_hot: { label: '热度', type: 'number', min: 0, default: 0 },
+      yn_sort: { label: '序号（大的在前）', type: 'number', min: 0, default: 0 }
     }
   },
   bill: {
     table: 'yn_bill_records',
     label: '账单记录',
     keyword_fields: ['yn_merchant', 'yn_category', 'yn_tags'],
-    order: 'yn_date DESC, yn_id DESC',
+    order: 'yn_sort DESC, yn_date DESC, yn_id DESC',
     fields: {
       yn_date: { label: '交易日期', required: true, type: 'date' },
+      yn_sort: { label: '序号（大的在前）', type: 'number', min: 0, default: 0 },
       yn_merchant: { label: '商家', required: true, max: 80 },
       yn_icon: { label: '商家图标', max: 120, default: 'images/yn_icon_shop.png' },
       yn_amount: { label: '金额', required: true, type: 'number', min: 0 },
@@ -192,6 +195,10 @@ async function yn_adminCreate(req, res) {
       names.map(n => payload[n])
     );
     console.log('【后台管理】新增 ' + entity.label + '：id=' + ins.insertId);
+    /* 后台新增的账单默认补当前支付时间，保证前台「支付消息」和余额明细能立即看到 */
+    if (entity.table === 'yn_bill_records') {
+      await yn_pool.query('UPDATE yn_bill_records SET yn_pay_time = IFNULL(yn_pay_time, NOW()) WHERE yn_id = ?', [ins.insertId]);
+    }
     res.json({ code: 0, message: '新增成功', data: { yn_id: ins.insertId } });
   } catch (err) {
     console.error('【后台管理】新增异常：', err.message);

@@ -8,6 +8,7 @@ const yn_router = express.Router();
 const { yn_auth } = require('../middleware/yn_auth');
 const { yn_adminLogin, yn_adminRegister, yn_adminLogout, yn_adminMe } = require('../controllers/yn_auth.controller');
 const { yn_adminList, yn_adminCreate, yn_adminUpdate, yn_adminDelete, yn_adminStats } = require('../controllers/yn_admin.controller');
+const { yn_upload, yn_adminUploadImage } = require('../controllers/yn_admin_upload.controller');
 
 // ---- 登录/注册相关（无需鉴权） ----
 yn_router.post('/yn_admin/login', yn_adminLogin);
@@ -17,6 +18,14 @@ yn_router.post('/yn_admin/register', yn_adminRegister);
 yn_router.post('/yn_admin/logout', yn_auth, yn_adminLogout);
 yn_router.get('/yn_admin/me', yn_auth, yn_adminMe);
 yn_router.get('/yn_admin/stats', yn_auth, yn_adminStats);
+
+// ---- 图片上传：必须放在 /:entity 通配路由之前，否则会被当成实体名 ----
+yn_router.post('/yn_admin/upload', yn_auth, function (req, res, next) {
+  yn_upload.single('file')(req, res, function (err) {
+    if (err) return res.json({ code: 4001, message: err.message || '图片上传失败', data: null });
+    next();
+  });
+}, yn_adminUploadImage);
 
 // ---- 四实体通用 CRUD（service / gallery / bill / user） ----
 yn_router.get('/yn_admin/:entity', yn_auth, yn_adminList);

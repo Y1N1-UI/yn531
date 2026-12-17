@@ -28,7 +28,7 @@ async function yn_getBalance(req, res) {
               DATE_FORMAT(yn_pay_time, '%Y-%m-%d %H:%i:%s') AS yn_pay_time
        FROM yn_bill_records
        WHERE yn_pay_time IS NOT NULL
-       ORDER BY yn_pay_time DESC, yn_id DESC
+       ORDER BY yn_sort DESC, yn_pay_time DESC, yn_id DESC
        LIMIT 3`
     );
 

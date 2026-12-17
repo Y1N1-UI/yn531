@@ -18,7 +18,7 @@ const yn_getGalleryList = async (req, res) => {
       sql += ' WHERE yn_title LIKE ? OR yn_desc LIKE ?';
       params.push('%' + keyword + '%', '%' + keyword + '%');
     }
-    sql += ' ORDER BY yn_id ' + order + ' LIMIT ?';
+    sql += ' ORDER BY yn_sort ' + order + ', yn_id ' + order + ' LIMIT ?';
     params.push(limit);
     const [rows] = await yn_pool.query(sql, params);
     console.log('查询图文列表成功，关键词 "' + keyword + '"，共', rows.length, '条');

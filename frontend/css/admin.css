@@ -518,6 +518,39 @@ input, select {
 .yn_modal_field input:focus, .yn_modal_field select:focus, .yn_modal_field textarea:focus {
     border-color: var(--yn-admin-blue);
 }
+/* 图片字段：预览图 + 文件选择框 */
+.yn_upload_box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.yn_upload_box input[type="file"] {
+    flex: 1;
+    width: auto;
+    padding: 7px 10px;
+    border: 1px dashed #cfd6e4;
+    border-radius: 6px;
+    background: #fafbfe;
+    font-size: 12px;
+    color: #666;
+    cursor: pointer;
+}
+.yn_upload_preview {
+    width: 46px;
+    height: 46px;
+    flex: none;
+    object-fit: cover;
+    border: 1px solid #e6e9f0;
+    border-radius: 8px;
+    background: #f5f7fb;
+}
+.yn_upload_tip {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #98a0b0;
+    word-break: break-all;
+}
 .yn_modal_error {
     color: #ff4d4f;
     font-size: 12px;
